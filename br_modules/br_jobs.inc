@@ -188,17 +188,17 @@ stock BR_JobStop(playerid, bool:completed = false)
     return 1;
 }
 
-stock BR_JobSelect(playerid, selection)
+stock BR_JobSelect(playerid, jobid)
 {
     if (!IsValidLoggedPlayer(playerid)) return 0;
-    if (selection >= 1 && selection <= BR_JOB_MAX_ID)
+    if (jobid >= 1 && jobid <= BR_JOB_MAX_ID)
     {
-        BR_JobSetPlayerJob(playerid, selection);
+        BR_JobSetPlayerJob(playerid, jobid);
         BR_UIOpenJobs(playerid);
         return 1;
     }
-    if (selection == 100) return BR_JobStart(playerid);
-    if (selection == 101) return BR_JobStop(playerid, false);
+    if (jobid == 100) return BR_JobStart(playerid);
+    if (jobid == 101) return BR_JobStop(playerid, false);
     return 0;
 }
 

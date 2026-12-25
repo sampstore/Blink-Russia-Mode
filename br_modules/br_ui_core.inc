@@ -274,7 +274,7 @@ stock BR_UIShowRange(playerid, E_BR_UI_TD:first, E_BR_UI_TD:last)
 
 stock BR_UIHideRange(playerid, E_BR_UI_TD:first, E_BR_UI_TD:last)
 {
-    for (new index = first; index <= last; index++)
+    for (new E_BR_UI_TD:index = first; index <= last; index++)
         PlayerTextDrawHide(playerid, gBRUI[playerid][index]);
     return 1;
 }

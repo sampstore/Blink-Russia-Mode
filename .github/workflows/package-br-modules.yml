@@ -1,0 +1,60 @@
+name: Package corrected BR modules
+
+on:
+  push:
+    branches:
+      - fix/compile-repair
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Restore Windows-1251 Russian text and build ZIP
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+
+          root = Path("br_modules")
+          files = sorted(root.glob("*.inc"))
+          if not files:
+              raise SystemExit("No .inc files found in br_modules")
+
+          # The text was previously read as Latin-1 although the original
+          # byte sequences represented Windows-1251. Reverse that exact step.
+          for path in files:
+              source = path.read_text(encoding="utf-8-sig")
+              restored = []
+              for char in source:
+                  code = ord(char)
+                  if 0x80 <= code <= 0xFF:
+                      try:
+                          restored.append(bytes([code]).decode("cp1251"))
+                      except UnicodeDecodeError:
+                          raise SystemExit(f"Unmapped Windows-1251 byte 0x{code:02X} in {path}")
+                  else:
+                      restored.append(char)
+              encoded = "".join(restored).encode("cp1251", errors="strict")
+              path.write_bytes(encoded)
+
+          with ZipFile("br_modules.zip", "w", ZIP_DEFLATED, compresslevel=9) as archive:
+              for path in files:
+                  archive.write(path, f"br_modules/{path.name}")
+
+          print(f"Packaged {len(files)} modules as Windows-1251.")
+          PY
+
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: br-modules-windows-1251
+          path: br_modules.zip
+          if-no-files-found: error
+          retention-days: 7

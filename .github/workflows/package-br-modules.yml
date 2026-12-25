@@ -15,7 +15,7 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Restore Windows-1251 Russian text and build ZIP
+      - name: Restore Russian text and build ZIP
         shell: bash
         run: |
           python3 - <<'PY'
@@ -27,21 +27,15 @@ jobs:
           if not files:
               raise SystemExit("No .inc files found in br_modules")
 
-          # The text was previously read as Latin-1 although the original
-          # byte sequences represented Windows-1251. Reverse that exact step.
+          # Source text was decoded as Windows-1250 instead of Windows-1251.
+          # Re-encode as CP1250 to recover original bytes, then decode CP1251.
           for path in files:
               source = path.read_text(encoding="utf-8-sig")
-              restored = []
-              for char in source:
-                  code = ord(char)
-                  if 0x80 <= code <= 0xFF:
-                      try:
-                          restored.append(bytes([code]).decode("cp1251"))
-                      except UnicodeDecodeError:
-                          raise SystemExit(f"Unmapped Windows-1251 byte 0x{code:02X} in {path}")
-                  else:
-                      restored.append(char)
-              encoded = "".join(restored).encode("cp1251", errors="strict")
+              try:
+                  restored = source.encode("cp1250", errors="strict").decode("cp1251", errors="strict")
+                  encoded = restored.encode("cp1251", errors="strict")
+              except UnicodeError as error:
+                  raise SystemExit(f"Encoding conversion failed in {path}: {error}")
               path.write_bytes(encoded)
 
           with ZipFile("br_modules.zip", "w", ZIP_DEFLATED, compresslevel=9) as archive:

@@ -32,8 +32,15 @@ jobs:
               if code < 0x80 or 0x0400 <= code <= 0x04FF:
                   return char
 
-              # The source contains text decoded under mixed Windows-1250 /
-              # Windows-1252 code pages, while its original bytes are CP1251.
+              # Control-range characters can be original CP1251 punctuation bytes.
+              if 0x80 <= code <= 0x9F:
+                  try:
+                      return bytes([code]).decode("cp1251", errors="strict")
+                  except UnicodeDecodeError:
+                      return "?"
+
+              # Other text was decoded under mixed CP1250 / CP1252,
+              # but its original bytes belong to CP1251.
               for wrong_codec in ("cp1250", "cp1252"):
                   try:
                       original_byte = char.encode(wrong_codec, errors="strict")
@@ -44,7 +51,6 @@ jobs:
                   except UnicodeDecodeError:
                       continue
 
-              # Leave other characters unchanged only when CP1251 can encode them.
               char.encode("cp1251", errors="strict")
               return char
 

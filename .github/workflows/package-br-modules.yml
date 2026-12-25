@@ -27,15 +27,31 @@ jobs:
           if not files:
               raise SystemExit("No .inc files found in br_modules")
 
-          # Source text was decoded as Windows-1250 instead of Windows-1251.
-          # Re-encode as CP1250 to recover original bytes, then decode CP1251.
+          def restore_character(char):
+              code = ord(char)
+              if code < 0x80 or 0x0400 <= code <= 0x04FF:
+                  return char
+
+              # The source contains text decoded under mixed Windows-1250 /
+              # Windows-1252 code pages, while its original bytes are CP1251.
+              for wrong_codec in ("cp1250", "cp1252"):
+                  try:
+                      original_byte = char.encode(wrong_codec, errors="strict")
+                  except UnicodeEncodeError:
+                      continue
+                  try:
+                      return original_byte.decode("cp1251", errors="strict")
+                  except UnicodeDecodeError:
+                      continue
+
+              # Leave other characters unchanged only when CP1251 can encode them.
+              char.encode("cp1251", errors="strict")
+              return char
+
           for path in files:
               source = path.read_text(encoding="utf-8-sig")
-              try:
-                  restored = source.encode("cp1250", errors="strict").decode("cp1251", errors="strict")
-                  encoded = restored.encode("cp1251", errors="strict")
-              except UnicodeError as error:
-                  raise SystemExit(f"Encoding conversion failed in {path}: {error}")
+              restored = "".join(restore_character(char) for char in source)
+              encoded = restored.encode("cp1251", errors="strict")
               path.write_bytes(encoded)
 
           with ZipFile("br_modules.zip", "w", ZIP_DEFLATED, compresslevel=9) as archive:

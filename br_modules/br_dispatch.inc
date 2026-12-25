@@ -275,7 +275,7 @@ stock BR_DispatchBuildRows(playerid)
 
 stock BR_DispatchShow(playerid)
 {
-    if (!BR_DispatchCanRespond(playerid)) return BR_UINotify(playerid, "Äîñòóï ê äèñïåò÷åðñêîé åñòü òîëüêî ó ïîëèöèè è ìåäèêîâ.", BR_UI_COLOR_RED);
+    if (!BR_DispatchCanRespond(playerid)) return BR_UINotify(playerid, "Доступ к диспетчерской есть только у полиции и медиков.", BR_UI_COLOR_RED);
     if (!gBRDispatchReady[playerid])
     {
         BR_DispatchCreateUI(playerid);
@@ -307,9 +307,9 @@ stock BR_DispatchAccept(playerid)
 {
     if (!BR_DispatchCanRespond(playerid)) return 0;
     new slot = gBRDispatchSelected[playerid];
-    if (slot < 0 || slot >= gBRDispatchRowCount[playerid]) return BR_UINotify(playerid, "Ñíà÷àëà âûáåðèòå âûçîâ.", BR_UI_COLOR_GOLD);
+    if (slot < 0 || slot >= gBRDispatchRowCount[playerid]) return BR_UINotify(playerid, "Сначала выберите вызов.", BR_UI_COLOR_GOLD);
     if (gBRDispatchStatus[playerid][slot] == BR_DISPATCH_STATUS_ASSIGNED)
-        return BR_UINotify(playerid, "Âûçîâ óæå íàçíà÷åí ñîòðóäíèêó. Îáíîâèòå ñïèñîê.", BR_UI_COLOR_GOLD);
+        return BR_UINotify(playerid, "Вызов уже назначен сотруднику. Обновите список.", BR_UI_COLOR_GOLD);
     new query[384], name[MAX_PLAYER_NAME];
     GetPlayerName(playerid, name, sizeof(name));
     mysql_format(g_SQL, query, sizeof(query),
@@ -328,11 +328,11 @@ public BR_OnDispatchAccepted(playerid, sessionToken, callid, Float:x, Float:y, F
         if (GetPlayerInterior(playerid) == interior && GetPlayerVirtualWorld(playerid) == world)
         {
             SetPlayerCheckpoint(playerid, x, y, z, 5.0);
-            BR_UINotify(playerid, "Âûçîâ ïðèíÿò. Íà êàðòå îòìå÷åíî ìåñòî ïðîèñøåñòâèÿ.", BR_UI_COLOR_GREEN);
+            BR_UINotify(playerid, "Вызов принят. На карте отмечено место происшествия.", BR_UI_COLOR_GREEN);
         }
-        else BR_UINotify(playerid, "Âûçîâ ïðèíÿò. Òî÷êà íàõîäèòñÿ â äðóãîì èíòåðüåðå èëè ìèðå; èñïîëüçóéòå êàðòî÷êó âûçîâà.", BR_UI_COLOR_GOLD);
+        else BR_UINotify(playerid, "Вызов принят. Точка находится в другом интерьере или мире; используйте карточку вызова.", BR_UI_COLOR_GOLD);
     }
-    else BR_UINotify(playerid, "Âûçîâ óæå çàáðàë äðóãîé ñîòðóäíèê.", BR_UI_COLOR_RED);
+    else BR_UINotify(playerid, "Вызов уже забрал другой сотрудник.", BR_UI_COLOR_RED);
     BR_DispatchRefresh(playerid);
     return 1;
 }
@@ -341,7 +341,7 @@ stock BR_DispatchResolve(playerid)
 {
     if (!BR_DispatchCanRespond(playerid)) return 0;
     new callid = gBRDispatchRouteCall[playerid];
-    if (callid <= 0) return BR_UINotify(playerid, "Ó âàñ íåò ïðèíÿòîãî âûçîâà.", BR_UI_COLOR_GOLD);
+    if (callid <= 0) return BR_UINotify(playerid, "У вас нет принятого вызова.", BR_UI_COLOR_GOLD);
     new query[256];
     mysql_format(g_SQL, query, sizeof(query),
         "UPDATE `br_emergency_calls` SET `status`=2,`closed_by`=%d,`closed_at`=CURRENT_TIMESTAMP WHERE `id`=%d AND `status`=1 AND `assigned_account_id`=%d",
@@ -357,9 +357,9 @@ public BR_OnDispatchClosed(playerid, sessionToken, callid)
     {
         gBRDispatchRouteCall[playerid] = 0;
         DisablePlayerCheckpoint(playerid);
-        BR_UINotify(playerid, "Âûçîâ çàêðûò. Ñïàñèáî çà ñëóæáó.", BR_UI_COLOR_GREEN);
+        BR_UINotify(playerid, "Вызов закрыт. Спасибо за службу.", BR_UI_COLOR_GREEN);
     }
-    else BR_UINotify(playerid, "Íå óäàëîñü çàêðûòü âûçîâ: ïðîâåðüòå íàçíà÷åíèå.", BR_UI_COLOR_RED);
+    else BR_UINotify(playerid, "Не удалось закрыть вызов: проверьте назначение.", BR_UI_COLOR_RED);
     BR_DispatchRefresh(playerid);
     return 1;
 }
@@ -368,7 +368,7 @@ stock BR_DispatchCreate(playerid, const body[])
 {
     if (!IsValidLoggedPlayer(playerid) || strlen(body) < 3 || strlen(body) > 120) return 0;
     if (GetTickCount() - gBRDispatchLastCallTick[playerid] < 30000 && gBRDispatchLastCallTick[playerid] != 0)
-        return BR_UINotify(playerid, "Ïîäîæäèòå 30 ñåêóíä ïåðåä ïîâòîðíûì âûçîâîì 112.", BR_UI_COLOR_GOLD), 0;
+        return BR_UINotify(playerid, "Подождите 30 секунд перед повторным вызовом 112.", BR_UI_COLOR_GOLD), 0;
     new Float:x, Float:y, Float:z, name[MAX_PLAYER_NAME], query[512];
     GetPlayerPos(playerid, x, y, z);
     GetPlayerName(playerid, name, sizeof(name));
@@ -384,11 +384,11 @@ public BR_OnDispatchCreated(playerid, sessionToken)
 {
     if (!IsValidLoggedPlayer(playerid) || gSessionToken[playerid] != sessionToken) return 1;
     new callid = cache_insert_id();
-    if (callid <= 0) return BR_UINotify(playerid, "Íå óäàëîñü çàðåãèñòðèðîâàòü âûçîâ. Ïîïðîáóéòå ïîçæå.", BR_UI_COLOR_RED), 1;
-    BR_UINotify(playerid, "Âàø âûçîâ 112 çàðåãèñòðèðîâàí. Îæèäàéòå ñîòðóäíèêîâ.", BR_UI_COLOR_GREEN);
+    if (callid <= 0) return BR_UINotify(playerid, "Не удалось зарегистрировать вызов. Попробуйте позже.", BR_UI_COLOR_RED), 1;
+    BR_UINotify(playerid, "Ваш вызов 112 зарегистрирован. Ожидайте сотрудников.", BR_UI_COLOR_GREEN);
     new message[128], caller[MAX_PLAYER_NAME];
     GetPlayerName(playerid, caller, sizeof(caller));
-    format(message, sizeof(message), "[112] Íîâûé âûçîâ #%d îò %s (%d). Îòêðîéòå /dispatch.", callid, caller, playerid);
+    format(message, sizeof(message), "[112] Новый вызов #%d от %s (%d). Откройте /dispatch.", callid, caller, playerid);
     for (new targetid = 0; targetid < MAX_PLAYERS; targetid++)
     {
         if (!BR_DispatchCanRespond(targetid)) continue;
@@ -418,9 +418,9 @@ stock BR_DispatchCommand(playerid, const cmd[], const args[])
     if (!strcmp(cmd, "/dispatchgoto", true))
     {
         new slot = gBRDispatchSelected[playerid];
-        if (slot < 0 || slot >= gBRDispatchRowCount[playerid]) return BR_UINotify(playerid, "Ñíà÷àëà âûáåðèòå âûçîâ.", BR_UI_COLOR_GOLD), 1;
+        if (slot < 0 || slot >= gBRDispatchRowCount[playerid]) return BR_UINotify(playerid, "Сначала выберите вызов.", BR_UI_COLOR_GOLD), 1;
         SetPlayerCheckpoint(playerid, gBRDispatchX[playerid][slot], gBRDispatchY[playerid][slot], gBRDispatchZ[playerid][slot], 5.0);
-        return BR_UINotify(playerid, "Ìàðøðóò ê âûáðàííîìó âûçîâó óñòàíîâëåí.", BR_UI_COLOR_GREEN), 1;
+        return BR_UINotify(playerid, "Маршрут к выбранному вызову установлен.", BR_UI_COLOR_GREEN), 1;
     }
     return 0;
 }
@@ -442,9 +442,9 @@ stock BR_DispatchOnClick(playerid, PlayerText:clicked)
     if (clicked == gBRDispatchTD[playerid][18])
     {
         new slot = gBRDispatchSelected[playerid];
-        if (slot < 0 || slot >= gBRDispatchRowCount[playerid]) return BR_UINotify(playerid, "Ñíà÷àëà âûáåðèòå âûçîâ.", BR_UI_COLOR_GOLD), 1;
+        if (slot < 0 || slot >= gBRDispatchRowCount[playerid]) return BR_UINotify(playerid, "Сначала выберите вызов.", BR_UI_COLOR_GOLD), 1;
         SetPlayerCheckpoint(playerid, gBRDispatchX[playerid][slot], gBRDispatchY[playerid][slot], gBRDispatchZ[playerid][slot], 5.0);
-        BR_UINotify(playerid, "Êîíòðîëüíàÿ òî÷êà âûçîâà óñòàíîâëåíà.", BR_UI_COLOR_GREEN);
+        BR_UINotify(playerid, "Контрольная точка вызова установлена.", BR_UI_COLOR_GREEN);
         return 1;
     }
     if (clicked == gBRDispatchTD[playerid][19]) return BR_DispatchHide(playerid), 1;

@@ -1,0 +1,3 @@
+# Keep Pawn sources readable in the repository and convert to CP1251 on checkout.
+*.pwn text working-tree-encoding=CP1251 eol=crlf
+*.inc text working-tree-encoding=CP1251 eol=crlf

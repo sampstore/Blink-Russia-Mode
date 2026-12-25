@@ -16,13 +16,13 @@ stock BR_CraftRecipeName(recipeid, output[], outputSize)
 {
     switch (recipeid)
     {
-        case 1: format(output, outputSize, "Áèíò x2");
-        case 2: format(output, outputSize, "Àïòå÷êà x1");
-        case 3: format(output, outputSize, "Ðåìêîìïëåêò x1");
-        case 4: format(output, outputSize, "Îòìû÷êà x1");
-        case 5: format(output, outputSize, "Êîôå x2");
-        case 6: format(output, outputSize, "Íàáîð ìàòåðèàëîâ x1");
-        default: format(output, outputSize, "Íåèçâåñòíûé ðåöåïò");
+        case 1: format(output, outputSize, "Бинт x2");
+        case 2: format(output, outputSize, "Аптечка x1");
+        case 3: format(output, outputSize, "Ремкомплект x1");
+        case 4: format(output, outputSize, "Отмычка x1");
+        case 5: format(output, outputSize, "Кофе x2");
+        case 6: format(output, outputSize, "Набор материалов x1");
+        default: format(output, outputSize, "Неизвестный рецепт");
     }
     return 1;
 }
@@ -124,16 +124,16 @@ stock BR_CraftOpen(playerid)
 {
     if (!IsValidLoggedPlayer(playerid)) return 0;
     new point = BR_WorldFindNearest(playerid, BR_WORLD_TYPE_WORKBENCH, BR_WORLD_SERVICE_RANGE);
-    if (point == -1) return BR_UINotify(playerid, "Ðàáî÷èé ñòîë íàõîäèòñÿ íå ðÿäîì ñ âàìè.", BR_UI_COLOR_RED);
+    if (point == -1) return BR_UINotify(playerid, "Рабочий стол находится не рядом с вами.", BR_UI_COLOR_RED);
     new body[700];
     format(body, sizeof(body),
-        "1. Áèíò x2  | òêàíü x1 + ìàòåðèàëû x1\n\
-2. Àïòå÷êà x1 | ìàòåðèàëû x3 + òêàíü x2 + áèíò x1\n\
-3. Ðåìêîìïëåêò x1 | ìàòåðèàëû x4 + íàáîð èíñòðóìåíòîâ x1\n\
-4. Îòìû÷êà x1 | ìàòåðèàëû x2 + òêàíü x1\n\
-5. Êîôå x2 | êîôå x1 + ñîê x1\n\
-6. Ìàòåðèàëû x1 | ìàòåðèàëû x2 + ðûáà x1");
-    ShowPlayerDialog(playerid, BR_CRAFT_DIALOG, DIALOG_STYLE_LIST, "BLINK WORKSHOP  /  ÐÅÖÅÏÒÛ", body, "Èçãîòîâèòü", "Çàêðûòü");
+        "1. Бинт x2  | ткань x1 + материалы x1\n\
+2. Аптечка x1 | материалы x3 + ткань x2 + бинт x1\n\
+3. Ремкомплект x1 | материалы x4 + набор инструментов x1\n\
+4. Отмычка x1 | материалы x2 + ткань x1\n\
+5. Кофе x2 | кофе x1 + сок x1\n\
+6. Материалы x1 | материалы x2 + рыба x1");
+    ShowPlayerDialog(playerid, BR_CRAFT_DIALOG, DIALOG_STYLE_LIST, "BLINK WORKSHOP  /  РЕЦЕПТЫ", body, "Изготовить", "Закрыть");
     return 1;
 }
 
@@ -141,9 +141,9 @@ stock BR_CraftExecute(playerid, recipeid)
 {
     if (!IsValidLoggedPlayer(playerid) || recipeid < 1 || recipeid > BR_CRAFT_RECIPE_COUNT) return 0;
     if (BR_WorldFindNearest(playerid, BR_WORLD_TYPE_WORKBENCH, BR_WORLD_SERVICE_RANGE) == -1)
-        return BR_UINotify(playerid, "Äëÿ èçãîòîâëåíèÿ íóæíî íàõîäèòüñÿ ó ðàáî÷åãî ñòîëà.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Для изготовления нужно находиться у рабочего стола.", BR_UI_COLOR_RED);
     if (gBRCraftLastTick[playerid] != 0 && gettime() - gBRCraftLastTick[playerid] < BR_CRAFT_COOLDOWN)
-        return BR_UINotify(playerid, "Ïîäîæäèòå ïåðåä ñëåäóþùèì èçãîòîâëåíèåì.", BR_UI_COLOR_GOLD);
+        return BR_UINotify(playerid, "Подождите перед следующим изготовлением.", BR_UI_COLOR_GOLD);
     new outputItem, outputAmount;
     if (!BR_CraftRecipeOutput(recipeid, outputItem, outputAmount)) return 0;
     new outputSlot = GetItemSlot(playerid, outputItem);
@@ -152,20 +152,20 @@ stock BR_CraftExecute(playerid, recipeid)
         new freeSlot = -1;
         for (new slot = 0; slot < MAX_INVENTORY_ITEMS; slot++)
             if (gItemID[playerid][slot] == 0) { freeSlot = slot; break; }
-        if (freeSlot == -1) return BR_UINotify(playerid, "Â èíâåíòàðå íåò ñâîáîäíîãî ìåñòà äëÿ ðåçóëüòàòà.", BR_UI_COLOR_RED);
+        if (freeSlot == -1) return BR_UINotify(playerid, "В инвентаре нет свободного места для результата.", BR_UI_COLOR_RED);
     }
     if (!BR_CraftCheckIngredients(playerid, recipeid))
-        return BR_UINotify(playerid, "Íå õâàòàåò èíãðåäèåíòîâ ïî ðåöåïòó.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Не хватает ингредиентов по рецепту.", BR_UI_COLOR_RED);
     if (!BR_CraftConsumeIngredients(playerid, recipeid))
-        return BR_UINotify(playerid, "Íå óäàëîñü ñïèñàòü èíãðåäèåíòû. Ïîâòîðèòå ïîïûòêó.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Не удалось списать ингредиенты. Повторите попытку.", BR_UI_COLOR_RED);
     if (!AddItem(playerid, outputItem, outputAmount))
-        return BR_UINotify(playerid, "Ðåçóëüòàò íå ïîìåùàåòñÿ â èíâåíòàðü. Ïðîâåðüòå ñâîáîäíûå ÿ÷åéêè.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Результат не помещается в инвентарь. Проверьте свободные ячейки.", BR_UI_COLOR_RED);
     gBRCraftLastTick[playerid] = gettime();
     gBRCraftCompletions[playerid]++;
     SaveCharacter(playerid);
     new name[48], message[128];
     BR_CraftRecipeName(recipeid, name, sizeof(name));
-    format(message, sizeof(message), "Èçãîòîâëåíî: %s. Âñåãî ñîçäàíî ïðåäìåòîâ: %d.", name, gBRCraftCompletions[playerid]);
+    format(message, sizeof(message), "Изготовлено: %s. Всего создано предметов: %d.", name, gBRCraftCompletions[playerid]);
     BR_UINotify(playerid, message, BR_UI_COLOR_GREEN);
     return 1;
 }

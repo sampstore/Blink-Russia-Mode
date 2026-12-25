@@ -63,12 +63,12 @@ stock BR_SkillName(skillid, output[], outputSize)
 {
     switch (skillid)
     {
-        case BR_SKILL_DRIVING: format(output, outputSize, "Âîæäåíèå");
-        case BR_SKILL_WORK: format(output, outputSize, "Ïðîôåññèè");
-        case BR_SKILL_MEDICAL: format(output, outputSize, "Ìåäèöèíà");
-        case BR_SKILL_MECHANIC: format(output, outputSize, "Ìåõàíèêà");
-        case BR_SKILL_FISHING: format(output, outputSize, "Ðûáàëêà");
-        default: format(output, outputSize, "Íåèçâåñòíûé íàâûê");
+        case BR_SKILL_DRIVING: format(output, outputSize, "Вождение");
+        case BR_SKILL_WORK: format(output, outputSize, "Профессии");
+        case BR_SKILL_MEDICAL: format(output, outputSize, "Медицина");
+        case BR_SKILL_MECHANIC: format(output, outputSize, "Механика");
+        case BR_SKILL_FISHING: format(output, outputSize, "Рыбалка");
+        default: format(output, outputSize, "Неизвестный навык");
     }
     return 1;
 }
@@ -180,7 +180,7 @@ stock BR_SkillCreate(playerid)
     BR_SkillBox(playerid, BRSK_LEFT, 102.0, 56.0, 3.0, 326.0, BR_UI_COLOR_ACCENT);
     BR_SkillLabel(playerid, BRSK_TITLE, 126.0, 76.0, "BLINK PROFILE  /  SKILL TREE", BR_UI_COLOR_TEXT, 0.25, 1.05);
     BR_SkillLabel(playerid, BRSK_POINTS, 410.0, 81.0, "POINTS: 0", BR_UI_COLOR_GOLD);
-    BR_SkillLabel(playerid, BRSK_SUBTITLE, 126.0, 108.0, "ÏÐÎÔÅÑÑÈÎÍÀËÜÍÎÅ ÐÀÇÂÈÒÈÅ ÏÅÐÑÎÍÀÆÀ", BR_UI_COLOR_MUTED, 0.13, 0.65);
+    BR_SkillLabel(playerid, BRSK_SUBTITLE, 126.0, 108.0, "ПРОФЕССИОНАЛЬНОЕ РАЗВИТИЕ ПЕРСОНАЖА", BR_UI_COLOR_MUTED, 0.13, 0.65);
 
     BR_SkillBox(playerid, BRSK_DRIVING_BG, 126.0, 141.0, 184.0, 64.0, BR_UI_COLOR_PANEL2);
     BR_SkillLabel(playerid, BRSK_DRIVING_NAME, 138.0, 151.0, "DRIVING", BR_UI_COLOR_TEXT);
@@ -270,16 +270,16 @@ stock BR_SkillDestroy(playerid)
 stock BR_SkillSpend(playerid, skillid)
 {
     if (!IsValidLoggedPlayer(playerid) || skillid < 1 || skillid > BR_SKILL_COUNT) return 0;
-    if (gBRSkillPoints[playerid] <= 0) return BR_UINotify(playerid, "Íåò ñâîáîäíûõ î÷êîâ íàâûêîâ.", BR_UI_COLOR_RED);
+    if (gBRSkillPoints[playerid] <= 0) return BR_UINotify(playerid, "Нет свободных очков навыков.", BR_UI_COLOR_RED);
     if (gBRSkillLevel[playerid][skillid] >= BR_SKILL_MAX_LEVEL)
-        return BR_UINotify(playerid, "Ýòîò íàâûê óæå äîñòèã ìàêñèìàëüíîãî óðîâíÿ.", BR_UI_COLOR_GOLD);
+        return BR_UINotify(playerid, "Этот навык уже достиг максимального уровня.", BR_UI_COLOR_GOLD);
     gBRSkillPoints[playerid]--;
     gBRSkillLevel[playerid][skillid]++;
     BR_SkillSave(playerid, skillid);
     BR_SkillRefresh(playerid);
     new name[32], message[96];
     BR_SkillName(skillid, name, sizeof(name));
-    format(message, sizeof(message), "Íàâûê %s ïîâûøåí äî %d óðîâíÿ.", name, gBRSkillLevel[playerid][skillid]);
+    format(message, sizeof(message), "Навык %s повышен до %d уровня.", name, gBRSkillLevel[playerid][skillid]);
     BR_UINotify(playerid, message, BR_UI_COLOR_GREEN);
     return 1;
 }
@@ -296,7 +296,7 @@ stock BR_SkillAwardXP(playerid, skillid, amount)
         gBRSkillLevel[playerid][skillid]++;
         gBRSkillPoints[playerid]++;
         threshold = 100 * gBRSkillLevel[playerid][skillid];
-        BR_UINotify(playerid, "Ïðîôåññèîíàëüíûé íàâûê ïîâûñèëñÿ. Ïîëó÷åíî î÷êî íàâûêà.", BR_UI_COLOR_GOLD);
+        BR_UINotify(playerid, "Профессиональный навык повысился. Получено очко навыка.", BR_UI_COLOR_GOLD);
     }
     BR_SkillSave(playerid, skillid);
     BR_SkillRefresh(playerid);

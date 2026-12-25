@@ -39,14 +39,14 @@ stock BR_VehicleToggleEngine(playerid, vehicleid)
     {
         engine = VEHICLE_PARAMS_OFF;
         SetVehicleParamsEx(vehicleid, engine, lights, alarm, doors, bonnet, boot, objective);
-        return BR_VehicleNotify(playerid, "Äâèãàòåëü çàãëóø¸í.", BR_UI_COLOR_GOLD);
+        return BR_VehicleNotify(playerid, "Двигатель заглушён.", BR_UI_COLOR_GOLD);
     }
     if (!gVehicleFuelReady[vehicleid]) SetVehicleFuel(vehicleid, 100.0);
     if (gVehicleFuel[vehicleid] <= 0.0)
-        return BR_VehicleNotify(playerid, "Íåò òîïëèâà. Çàïðàâüòå àâòîìîáèëü.", BR_UI_COLOR_RED);
+        return BR_VehicleNotify(playerid, "Нет топлива. Заправьте автомобиль.", BR_UI_COLOR_RED);
     engine = VEHICLE_PARAMS_ON;
     SetVehicleParamsEx(vehicleid, engine, lights, alarm, doors, bonnet, boot, objective);
-    return BR_VehicleNotify(playerid, "Äâèãàòåëü çàïóùåí.", BR_UI_COLOR_GREEN);
+    return BR_VehicleNotify(playerid, "Двигатель запущен.", BR_UI_COLOR_GREEN);
 }
 
 stock BR_VehicleToggleLights(playerid, vehicleid)
@@ -55,8 +55,8 @@ stock BR_VehicleToggleLights(playerid, vehicleid)
     GetVehicleParamsEx(vehicleid, engine, lights, alarm, doors, bonnet, boot, objective);
     lights = (lights == VEHICLE_PARAMS_ON) ? VEHICLE_PARAMS_OFF : VEHICLE_PARAMS_ON;
     SetVehicleParamsEx(vehicleid, engine, lights, alarm, doors, bonnet, boot, objective);
-    if (lights == VEHICLE_PARAMS_ON) return BR_VehicleNotify(playerid, "Ôàðû âêëþ÷åíû.", BR_UI_COLOR_GREEN);
-    return BR_VehicleNotify(playerid, "Ôàðû âûêëþ÷åíû.", BR_UI_COLOR_GOLD);
+    if (lights == VEHICLE_PARAMS_ON) return BR_VehicleNotify(playerid, "Фары включены.", BR_UI_COLOR_GREEN);
+    return BR_VehicleNotify(playerid, "Фары выключены.", BR_UI_COLOR_GOLD);
 }
 
 stock BR_VehicleToggleLock(playerid, vehicleid)
@@ -65,18 +65,18 @@ stock BR_VehicleToggleLock(playerid, vehicleid)
     GetVehicleParamsEx(vehicleid, engine, lights, alarm, doors, bonnet, boot, objective);
     doors = (doors == VEHICLE_PARAMS_ON) ? VEHICLE_PARAMS_OFF : VEHICLE_PARAMS_ON;
     SetVehicleParamsEx(vehicleid, engine, lights, alarm, doors, bonnet, boot, objective);
-    if (doors == VEHICLE_PARAMS_ON) return BR_VehicleNotify(playerid, "Äâåðè àâòîìîáèëÿ çàáëîêèðîâàíû.", BR_UI_COLOR_GREEN);
-    return BR_VehicleNotify(playerid, "Äâåðè àâòîìîáèëÿ ðàçáëîêèðîâàíû.", BR_UI_COLOR_GOLD);
+    if (doors == VEHICLE_PARAMS_ON) return BR_VehicleNotify(playerid, "Двери автомобиля заблокированы.", BR_UI_COLOR_GREEN);
+    return BR_VehicleNotify(playerid, "Двери автомобиля разблокированы.", BR_UI_COLOR_GOLD);
 }
 
 stock BR_VehicleToggleNitro(playerid, vehicleid)
 {
     if (gVehicleOwnerAccount[vehicleid] != gAccountID[playerid])
-        return BR_VehicleNotify(playerid, "Íèòðî ìîæíî óñòàíàâëèâàòü òîëüêî íà ëè÷íûé òðàíñïîðò.", BR_UI_COLOR_RED);
+        return BR_VehicleNotify(playerid, "Нитро можно устанавливать только на личный транспорт.", BR_UI_COLOR_RED);
     if (!gVehicleNitro[vehicleid])
     {
         if (GetPlayerMoney(playerid) < 5000)
-            return BR_VehicleNotify(playerid, "Óñòàíîâêà íèòðî ñòîèò $5 000.", BR_UI_COLOR_RED);
+            return BR_VehicleNotify(playerid, "Установка нитро стоит $5 000.", BR_UI_COLOR_RED);
         if (!RemovePlayerCash(playerid, 5000)) return 0;
         AddVehicleComponent(vehicleid, 1010);
         gVehicleNitro[vehicleid] = true;
@@ -85,7 +85,7 @@ stock BR_VehicleToggleNitro(playerid, vehicleid)
         mysql_format(g_SQL, query, sizeof(query), "UPDATE `player_vehicles` SET `nitro`=1 WHERE `id`=%d AND `account_id`=%d",
             gVehicleOwnerDBID[vehicleid], gAccountID[playerid]);
         mysql_tquery(g_SQL, query);
-        return BR_VehicleNotify(playerid, "Ñèñòåìà íèòðî óñòàíîâëåíà.", BR_UI_COLOR_GREEN);
+        return BR_VehicleNotify(playerid, "Система нитро установлена.", BR_UI_COLOR_GREEN);
     }
     RemoveVehicleComponent(vehicleid, 1010);
     gVehicleNitro[vehicleid] = false;
@@ -93,14 +93,14 @@ stock BR_VehicleToggleNitro(playerid, vehicleid)
     mysql_format(g_SQL, query, sizeof(query), "UPDATE `player_vehicles` SET `nitro`=0 WHERE `id`=%d AND `account_id`=%d",
         gVehicleOwnerDBID[vehicleid], gAccountID[playerid]);
     mysql_tquery(g_SQL, query);
-    return BR_VehicleNotify(playerid, "Ñèñòåìà íèòðî îòêëþ÷åíà.", BR_UI_COLOR_GOLD);
+    return BR_VehicleNotify(playerid, "Система нитро отключена.", BR_UI_COLOR_GOLD);
 }
 
 stock BR_VehicleAction(playerid, action)
 {
     new vehicleid;
     if (!BR_IsDriverOfVehicle(playerid, vehicleid))
-        return BR_UINotify(playerid, "Äåéñòâèå äîñòóïíî òîëüêî âîäèòåëþ.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Действие доступно только водителю.", BR_UI_COLOR_RED);
 
     switch (action)
     {
@@ -133,7 +133,7 @@ stock BR_VehicleOnPlayerStateChange(playerid, newstate, oldstate)
         {
             BR_UIRefreshVehicle(playerid);
             new message[96];
-            format(message, sizeof(message), "Àâòîìîáèëü ãîòîâ ê óïðàâëåíèþ. Îòêðîéòå ïàíåëü: /carui");
+            format(message, sizeof(message), "Автомобиль готов к управлению. Откройте панель: /carui");
             BR_UINotify(playerid, message, BR_UI_COLOR_TEXT);
         }
     }
@@ -154,12 +154,12 @@ stock BR_VehicleCommand(playerid, const cmd[], const args[])
     if (!strcmp(cmd, "/turn", true))
     {
         if (!strlen(args))
-            return SendClientMessage(playerid, COLOR_ORANGE, "Èñïîëüçîâàíèå: /turn [left/right/hazard/off]"), 1;
+            return SendClientMessage(playerid, COLOR_ORANGE, "Использование: /turn [left/right/hazard/off]"), 1;
         if (!strcmp(args, "left", true)) return BR_VehicleAction(playerid, BR_VEHICLE_ACTION_LEFT);
         if (!strcmp(args, "right", true)) return BR_VehicleAction(playerid, BR_VEHICLE_ACTION_RIGHT);
         if (!strcmp(args, "hazard", true)) return BR_VehicleAction(playerid, BR_VEHICLE_ACTION_HAZARD);
         if (!strcmp(args, "off", true)) return BR_VehicleAction(playerid, BR_VEHICLE_ACTION_SIGNAL_OFF);
-        return SendClientMessage(playerid, COLOR_RED, "Íåèçâåñòíûé ðåæèì ïîâîðîòíèêîâ."), 1;
+        return SendClientMessage(playerid, COLOR_RED, "Неизвестный режим поворотников."), 1;
     }
     return 0;
 }

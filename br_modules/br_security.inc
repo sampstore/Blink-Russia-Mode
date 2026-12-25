@@ -157,15 +157,15 @@ stock BR_SecurityShow(playerid, targetid)
 {
     if (!IsValidLoggedPlayer(playerid) || gAdmin[playerid] < 8) return 0;
     if (targetid < 0 || targetid >= MAX_PLAYERS || !IsValidLoggedPlayer(targetid))
-        return BR_UINotify(playerid, "Èãðîê íå íàéäåí.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Игрок не найден.", BR_UI_COLOR_RED);
     new name[MAX_PLAYER_NAME], body[512];
     GetPlayerName(targetid, name, sizeof(name));
     format(body, sizeof(body),
-        "Èãðîê: %s (%d)\nÀêêàóíò: %d\nÍàáëþäåíèé: %d\nÍåñîâïàäåíèé äåíåã: %d\nÀíîìàëèé ñêîðîñòè: %d\nÏîñëåäíÿÿ ïðîâåðêà: %d\nÏîñëåäíåå íàðóøåíèå: %d\n\nÀâòîìàòè÷åñêèå áëîêèðîâêè íå ïðèìåíÿþòñÿ: ðåøåíèÿ ïðèíèìàåò àäìèíèñòðàöèÿ.",
+        "Игрок: %s (%d)\nАккаунт: %d\nНаблюдений: %d\nНесовпадений денег: %d\nАномалий скорости: %d\nПоследняя проверка: %d\nПоследнее нарушение: %d\n\nАвтоматические блокировки не применяются: решения принимает администрация.",
         name, targetid, gAccountID[targetid], gBRSecurityViolations[targetid],
         gBRSecurityMoneyMismatch[targetid], gBRSecuritySpeedWarnings[targetid],
         gBRSecurityLastAudit[targetid], gBRSecurityLastViolation[targetid]);
-    ShowPlayerDialog(playerid, BR_SECURITY_REPORT_DIALOG, DIALOG_STYLE_MSGBOX, "BLINK SECURITY  /  ÏÐÎÔÈËÜ", body, "Çàêðûòü", "");
+    ShowPlayerDialog(playerid, BR_SECURITY_REPORT_DIALOG, DIALOG_STYLE_MSGBOX, "BLINK SECURITY  /  ПРОФИЛЬ", body, "Закрыть", "");
     return 1;
 }
 
@@ -175,13 +175,13 @@ stock BR_SecurityCommand(playerid, const cmd[], const args[])
     if (!strcmp(cmd, "/security", true) || !strcmp(cmd, "/accheck", true))
     {
         new index, targetToken[16]; index = 0; GetToken(args, index, targetToken, sizeof(targetToken));
-        if (!strlen(targetToken)) return SendClientMessage(playerid, COLOR_ORANGE, "Èñïîëüçîâàíèå: /security [id]."), 1;
+        if (!strlen(targetToken)) return SendClientMessage(playerid, COLOR_ORANGE, "Использование: /security [id]."), 1;
         return BR_SecurityShow(playerid, strval(targetToken));
     }
     if (!strcmp(cmd, "/mysecurity", true))
     {
         new message[128];
-        format(message, sizeof(message), "Âàø ïðîôèëü: %d íàáëþäåíèé, %d íåñîâïàäåíèé íàëè÷íûõ.",
+        format(message, sizeof(message), "Ваш профиль: %d наблюдений, %d несовпадений наличных.",
             gBRSecurityViolations[playerid], gBRSecurityMoneyMismatch[playerid]);
         return BR_UINotify(playerid, message, BR_UI_COLOR_TEXT), 1;
     }

@@ -34,17 +34,17 @@ stock BR_FishingStart(playerid)
 {
     if (!IsValidLoggedPlayer(playerid)) return 0;
     if (BR_WorldFindNearest(playerid, BR_WORLD_TYPE_FISHING, BR_WORLD_SERVICE_RANGE) == -1)
-        return BR_UINotify(playerid, "Çäåñü íåëüçÿ ðûáà÷èòü. Íàéäèòå îáîðóäîâàííûé áåðåã.", BR_UI_COLOR_RED);
-    if (IsPlayerInAnyVehicle(playerid)) return BR_UINotify(playerid, "Âûéäèòå èç àâòîìîáèëÿ, ÷òîáû íà÷àòü ðûáàëêó.", BR_UI_COLOR_RED);
-    if (gBRFishingActive[playerid]) return BR_UINotify(playerid, "Âû óæå ðûáà÷èòå.", BR_UI_COLOR_GOLD);
+        return BR_UINotify(playerid, "Здесь нельзя рыбачить. Найдите оборудованный берег.", BR_UI_COLOR_RED);
+    if (IsPlayerInAnyVehicle(playerid)) return BR_UINotify(playerid, "Выйдите из автомобиля, чтобы начать рыбалку.", BR_UI_COLOR_RED);
+    if (gBRFishingActive[playerid]) return BR_UINotify(playerid, "Вы уже рыбачите.", BR_UI_COLOR_GOLD);
     new rod = GetItemSlot(playerid, ITEM_FISHING_ROD);
     new bait = GetItemSlot(playerid, ITEM_BAIT);
     if (rod == -1 || gItemAmount[playerid][rod] < 1)
-        return BR_UINotify(playerid, "Äëÿ ðûáàëêè íóæíà óäî÷êà.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Для рыбалки нужна удочка.", BR_UI_COLOR_RED);
     if (bait == -1 || gItemAmount[playerid][bait] < 1)
-        return BR_UINotify(playerid, "Íóæíà íàæèâêà. Å¸ ìîæíî êóïèòü â ìàãàçèíå.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Нужна наживка. Её можно купить в магазине.", BR_UI_COLOR_RED);
     if (gBRFishingLastStart[playerid] != 0 && gettime() - gBRFishingLastStart[playerid] < 5)
-        return BR_UINotify(playerid, "Ïîäîæäèòå íåñêîëüêî ñåêóíä ïåðåä çàáðîñîì.", BR_UI_COLOR_GOLD);
+        return BR_UINotify(playerid, "Подождите несколько секунд перед забросом.", BR_UI_COLOR_GOLD);
     if (!RemoveItem(playerid, ITEM_BAIT, 1)) return 0;
     gBRFishingActive[playerid] = true;
     gBRFishingSession[playerid] = gSessionToken[playerid];
@@ -52,7 +52,7 @@ stock BR_FishingStart(playerid)
     ApplyAnimation(playerid, "SAMP", "FishingIdle", 4.0, 1, 0, 0, 1, 0);
     gBRFishingTimer[playerid] = SetTimerEx("BR_FishingComplete", BR_FISHING_DURATION, false, "ii",
         playerid, gBRFishingSession[playerid]);
-    BR_UINotify(playerid, "Ïîïëàâîê â âîäå. Îæèäàéòå êë¸âà...", BR_UI_COLOR_GOLD);
+    BR_UINotify(playerid, "Поплавок в воде. Ожидайте клёва...", BR_UI_COLOR_GOLD);
     return 1;
 }
 
@@ -64,20 +64,20 @@ public BR_FishingComplete(playerid, sessionToken)
     gBRFishingActive[playerid] = false;
     ClearAnimations(playerid);
     if (BR_WorldFindNearest(playerid, BR_WORLD_TYPE_FISHING, BR_WORLD_SERVICE_RANGE) == -1)
-        return BR_UINotify(playerid, "Âû îòîøëè îò ìåñòà ðûáàëêè. Ðûáà ñîðâàëàñü.", BR_UI_COLOR_RED), 1;
+        return BR_UINotify(playerid, "Вы отошли от места рыбалки. Рыба сорвалась.", BR_UI_COLOR_RED), 1;
     new chance = random(100);
     if (chance < 18)
     {
-        BR_UINotify(playerid, "Ðûáà ñîðâàëàñü. Ïîïðîáóéòå åù¸ ðàç.", BR_UI_COLOR_GOLD);
+        BR_UINotify(playerid, "Рыба сорвалась. Попробуйте ещё раз.", BR_UI_COLOR_GOLD);
         return 1;
     }
     new amount = (chance > 85) ? 2 : 1;
     if (!AddItem(playerid, ITEM_FISH, amount))
-        return BR_UINotify(playerid, "Óëîâ åñòü, íî èíâåíòàðü çàïîëíåí. Îñâîáîäèòå ìåñòî.", BR_UI_COLOR_RED), 1;
+        return BR_UINotify(playerid, "Улов есть, но инвентарь заполнен. Освободите место.", BR_UI_COLOR_RED), 1;
     gBRFishingCatches[playerid] += amount;
     SaveCharacter(playerid);
     new message[96];
-    format(message, sizeof(message), "Âû ïîéìàëè ðûáó x%d. Âñåãî ïîéìàíî: %d.", amount, gBRFishingCatches[playerid]);
+    format(message, sizeof(message), "Вы поймали рыбу x%d. Всего поймано: %d.", amount, gBRFishingCatches[playerid]);
     BR_UINotify(playerid, message, BR_UI_COLOR_GREEN);
     BR_QuestProgress(playerid, BR_QUEST_EVENT_JOB, amount);
     return 1;
@@ -90,19 +90,19 @@ stock BR_FishingStop(playerid)
     gBRFishingTimer[playerid] = 0;
     gBRFishingActive[playerid] = false;
     ClearAnimations(playerid);
-    return BR_UINotify(playerid, "Ðûáàëêà îñòàíîâëåíà. Íàæèâêà íå âîçâðàùàåòñÿ.", BR_UI_COLOR_GOLD), 1;
+    return BR_UINotify(playerid, "Рыбалка остановлена. Наживка не возвращается.", BR_UI_COLOR_GOLD), 1;
 }
 
 stock BR_FishingSell(playerid, amount)
 {
     if (!IsValidLoggedPlayer(playerid)) return 0;
     if (BR_WorldFindNearest(playerid, BR_WORLD_TYPE_FISH_MARKET, BR_WORLD_SERVICE_RANGE) == -1)
-        return BR_UINotify(playerid, "Ïðîäàòü óëîâ ìîæíî òîëüêî íà ðûáíîì ðûíêå.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Продать улов можно только на рыбном рынке.", BR_UI_COLOR_RED);
     if (amount < 1 || amount > 100)
-        return BR_UINotify(playerid, "Óêàæèòå êîëè÷åñòâî ðûáû îò 1 äî 100.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Укажите количество рыбы от 1 до 100.", BR_UI_COLOR_RED);
     new slot = GetItemSlot(playerid, ITEM_FISH);
     if (slot == -1 || gItemAmount[playerid][slot] < amount)
-        return BR_UINotify(playerid, "Ó âàñ íåò ñòîëüêî ðûáû.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "У вас нет столько рыбы.", BR_UI_COLOR_RED);
     if (!RemoveItem(playerid, ITEM_FISH, amount)) return 0;
     new price = BR_FISHING_MIN_REWARD + random(BR_FISHING_MAX_REWARD - BR_FISHING_MIN_REWARD + 1);
     new total = price * amount;
@@ -110,7 +110,7 @@ stock BR_FishingSell(playerid, amount)
     gBRFishingSold[playerid] += amount;
     SaveCharacter(playerid);
     new message[128];
-    format(message, sizeof(message), "Ïðîäàíî %d øò. ðûáû ïî $%d. Âûðó÷êà: $%d.", amount, price, total);
+    format(message, sizeof(message), "Продано %d шт. рыбы по $%d. Выручка: $%d.", amount, price, total);
     BR_UINotify(playerid, message, BR_UI_COLOR_GREEN);
     BR_QuestProgress(playerid, BR_QUEST_EVENT_SHOP, amount);
     BR_UIRefreshHUD(playerid);
@@ -125,7 +125,7 @@ stock BR_FishingCommand(playerid, const cmd[], const args[])
     if (!strcmp(cmd, "/sellfish", true))
     {
         new index, amountToken[16]; index = 0; GetToken(args, index, amountToken, sizeof(amountToken));
-        if (!strlen(amountToken)) return SendClientMessage(playerid, COLOR_ORANGE, "Èñïîëüçîâàíèå: /sellfish [êîëè÷åñòâî]."), 1;
+        if (!strlen(amountToken)) return SendClientMessage(playerid, COLOR_ORANGE, "Использование: /sellfish [количество]."), 1;
         return BR_FishingSell(playerid, strval(amountToken));
     }
     return 0;

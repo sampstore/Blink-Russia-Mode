@@ -52,26 +52,26 @@ stock BR_ItemCatalogName(itemid, output[], outputSize)
 {
     switch (itemid)
     {
-        case ITEM_WATER: format(output, outputSize, "Áóòûëêà âîäû");
-        case ITEM_FOOD: format(output, outputSize, "Ïðîäóêòû");
-        case ITEM_REPAIR_KIT: format(output, outputSize, "Ðåìêîìïëåêò");
-        case ITEM_PHONE: format(output, outputSize, "Òåëåôîí");
-        case ITEM_MEDKIT: format(output, outputSize, "Àïòå÷êà");
-        case ITEM_BANDAGE: format(output, outputSize, "Áèíò");
-        case ITEM_TOOLKIT: format(output, outputSize, "Íàáîð èíñòðóìåíòîâ");
-        case ITEM_LOCKPICK: format(output, outputSize, "Îòìû÷êà");
-        case ITEM_MATERIALS: format(output, outputSize, "Ìàòåðèàëû");
-        case ITEM_CLOTH: format(output, outputSize, "Òêàíü");
-        case ITEM_COFFEE: format(output, outputSize, "Êîôå");
-        case ITEM_BURGER: format(output, outputSize, "Áóðãåð");
-        case ITEM_JUICE: format(output, outputSize, "Ñîê");
-        case ITEM_FISHING_ROD: format(output, outputSize, "Óäî÷êà");
-        case ITEM_BAIT: format(output, outputSize, "Íàæèâêà");
-        case ITEM_FISH: format(output, outputSize, "Ðûáà");
-        case ITEM_PHONE_SIM: format(output, outputSize, "SIM-êàðòà");
-        case ITEM_HAND_RADIO: format(output, outputSize, "Ðàöèÿ");
-        case ITEM_DOCUMENT_FOLDER: format(output, outputSize, "Ïàïêà äîêóìåíòîâ");
-        default: format(output, outputSize, "Íåèçâåñòíûé ïðåäìåò");
+        case ITEM_WATER: format(output, outputSize, "Бутылка воды");
+        case ITEM_FOOD: format(output, outputSize, "Продукты");
+        case ITEM_REPAIR_KIT: format(output, outputSize, "Ремкомплект");
+        case ITEM_PHONE: format(output, outputSize, "Телефон");
+        case ITEM_MEDKIT: format(output, outputSize, "Аптечка");
+        case ITEM_BANDAGE: format(output, outputSize, "Бинт");
+        case ITEM_TOOLKIT: format(output, outputSize, "Набор инструментов");
+        case ITEM_LOCKPICK: format(output, outputSize, "Отмычка");
+        case ITEM_MATERIALS: format(output, outputSize, "Материалы");
+        case ITEM_CLOTH: format(output, outputSize, "Ткань");
+        case ITEM_COFFEE: format(output, outputSize, "Кофе");
+        case ITEM_BURGER: format(output, outputSize, "Бургер");
+        case ITEM_JUICE: format(output, outputSize, "Сок");
+        case ITEM_FISHING_ROD: format(output, outputSize, "Удочка");
+        case ITEM_BAIT: format(output, outputSize, "Наживка");
+        case ITEM_FISH: format(output, outputSize, "Рыба");
+        case ITEM_PHONE_SIM: format(output, outputSize, "SIM-карта");
+        case ITEM_HAND_RADIO: format(output, outputSize, "Рация");
+        case ITEM_DOCUMENT_FOLDER: format(output, outputSize, "Папка документов");
+        default: format(output, outputSize, "Неизвестный предмет");
     }
     return 1;
 }
@@ -80,26 +80,26 @@ stock BR_ItemCatalogDescription(itemid, output[], outputSize)
 {
     switch (itemid)
     {
-        case ITEM_WATER: format(output, outputSize, "Âîññòàíàâëèâàåò æàæäó.");
-        case ITEM_FOOD: format(output, outputSize, "Âîññòàíàâëèâàåò ãîëîä.");
-        case ITEM_REPAIR_KIT: format(output, outputSize, "Ðåìîíòèðóåò àâòîìîáèëü âîäèòåëÿ.");
-        case ITEM_PHONE: format(output, outputSize, "Óñòðîéñòâî äëÿ ëè÷íûõ ñåðâèñîâ.");
-        case ITEM_MEDKIT: format(output, outputSize, "Âîññòàíàâëèâàåò çäîðîâüå äî 100 HP.");
-        case ITEM_BANDAGE: format(output, outputSize, "Îñòàíàâëèâàåò êðîâîòå÷åíèå è ëå÷èò ðàíû.");
-        case ITEM_TOOLKIT: format(output, outputSize, "Èíñòðóìåíòû äëÿ ðåìîíòà òðàíñïîðòà.");
-        case ITEM_LOCKPICK: format(output, outputSize, "Èíñòðóìåíò äëÿ ðàáîòû ñ çàìêàìè.");
-        case ITEM_MATERIALS: format(output, outputSize, "Ðåñóðñ äëÿ èçãîòîâëåíèÿ ïðåäìåòîâ.");
-        case ITEM_CLOTH: format(output, outputSize, "Ìàòåðèàë äëÿ èçãîòîâëåíèÿ áèíòîâ.");
-        case ITEM_COFFEE: format(output, outputSize, "Íåáîëüøîå âîññòàíîâëåíèå æàæäû è áîäðîñòè.");
-        case ITEM_BURGER: format(output, outputSize, "Ñûòíàÿ åäà äëÿ âîññòàíîâëåíèÿ ãîëîäà.");
-        case ITEM_JUICE: format(output, outputSize, "Íàïèòîê äëÿ âîññòàíîâëåíèÿ æàæäû.");
-        case ITEM_FISHING_ROD: format(output, outputSize, "Èíñòðóìåíò äëÿ ðûáàëêè.");
-        case ITEM_BAIT: format(output, outputSize, "Ðàñõîäíûé ìàòåðèàë äëÿ ðûáàëêè.");
-        case ITEM_FISH: format(output, outputSize, "Ñâåæàÿ ðûáà. Ìîæíî ïðîäàòü â ìàãàçèíå.");
-        case ITEM_PHONE_SIM: format(output, outputSize, "SIM-êàðòà äëÿ ìîáèëüíîãî òåëåôîíà.");
-        case ITEM_HAND_RADIO: format(output, outputSize, "Ñðåäñòâî ñâÿçè äëÿ ñîòðóäíèêîâ.");
-        case ITEM_DOCUMENT_FOLDER: format(output, outputSize, "Ëè÷íûå äîêóìåíòû ïåðñîíàæà.");
-        default: format(output, outputSize, "Îïèñàíèå îòñóòñòâóåò.");
+        case ITEM_WATER: format(output, outputSize, "Восстанавливает жажду.");
+        case ITEM_FOOD: format(output, outputSize, "Восстанавливает голод.");
+        case ITEM_REPAIR_KIT: format(output, outputSize, "Ремонтирует автомобиль водителя.");
+        case ITEM_PHONE: format(output, outputSize, "Устройство для личных сервисов.");
+        case ITEM_MEDKIT: format(output, outputSize, "Восстанавливает здоровье до 100 HP.");
+        case ITEM_BANDAGE: format(output, outputSize, "Останавливает кровотечение и лечит раны.");
+        case ITEM_TOOLKIT: format(output, outputSize, "Инструменты для ремонта транспорта.");
+        case ITEM_LOCKPICK: format(output, outputSize, "Инструмент для работы с замками.");
+        case ITEM_MATERIALS: format(output, outputSize, "Ресурс для изготовления предметов.");
+        case ITEM_CLOTH: format(output, outputSize, "Материал для изготовления бинтов.");
+        case ITEM_COFFEE: format(output, outputSize, "Небольшое восстановление жажды и бодрости.");
+        case ITEM_BURGER: format(output, outputSize, "Сытная еда для восстановления голода.");
+        case ITEM_JUICE: format(output, outputSize, "Напиток для восстановления жажды.");
+        case ITEM_FISHING_ROD: format(output, outputSize, "Инструмент для рыбалки.");
+        case ITEM_BAIT: format(output, outputSize, "Расходный материал для рыбалки.");
+        case ITEM_FISH: format(output, outputSize, "Свежая рыба. Можно продать в магазине.");
+        case ITEM_PHONE_SIM: format(output, outputSize, "SIM-карта для мобильного телефона.");
+        case ITEM_HAND_RADIO: format(output, outputSize, "Средство связи для сотрудников.");
+        case ITEM_DOCUMENT_FOLDER: format(output, outputSize, "Личные документы персонажа.");
+        default: format(output, outputSize, "Описание отсутствует.");
     }
     return 1;
 }
@@ -217,11 +217,11 @@ stock BR_ShopBuy(playerid, itemid, amount = 1)
 {
     if (!IsValidLoggedPlayer(playerid) || amount < 1 || amount > 20) return 0;
     new price = BR_ItemCatalogPrice(itemid);
-    if (price <= 0) return BR_UINotify(playerid, "Ýòîò ïðåäìåò íåëüçÿ êóïèòü â ìàãàçèíå.", BR_UI_COLOR_RED);
+    if (price <= 0) return BR_UINotify(playerid, "Этот предмет нельзя купить в магазине.", BR_UI_COLOR_RED);
     if (price > 2000000000 / amount) return 0;
     new total = price * amount;
-    if (GetPlayerMoney(playerid) < total) return BR_UINotify(playerid, "Íåäîñòàòî÷íî íàëè÷íûõ.", BR_UI_COLOR_RED);
-    if (!AddItem(playerid, itemid, amount)) return BR_UINotify(playerid, "Â èíâåíòàðå íåò ñâîáîäíîãî ìåñòà.", BR_UI_COLOR_RED);
+    if (GetPlayerMoney(playerid) < total) return BR_UINotify(playerid, "Недостаточно наличных.", BR_UI_COLOR_RED);
+    if (!AddItem(playerid, itemid, amount)) return BR_UINotify(playerid, "В инвентаре нет свободного места.", BR_UI_COLOR_RED);
     if (!RemovePlayerCash(playerid, total))
     {
         RemoveItem(playerid, itemid, amount);
@@ -230,7 +230,7 @@ stock BR_ShopBuy(playerid, itemid, amount = 1)
     SaveCharacter(playerid);
     new name[40], message[128];
     BR_ItemCatalogName(itemid, name, sizeof(name));
-    format(message, sizeof(message), "Ïîêóïêà: %s x%d çà $%d.", name, amount, total);
+    format(message, sizeof(message), "Покупка: %s x%d за $%d.", name, amount, total);
     BR_UINotify(playerid, message, BR_UI_COLOR_GREEN);
     if (gBRShopReady[playerid])
     {
@@ -296,7 +296,7 @@ stock BR_UseCatalogItem(playerid, slot)
         {
             new Float:health;
             GetPlayerHealth(playerid, health);
-            if (health >= 100.0) return BR_UINotify(playerid, "Çäîðîâüå óæå ïîëíîå.", BR_UI_COLOR_GOLD), 1;
+            if (health >= 100.0) return BR_UINotify(playerid, "Здоровье уже полное.", BR_UI_COLOR_GOLD), 1;
             RemoveItem(playerid, itemid, 1);
             SetPlayerHealth(playerid, 100.0);
         }
@@ -312,7 +312,7 @@ stock BR_UseCatalogItem(playerid, slot)
         case ITEM_TOOLKIT:
         {
             if (GetPlayerState(playerid) != PLAYER_STATE_DRIVER)
-                return BR_UINotify(playerid, "Äëÿ èñïîëüçîâàíèÿ íàáîðà ñÿäüòå çà ðóëü.", BR_UI_COLOR_RED), 1;
+                return BR_UINotify(playerid, "Для использования набора сядьте за руль.", BR_UI_COLOR_RED), 1;
             RemoveItem(playerid, itemid, 1);
             RepairVehicle(GetPlayerVehicleID(playerid));
             SetVehicleHealth(GetPlayerVehicleID(playerid), 1000.0);
@@ -339,7 +339,7 @@ stock BR_UseCatalogItem(playerid, slot)
     SaveCharacter(playerid);
     RefreshInventoryTextDraw(playerid);
     BR_UIRefreshHUD(playerid);
-    BR_UINotify(playerid, "Ïðåäìåò èñïîëüçîâàí.", BR_UI_COLOR_GREEN);
+    BR_UINotify(playerid, "Предмет использован.", BR_UI_COLOR_GREEN);
     return 1;
 }
 
@@ -357,18 +357,18 @@ stock BR_ShopDialogResponse(playerid, dialogid, response, listitem)
     if (!IsValidLoggedPlayer(playerid) || !response) return 1;
     if (listitem == 0)
     {
-        if (!RemoveItem(playerid, ITEM_CLOTH, 1)) return BR_UINotify(playerid, "Íóæíà 1 åäèíèöà òêàíè.", BR_UI_COLOR_RED), 1;
-        if (!AddItem(playerid, ITEM_BANDAGE, 1)) { AddItem(playerid, ITEM_CLOTH, 1); return BR_UINotify(playerid, "Íåò ìåñòà â èíâåíòàðå.", BR_UI_COLOR_RED), 1; }
+        if (!RemoveItem(playerid, ITEM_CLOTH, 1)) return BR_UINotify(playerid, "Нужна 1 единица ткани.", BR_UI_COLOR_RED), 1;
+        if (!AddItem(playerid, ITEM_BANDAGE, 1)) { AddItem(playerid, ITEM_CLOTH, 1); return BR_UINotify(playerid, "Нет места в инвентаре.", BR_UI_COLOR_RED), 1; }
     }
     else if (listitem == 1)
     {
         if (GetItemSlot(playerid, ITEM_MATERIALS) == -1 || GetItemSlot(playerid, ITEM_TOOLKIT) == -1)
-            return BR_UINotify(playerid, "Íóæíû ìàòåðèàëû è íàáîð èíñòðóìåíòîâ.", BR_UI_COLOR_RED), 1;
-        if (!RemoveItem(playerid, ITEM_MATERIALS, 3)) return BR_UINotify(playerid, "Íóæíî 3 ìàòåðèàëà.", BR_UI_COLOR_RED), 1;
-        if (!AddItem(playerid, ITEM_REPAIR_KIT, 1)) { AddItem(playerid, ITEM_MATERIALS, 3); return BR_UINotify(playerid, "Íåò ìåñòà â èíâåíòàðå.", BR_UI_COLOR_RED), 1; }
+            return BR_UINotify(playerid, "Нужны материалы и набор инструментов.", BR_UI_COLOR_RED), 1;
+        if (!RemoveItem(playerid, ITEM_MATERIALS, 3)) return BR_UINotify(playerid, "Нужно 3 материала.", BR_UI_COLOR_RED), 1;
+        if (!AddItem(playerid, ITEM_REPAIR_KIT, 1)) { AddItem(playerid, ITEM_MATERIALS, 3); return BR_UINotify(playerid, "Нет места в инвентаре.", BR_UI_COLOR_RED), 1; }
     }
     SaveCharacter(playerid);
     RefreshInventoryTextDraw(playerid);
-    return BR_UINotify(playerid, "Ïðåäìåò èçãîòîâëåí.", BR_UI_COLOR_GREEN), 1;
+    return BR_UINotify(playerid, "Предмет изготовлен.", BR_UI_COLOR_GREEN), 1;
 }
 

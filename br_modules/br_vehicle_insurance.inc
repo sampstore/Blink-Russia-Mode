@@ -122,7 +122,7 @@ stock BR_InsuranceShow(playerid)
     if (!IsValidLoggedPlayer(playerid)) return 0;
     new vehicleid = BR_InsuranceFindOwnedVehicle(playerid);
     if (vehicleid == INVALID_VEHICLE_ID)
-        return BR_UINotify(playerid, "Ñÿäüòå çà ðóëü ñîáñòâåííîãî àâòîìîáèëÿ.", BR_UI_COLOR_RED), 0;
+        return BR_UINotify(playerid, "Сядьте за руль собственного автомобиля.", BR_UI_COLOR_RED), 0;
     if (!gBRInsuranceReady[playerid]) BR_InsuranceCreateUI(playerid);
     if (!gBRInsuranceOpen[playerid])
     {
@@ -141,7 +141,7 @@ stock BR_InsuranceRefresh(playerid)
     if (!IsValidLoggedPlayer(playerid)) return 0;
     new vehicleid = BR_InsuranceFindOwnedVehicle(playerid);
     if (vehicleid == INVALID_VEHICLE_ID || vehicleid != gBRInsuranceVehicle[playerid])
-        return BR_UINotify(playerid, "Âåðíèòåñü â ñâîé àâòîìîáèëü, ÷òîáû îáíîâèòü ñòðàõîâêó.", BR_UI_COLOR_RED), 0;
+        return BR_UINotify(playerid, "Вернитесь в свой автомобиль, чтобы обновить страховку.", BR_UI_COLOR_RED), 0;
     new query[256];
     mysql_format(g_SQL, query, sizeof(query),
         "SELECT `insured_until`,`insurance_claims` FROM `player_vehicles` WHERE `id`=%d AND `account_id`=%d LIMIT 1",
@@ -156,7 +156,7 @@ public BR_OnInsuranceInfoLoaded(playerid, sessionToken, vehicleid, vehicleDBID)
     if (gVehicleOwnerDBID[vehicleid] != vehicleDBID || gVehicleOwnerAccount[vehicleid] != gAccountID[playerid]) return 1;
     new rows, line[96], modelName[32];
     cache_get_row_count(rows);
-    if (rows <= 0) return BR_UINotify(playerid, "Çàïèñü àâòîìîáèëÿ íå íàéäåíà â áàçå.", BR_UI_COLOR_RED), 1;
+    if (rows <= 0) return BR_UINotify(playerid, "Запись автомобиля не найдена в базе.", BR_UI_COLOR_RED), 1;
     cache_get_value_name_int(0, "insured_until", gBRInsuranceUntil[playerid]);
     cache_get_value_name_int(0, "insurance_claims", gBRInsuranceClaims[playerid]);
     format(line, sizeof(line), "VEHICLE: MODEL %d  /  DB #%d", GetVehicleModel(vehicleid), vehicleDBID);
@@ -184,12 +184,12 @@ stock BR_InsuranceBuy(playerid, days)
     if (!IsValidLoggedPlayer(playerid) || gBRInsuranceBusy[playerid]) return 0;
     new vehicleid = BR_InsuranceFindOwnedVehicle(playerid);
     if (vehicleid == INVALID_VEHICLE_ID || gVehicleOwnerDBID[vehicleid] != gBRInsuranceVehicleDBID[playerid])
-        return BR_UINotify(playerid, "Âû äîëæíû íàõîäèòüñÿ çà ðóë¸ì âûáðàííîãî ëè÷íîãî àâòîìîáèëÿ.", BR_UI_COLOR_RED), 0;
+        return BR_UINotify(playerid, "Вы должны находиться за рулём выбранного личного автомобиля.", BR_UI_COLOR_RED), 0;
     new price, duration;
     if (days == 7) { price = BR_INSURANCE_PRICE_WEEK; duration = BR_INSURANCE_WEEK_SECONDS; }
     else if (days == 30) { price = BR_INSURANCE_PRICE_MONTH; duration = BR_INSURANCE_MONTH_SECONDS; }
     else return 0;
-    if (GetPlayerMoney(playerid) < price) return BR_UINotify(playerid, "Íåäîñòàòî÷íî íàëè÷íûõ äëÿ ïîêóïêè ïîëèñà.", BR_UI_COLOR_RED), 0;
+    if (GetPlayerMoney(playerid) < price) return BR_UINotify(playerid, "Недостаточно наличных для покупки полиса.", BR_UI_COLOR_RED), 0;
     if (!RemovePlayerCash(playerid, price)) return 0;
     gBRInsuranceBusy[playerid] = true;
     new query[384];
@@ -210,9 +210,9 @@ public BR_OnInsurancePurchased(playerid, sessionToken, vehicleDBID, price)
     {
         AddPlayerCash(playerid, price);
         SaveCharacter(playerid);
-        return BR_UINotify(playerid, "Íå óäàëîñü îôîðìèòü ïîëèñ. Äåíüãè âîçâðàùåíû.", BR_UI_COLOR_RED), 1;
+        return BR_UINotify(playerid, "Не удалось оформить полис. Деньги возвращены.", BR_UI_COLOR_RED), 1;
     }
-    BR_UINotify(playerid, "Ñòðàõîâîé ïîëèñ îôîðìëåí. Ñðîê äåéñòâèÿ äîáàâëåí ê òåêóùåìó.", BR_UI_COLOR_GREEN);
+    BR_UINotify(playerid, "Страховой полис оформлен. Срок действия добавлен к текущему.", BR_UI_COLOR_GREEN);
     BR_InsuranceRefresh(playerid);
     return 1;
 }
@@ -256,7 +256,7 @@ public BR_OnInsuranceClaimRecorded(vehicleid, vehicleDBID, accountid)
     for (new playerid = 0; playerid < MAX_PLAYERS; playerid++)
     {
         if (IsValidLoggedPlayer(playerid) && gAccountID[playerid] == accountid)
-            BR_UINotify(playerid, "Ñòðàõîâàÿ çàðåãèñòðèðîâàëà ñëó÷àé. Àâòîìîáèëü áóäåò âîññòàíîâëåí ïðè ïîÿâëåíèè.", BR_UI_COLOR_GREEN);
+            BR_UINotify(playerid, "Страховая зарегистрировала случай. Автомобиль будет восстановлен при появлении.", BR_UI_COLOR_GREEN);
     }
     return 1;
 }
@@ -274,7 +274,7 @@ stock BR_InsuranceOnVehicleSpawn(vehicleid)
     for (new playerid = 0; playerid < MAX_PLAYERS; playerid++)
     {
         if (IsValidLoggedPlayer(playerid) && gAccountID[playerid] == gBRInsurancePendingOwner[vehicleid])
-            BR_UINotify(playerid, "Ñòðàõîâàÿ âîññòàíîâèëà âàø àâòîìîáèëü. Òîïëèâî: 50%.", BR_UI_COLOR_GREEN);
+            BR_UINotify(playerid, "Страховая восстановила ваш автомобиль. Топливо: 50%.", BR_UI_COLOR_GREEN);
     }
     gBRInsurancePendingOwner[vehicleid] = 0;
     return 1;

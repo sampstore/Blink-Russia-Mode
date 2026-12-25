@@ -28,8 +28,8 @@ stock BR_HouseStorageGetHouse(playerid)
 stock BR_HouseStorageShow(playerid)
 {
     new index = BR_HouseStorageGetHouse(playerid);
-    if (index == -1) return BR_UINotify(playerid, "Õðàíèëèùå äîñòóïíî âëàäåëüöó âíóòðè ñîáñòâåííîãî äîìà.", BR_UI_COLOR_RED);
-    if (gBRHouseStorageBusy[playerid]) return BR_UINotify(playerid, "Äîæäèòåñü çàâåðøåíèÿ îïåðàöèè õðàíèëèùà.", BR_UI_COLOR_GOLD);
+    if (index == -1) return BR_UINotify(playerid, "Хранилище доступно владельцу внутри собственного дома.", BR_UI_COLOR_RED);
+    if (gBRHouseStorageBusy[playerid]) return BR_UINotify(playerid, "Дождитесь завершения операции хранилища.", BR_UI_COLOR_GOLD);
     new query[192];
     mysql_format(g_SQL, query, sizeof(query),
         "SELECT `item_id`,`amount` FROM `br_house_storage` WHERE `house_id`=%d AND `amount`>0 ORDER BY `item_id` ASC LIMIT %d",
@@ -52,28 +52,28 @@ public BR_OnHouseStorageLoaded(playerid, sessionToken, houseDBID)
         cache_get_value_name_int(row, "item_id", itemid);
         cache_get_value_name_int(row, "amount", amount);
         GetItemName(itemid, itemName, sizeof(itemName));
-        format(line, sizeof(line), "Ïðåäìåò ID %d | %s | x%d\n", itemid, itemName, amount);
+        format(line, sizeof(line), "Предмет ID %d | %s | x%d\n", itemid, itemName, amount);
         if (strlen(body) + strlen(line) < sizeof(body)) strcat(body, line, sizeof(body));
     }
-    if (!strlen(body)) format(body, sizeof(body), "Äîìàøíåå õðàíèëèùå ïóñòî.\n\n/hdeposit [item_id] [êîëè÷åñòâî]\n/hwithdraw [item_id] [êîëè÷åñòâî]");
-    else strcat(body, "\n/hdeposit [item_id] [êîëè÷åñòâî]\n/hwithdraw [item_id] [êîëè÷åñòâî]", sizeof(body));
+    if (!strlen(body)) format(body, sizeof(body), "Домашнее хранилище пусто.\n\n/hdeposit [item_id] [количество]\n/hwithdraw [item_id] [количество]");
+    else strcat(body, "\n/hdeposit [item_id] [количество]\n/hwithdraw [item_id] [количество]", sizeof(body));
     if (BR_HouseStorageGetHouse(playerid) == -1 || gHouseDBID[BR_HouseStorageGetHouse(playerid)] != houseDBID)
-        return BR_UINotify(playerid, "Âû ïîêèíóëè äîì âî âðåìÿ çàãðóçêè õðàíèëèùà.", BR_UI_COLOR_RED), 1;
+        return BR_UINotify(playerid, "Вы покинули дом во время загрузки хранилища.", BR_UI_COLOR_RED), 1;
     ShowPlayerDialog(playerid, BR_HOUSE_STORAGE_DIALOG, DIALOG_STYLE_MSGBOX,
-        "BLINK HOME  /  ÕÐÀÍÈËÈÙÅ", body, "Çàêðûòü", "");
+        "BLINK HOME  /  ХРАНИЛИЩЕ", body, "Закрыть", "");
     return 1;
 }
 
 stock BR_HouseStorageDeposit(playerid, itemid, amount)
 {
     new index = BR_HouseStorageGetHouse(playerid);
-    if (index == -1) return BR_UINotify(playerid, "Âû äîëæíû íàõîäèòüñÿ âíóòðè ñîáñòâåííîãî äîìà.", BR_UI_COLOR_RED);
-    if (gBRHouseStorageBusy[playerid]) return BR_UINotify(playerid, "Ïðåäûäóùàÿ îïåðàöèÿ åù¸ âûïîëíÿåòñÿ.", BR_UI_COLOR_GOLD);
+    if (index == -1) return BR_UINotify(playerid, "Вы должны находиться внутри собственного дома.", BR_UI_COLOR_RED);
+    if (gBRHouseStorageBusy[playerid]) return BR_UINotify(playerid, "Предыдущая операция ещё выполняется.", BR_UI_COLOR_GOLD);
     if (itemid < 1 || itemid > 100 || amount < 1 || amount > 999)
-        return BR_UINotify(playerid, "Íåêîððåêòíûé ïðåäìåò èëè êîëè÷åñòâî.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Некорректный предмет или количество.", BR_UI_COLOR_RED);
     new slot = GetItemSlot(playerid, itemid);
     if (slot == -1 || gItemAmount[playerid][slot] < amount)
-        return BR_UINotify(playerid, "Â èíâåíòàðå íåäîñòàòî÷íî ïðåäìåòîâ.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "В инвентаре недостаточно предметов.", BR_UI_COLOR_RED);
     if (!RemoveItem(playerid, itemid, amount)) return 0;
     new query[256];
     mysql_format(g_SQL, query, sizeof(query),
@@ -82,7 +82,7 @@ stock BR_HouseStorageDeposit(playerid, itemid, amount)
     mysql_tquery(g_SQL, query);
     SaveCharacter(playerid);
     new message[96];
-    format(message, sizeof(message), "Â õðàíèëèùå ïîìåùåíî ïðåäìåòîâ: %d.", amount);
+    format(message, sizeof(message), "В хранилище помещено предметов: %d.", amount);
     BR_UINotify(playerid, message, BR_UI_COLOR_GREEN);
     BR_HouseStorageShow(playerid);
     return 1;
@@ -91,16 +91,16 @@ stock BR_HouseStorageDeposit(playerid, itemid, amount)
 stock BR_HouseStorageWithdraw(playerid, itemid, amount)
 {
     new index = BR_HouseStorageGetHouse(playerid);
-    if (index == -1) return BR_UINotify(playerid, "Âû äîëæíû íàõîäèòüñÿ âíóòðè ñîáñòâåííîãî äîìà.", BR_UI_COLOR_RED);
-    if (gBRHouseStorageBusy[playerid]) return BR_UINotify(playerid, "Ïðåäûäóùàÿ îïåðàöèÿ åù¸ âûïîëíÿåòñÿ.", BR_UI_COLOR_GOLD);
+    if (index == -1) return BR_UINotify(playerid, "Вы должны находиться внутри собственного дома.", BR_UI_COLOR_RED);
+    if (gBRHouseStorageBusy[playerid]) return BR_UINotify(playerid, "Предыдущая операция ещё выполняется.", BR_UI_COLOR_GOLD);
     if (itemid < 1 || itemid > 100 || amount < 1 || amount > 999)
-        return BR_UINotify(playerid, "Íåêîððåêòíûé ïðåäìåò èëè êîëè÷åñòâî.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Некорректный предмет или количество.", BR_UI_COLOR_RED);
     if (GetItemSlot(playerid, itemid) == -1)
     {
         new freeSlot = -1;
         for (new slot = 0; slot < MAX_INVENTORY_ITEMS; slot++)
             if (gItemID[playerid][slot] == 0) { freeSlot = slot; break; }
-        if (freeSlot == -1) return BR_UINotify(playerid, "Â èíâåíòàðå íåò ñâîáîäíîãî ìåñòà.", BR_UI_COLOR_RED);
+        if (freeSlot == -1) return BR_UINotify(playerid, "В инвентаре нет свободного места.", BR_UI_COLOR_RED);
     }
     gBRHouseStorageBusy[playerid] = true;
     gBRHouseStoragePendingItem[playerid] = itemid;
@@ -121,7 +121,7 @@ public BR_OnHouseWithdrawComplete(playerid, sessionToken, houseDBID, itemid, amo
     if (!IsValidLoggedPlayer(playerid) || gSessionToken[playerid] != sessionToken) return 1;
     gBRHouseStorageBusy[playerid] = false;
     if (cache_affected_rows() < 1)
-        return BR_UINotify(playerid, "Â õðàíèëèùå íåäîñòàòî÷íî òàêîãî ïðåäìåòà.", BR_UI_COLOR_RED), 1;
+        return BR_UINotify(playerid, "В хранилище недостаточно такого предмета.", BR_UI_COLOR_RED), 1;
     if (!AddItem(playerid, itemid, amount))
     {
         // Do not lose an item if inventory capacity changed during the query.
@@ -130,10 +130,10 @@ public BR_OnHouseWithdrawComplete(playerid, sessionToken, houseDBID, itemid, amo
             "UPDATE `br_house_storage` SET `amount`=`amount`+%d WHERE `house_id`=%d AND `item_id`=%d",
             amount, houseDBID, itemid);
         mysql_tquery(g_SQL, restoreQuery);
-        return BR_UINotify(playerid, "Íåò ìåñòà â èíâåíòàðå. Ïðåäìåò âîçâðàù¸í â õðàíèëèùå.", BR_UI_COLOR_RED), 1;
+        return BR_UINotify(playerid, "Нет места в инвентаре. Предмет возвращён в хранилище.", BR_UI_COLOR_RED), 1;
     }
     SaveCharacter(playerid);
-    BR_UINotify(playerid, "Ïðåäìåòû çàáðàíû èç äîìàøíåãî õðàíèëèùà.", BR_UI_COLOR_GREEN);
+    BR_UINotify(playerid, "Предметы забраны из домашнего хранилища.", BR_UI_COLOR_GREEN);
     BR_HouseStorageShow(playerid);
     return 1;
 }
@@ -149,7 +149,7 @@ stock BR_HouseStorageCommand(playerid, const cmd[], const args[])
         GetToken(args, index, itemToken, sizeof(itemToken));
         GetToken(args, index, amountToken, sizeof(amountToken));
         if (!strlen(itemToken) || !strlen(amountToken))
-            return SendClientMessage(playerid, COLOR_ORANGE, "Èñïîëüçîâàíèå: /hdeposit èëè /hwithdraw [item_id] [êîëè÷åñòâî]."), 1;
+            return SendClientMessage(playerid, COLOR_ORANGE, "Использование: /hdeposit или /hwithdraw [item_id] [количество]."), 1;
         if (!strcmp(cmd, "/hdeposit", true)) return BR_HouseStorageDeposit(playerid, strval(itemToken), strval(amountToken));
         return BR_HouseStorageWithdraw(playerid, strval(itemToken), strval(amountToken));
     }

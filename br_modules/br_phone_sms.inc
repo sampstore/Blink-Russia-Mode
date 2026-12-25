@@ -84,9 +84,9 @@ stock BR_PhoneSendSMS(playerid, targetid, const body[])
     if (!IsValidLoggedPlayer(playerid) || !IsValidLoggedPlayer(targetid) || targetid == playerid)
         return 0;
     if (strlen(body) < 1 || strlen(body) > BR_PHONE_MAX_BODY)
-        return BR_UINotify(playerid, "Ñîîáùåíèå äîëæíî ñîäåðæàòü îò 1 äî 160 ñèìâîëîâ.", BR_UI_COLOR_RED), 0;
+        return BR_UINotify(playerid, "Сообщение должно содержать от 1 до 160 символов.", BR_UI_COLOR_RED), 0;
     if (GetTickCount() - gBRPhoneLastSMS[playerid] < 3000 && gBRPhoneLastSMS[playerid] != 0)
-        return BR_UINotify(playerid, "Íå îòïðàâëÿéòå ñîîáùåíèÿ ñëèøêîì ÷àñòî.", BR_UI_COLOR_GOLD), 0;
+        return BR_UINotify(playerid, "Не отправляйте сообщения слишком часто.", BR_UI_COLOR_GOLD), 0;
     new query[512], senderName[MAX_PLAYER_NAME], message[192];
     GetPlayerName(playerid, senderName, sizeof(senderName));
     mysql_format(g_SQL, query, sizeof(query),
@@ -95,9 +95,9 @@ stock BR_PhoneSendSMS(playerid, targetid, const body[])
     mysql_tquery(g_SQL, query);
     gBRPhoneLastSMS[playerid] = GetTickCount();
     gBRPhoneUnreadCount[targetid]++;
-    format(message, sizeof(message), "Íîâîå SMS îò %s: %s", senderName, body);
+    format(message, sizeof(message), "Новое SMS от %s: %s", senderName, body);
     BR_UINotify(targetid, message, BR_UI_COLOR_GOLD);
-    format(message, sizeof(message), "SMS îòïðàâëåíî èãðîêó %d.", targetid);
+    format(message, sizeof(message), "SMS отправлено игроку %d.", targetid);
     BR_UINotify(playerid, message, BR_UI_COLOR_GREEN);
     return 1;
 }
@@ -110,7 +110,7 @@ stock BR_PhoneShowInbox(playerid)
         "SELECT `id`,`sender_account_id`,`body`,`is_read`,DATE_FORMAT(`created_at`,'%%d.%%m %%H:%%i') AS `stamp` FROM `br_phone_messages` WHERE `receiver_account_id`=%d ORDER BY `id` DESC LIMIT 10",
         gAccountID[playerid]);
     mysql_tquery(g_SQL, query, "BR_OnPhoneInboxLoaded", "ii", playerid, gSessionToken[playerid]);
-    BR_UINotify(playerid, "Çàãðóæàåì âõîäÿùèå ñîîáùåíèÿ...", BR_UI_COLOR_GOLD);
+    BR_UINotify(playerid, "Загружаем входящие сообщения...", BR_UI_COLOR_GOLD);
     return 1;
 }
 
@@ -137,9 +137,9 @@ public BR_OnPhoneInboxLoaded(playerid, sessionToken)
         format(line, sizeof(line), "%s [%s] ID:%d | %s\n", readFlag ? "" : "[NEW]", stamp, messageid, text);
         strcat(body, line, sizeof(body));
     }
-    if (rows == 0) format(body, sizeof(body), "Âõîäÿùèõ ñîîáùåíèé ïîêà íåò.");
+    if (rows == 0) format(body, sizeof(body), "Входящих сообщений пока нет.");
     ShowPlayerDialog(playerid, BR_PHONE_DIALOG_INBOX, DIALOG_STYLE_LIST,
-        "BLINK MOBILE  /  ÂÕÎÄßÙÈÅ", body, "Îòêðûòü", "Íàçàä");
+        "BLINK MOBILE  /  ВХОДЯЩИЕ", body, "Открыть", "Назад");
     return 1;
 }
 
@@ -159,12 +159,12 @@ public BR_OnPhoneMessageLoaded(playerid, sessionToken, messageid)
     if (!IsValidLoggedPlayer(playerid) || gSessionToken[playerid] != sessionToken) return 1;
     new rows, sender[MAX_PLAYER_NAME], body[BR_PHONE_MAX_BODY + 1], stamp[24], title[96], query[256];
     cache_get_row_count(rows);
-    if (rows < 1) return BR_UINotify(playerid, "Ñîîáùåíèå íå íàéäåíî.", BR_UI_COLOR_RED), 1;
+    if (rows < 1) return BR_UINotify(playerid, "Сообщение не найдено.", BR_UI_COLOR_RED), 1;
     cache_get_value_name(0, "sender_name", sender, sizeof(sender));
     cache_get_value_name(0, "body", body, sizeof(body));
     cache_get_value_name(0, "stamp", stamp, sizeof(stamp));
     format(title, sizeof(title), "SMS  /  %s  /  %s", sender, stamp);
-    ShowPlayerDialog(playerid, BR_PHONE_DIALOG_MESSAGE, DIALOG_STYLE_MSGBOX, title, body, "Óäàëèòü", "Íàçàä");
+    ShowPlayerDialog(playerid, BR_PHONE_DIALOG_MESSAGE, DIALOG_STYLE_MSGBOX, title, body, "Удалить", "Назад");
     gBRPhonePendingMessage[playerid] = messageid;
     mysql_format(g_SQL, query, sizeof(query),
         "UPDATE `br_phone_messages` SET `is_read`=1 WHERE `id`=%d AND `receiver_account_id`=%d",
@@ -183,7 +183,7 @@ stock BR_PhoneDeleteMessage(playerid, messageid)
         messageid, gAccountID[playerid]);
     mysql_tquery(g_SQL, query);
     gBRPhonePendingMessage[playerid] = 0;
-    return BR_UINotify(playerid, "Ñîîáùåíèå óäàëåíî.", BR_UI_COLOR_GREEN);
+    return BR_UINotify(playerid, "Сообщение удалено.", BR_UI_COLOR_GREEN);
 }
 
 stock BR_PhoneShowContacts(playerid)
@@ -211,22 +211,22 @@ public BR_OnPhoneContactsLoaded(playerid, sessionToken)
         format(line, sizeof(line), "%s  /  #%d\n", gBRPhoneContactName[playerid][row], gBRPhoneContactAccount[playerid][row]);
         strcat(body, line, sizeof(body));
     }
-    if (rows == 0) format(body, sizeof(body), "Êîíòàêòîâ ïîêà íåò. Äîáàâüòå èõ êîìàíäîé /contactadd.");
+    if (rows == 0) format(body, sizeof(body), "Контактов пока нет. Добавьте их командой /contactadd.");
     ShowPlayerDialog(playerid, BR_PHONE_DIALOG_CONTACTS, DIALOG_STYLE_LIST,
-        "BLINK MOBILE  /  ÊÎÍÒÀÊÒÛ", body, "SMS", "Çàêðûòü");
+        "BLINK MOBILE  /  КОНТАКТЫ", body, "SMS", "Закрыть");
     return 1;
 }
 
 stock BR_PhoneAddContact(playerid, targetid, const alias[])
 {
     if (!IsValidLoggedPlayer(playerid) || !IsValidLoggedPlayer(targetid) || targetid == playerid) return 0;
-    if (strlen(alias) < 2 || strlen(alias) > 24) return BR_UINotify(playerid, "Èìÿ êîíòàêòà äîëæíî ñîäåðæàòü 2-24 ñèìâîëà.", BR_UI_COLOR_RED), 0;
+    if (strlen(alias) < 2 || strlen(alias) > 24) return BR_UINotify(playerid, "Имя контакта должно содержать 2-24 символа.", BR_UI_COLOR_RED), 0;
     new query[384];
     mysql_format(g_SQL, query, sizeof(query),
         "INSERT INTO `br_phone_contacts` (`owner_account_id`,`contact_account_id`,`contact_name`) VALUES (%d,%d,'%e') ON DUPLICATE KEY UPDATE `contact_name`=VALUES(`contact_name`)",
         gAccountID[playerid], gAccountID[targetid], alias);
     mysql_tquery(g_SQL, query);
-    return BR_UINotify(playerid, "Êîíòàêò ñîõðàí¸í â òåëåôîííîé êíèãå.", BR_UI_COLOR_GREEN);
+    return BR_UINotify(playerid, "Контакт сохранён в телефонной книге.", BR_UI_COLOR_GREEN);
 }
 
 stock BR_PhoneRemoveContact(playerid, targetAccount)
@@ -237,18 +237,18 @@ stock BR_PhoneRemoveContact(playerid, targetAccount)
         "DELETE FROM `br_phone_contacts` WHERE `owner_account_id`=%d AND `contact_account_id`=%d",
         gAccountID[playerid], targetAccount);
     mysql_tquery(g_SQL, query);
-    return BR_UINotify(playerid, "Êîíòàêò óäàë¸í.", BR_UI_COLOR_GOLD);
+    return BR_UINotify(playerid, "Контакт удалён.", BR_UI_COLOR_GOLD);
 }
 
 stock BR_PhoneCallBegin(playerid, targetid)
 {
     if (!IsValidLoggedPlayer(playerid) || !IsValidLoggedPlayer(targetid) || targetid == playerid) return 0;
     if (gBRPhoneCallPeer[playerid] != INVALID_PLAYER_ID || gBRPhoneCallPeer[targetid] != INVALID_PLAYER_ID)
-        return BR_UINotify(playerid, "Îäèí èç àáîíåíòîâ óæå çàíÿò.", BR_UI_COLOR_RED), 0;
+        return BR_UINotify(playerid, "Один из абонентов уже занят.", BR_UI_COLOR_RED), 0;
     if (GetPlayerVirtualWorld(playerid) != GetPlayerVirtualWorld(targetid) || GetPlayerInterior(playerid) != GetPlayerInterior(targetid))
-        return BR_UINotify(playerid, "Àáîíåíò íåäîñòóïåí.", BR_UI_COLOR_RED), 0;
+        return BR_UINotify(playerid, "Абонент недоступен.", BR_UI_COLOR_RED), 0;
     if (GetTickCount() - gBRPhoneLastCallTick[playerid] < 10000 && gBRPhoneLastCallTick[playerid] != 0)
-        return BR_UINotify(playerid, "Ïîäîæäèòå ïåðåä ñëåäóþùèì âûçîâîì.", BR_UI_COLOR_GOLD), 0;
+        return BR_UINotify(playerid, "Подождите перед следующим вызовом.", BR_UI_COLOR_GOLD), 0;
     gBRPhoneCallPeer[playerid] = targetid;
     gBRPhoneCallPeer[targetid] = playerid;
     gBRPhoneCallStarted[playerid] = gettime();
@@ -258,9 +258,9 @@ stock BR_PhoneCallBegin(playerid, targetid)
     new name[MAX_PLAYER_NAME], targetName[MAX_PLAYER_NAME], message[128];
     GetPlayerName(playerid, name, sizeof(name));
     GetPlayerName(targetid, targetName, sizeof(targetName));
-    format(message, sizeof(message), "Âõîäÿùèé âûçîâ îò %s. Îòâåòüòå /answer èëè îòêëîíèòå /hangup.", name);
+    format(message, sizeof(message), "Входящий вызов от %s. Ответьте /answer или отклоните /hangup.", name);
     BR_UINotify(targetid, message, BR_UI_COLOR_GOLD);
-    format(message, sizeof(message), "Âûçîâ èãðîêó %s íà÷àò. /hangup  çàâåðøèòü.", targetName);
+    format(message, sizeof(message), "Вызов игроку %s начат. /hangup — завершить.", targetName);
     return BR_UINotify(playerid, message, BR_UI_COLOR_GREEN);
 }
 
@@ -280,13 +280,13 @@ stock BR_PhoneCallEnd(playerid, const reason[])
         gBRPhoneCallStarted[peerid] = 0;
         if (IsValidLoggedPlayer(peerid))
         {
-            format(message, sizeof(message), "Çâîíîê çàâåðø¸í: %s.", reason);
+            format(message, sizeof(message), "Звонок завершён: %s.", reason);
             BR_UINotify(peerid, message, BR_UI_COLOR_GOLD);
         }
     }
     if (IsValidLoggedPlayer(playerid))
     {
-        format(message, sizeof(message), "Çâîíîê çàâåðø¸í: %s.", reason);
+        format(message, sizeof(message), "Звонок завершён: %s.", reason);
         BR_UINotify(playerid, message, BR_UI_COLOR_GOLD);
     }
     return 1;
@@ -296,7 +296,7 @@ public BR_PhoneCallTimeout(playerid, peerid, startedAt)
 {
     if (playerid < 0 || playerid >= MAX_PLAYERS || peerid < 0 || peerid >= MAX_PLAYERS) return 1;
     if (gBRPhoneCallPeer[playerid] == peerid && gBRPhoneCallStarted[playerid] == startedAt)
-        BR_PhoneCallEnd(playerid, "íåò îòâåòà");
+        BR_PhoneCallEnd(playerid, "нет ответа");
     return 1;
 }
 
@@ -305,11 +305,11 @@ stock BR_PhoneAnswer(playerid)
     if (!IsValidLoggedPlayer(playerid)) return 0;
     new peerid = gBRPhoneCallPeer[playerid];
     if (peerid < 0 || peerid >= MAX_PLAYERS || !IsValidLoggedPlayer(peerid))
-        return BR_UINotify(playerid, "Âõîäÿùèõ âûçîâîâ íåò.", BR_UI_COLOR_RED), 0;
+        return BR_UINotify(playerid, "Входящих вызовов нет.", BR_UI_COLOR_RED), 0;
     if (gBRPhoneCallTimer[peerid]) KillTimer(gBRPhoneCallTimer[peerid]);
     gBRPhoneCallTimer[peerid] = 0;
-    BR_UINotify(playerid, "Âûçîâ ïðèíÿò. Èñïîëüçóéòå /c [òåêñò] äëÿ ðàçãîâîðà.", BR_UI_COLOR_GREEN);
-    BR_UINotify(peerid, "Àáîíåíò îòâåòèë íà âûçîâ.", BR_UI_COLOR_GREEN);
+    BR_UINotify(playerid, "Вызов принят. Используйте /c [текст] для разговора.", BR_UI_COLOR_GREEN);
+    BR_UINotify(peerid, "Абонент ответил на вызов.", BR_UI_COLOR_GREEN);
     return 1;
 }
 
@@ -318,9 +318,9 @@ stock BR_PhoneSendCallText(playerid, const body[])
     if (!IsValidLoggedPlayer(playerid) || strlen(body) < 1 || strlen(body) > 120) return 0;
     new peerid = gBRPhoneCallPeer[playerid], sender[MAX_PLAYER_NAME], message[192];
     if (peerid < 0 || peerid >= MAX_PLAYERS || !IsValidLoggedPlayer(peerid))
-        return BR_UINotify(playerid, "Âû íå ðàçãîâàðèâàåòå ïî òåëåôîíó.", BR_UI_COLOR_RED), 0;
+        return BR_UINotify(playerid, "Вы не разговариваете по телефону.", BR_UI_COLOR_RED), 0;
     GetPlayerName(playerid, sender, sizeof(sender));
-    format(message, sizeof(message), "[ÒÅËÅÔÎÍ] %s: %s", sender, body);
+    format(message, sizeof(message), "[ТЕЛЕФОН] %s: %s", sender, body);
     SendClientMessage(peerid, COLOR_PURPLE, message);
     SendClientMessage(playerid, COLOR_PURPLE, message);
     return 1;
@@ -344,8 +344,8 @@ stock BR_PhoneCommand(playerid, const cmd[], const args[])
         GetToken(args, index, token, sizeof(token));
         GetRemaining(args, index, body, sizeof(body));
         targetid = strval(token);
-        if (!strlen(token) || !strlen(body)) return SendUsage(playerid, "Èñïîëüçîâàíèå: /sms [ID èãðîêà] [òåêñò]"), 1;
-        if (targetid < 0 || targetid >= MAX_PLAYERS || !IsValidLoggedPlayer(targetid)) return BR_UINotify(playerid, "Èãðîê íå íàéäåí.", BR_UI_COLOR_RED), 1;
+        if (!strlen(token) || !strlen(body)) return SendUsage(playerid, "Использование: /sms [ID игрока] [текст]"), 1;
+        if (targetid < 0 || targetid >= MAX_PLAYERS || !IsValidLoggedPlayer(targetid)) return BR_UINotify(playerid, "Игрок не найден.", BR_UI_COLOR_RED), 1;
         return BR_PhoneSendSMS(playerid, targetid, body), 1;
     }
     if (!strcmp(cmd, "/contactadd", true))
@@ -355,7 +355,7 @@ stock BR_PhoneCommand(playerid, const cmd[], const args[])
         GetToken(args, index, alias, sizeof(alias));
         targetid = strval(token);
         if (!strlen(token) || !strlen(alias) || targetid < 0 || targetid >= MAX_PLAYERS || !IsValidLoggedPlayer(targetid))
-            return SendUsage(playerid, "Èñïîëüçîâàíèå: /contactadd [ID èãðîêà] [èìÿ]"), 1;
+            return SendUsage(playerid, "Использование: /contactadd [ID игрока] [имя]"), 1;
         return BR_PhoneAddContact(playerid, targetid, alias), 1;
     }
     if (!strcmp(cmd, "/contactdel", true))
@@ -363,37 +363,37 @@ stock BR_PhoneCommand(playerid, const cmd[], const args[])
         index = 0;
         GetToken(args, index, token, sizeof(token));
         targetid = strval(token);
-        if (!strlen(token) || targetid <= 0) return SendUsage(playerid, "Èñïîëüçîâàíèå: /contactdel [ID àêêàóíòà]"), 1;
+        if (!strlen(token) || targetid <= 0) return SendUsage(playerid, "Использование: /contactdel [ID аккаунта]"), 1;
         return BR_PhoneRemoveContact(playerid, targetid), 1;
     }
     if (!strcmp(cmd, "/smsread", true))
     {
         index = 0; GetToken(args, index, token, sizeof(token)); targetid = strval(token);
-        if (!strlen(token) || targetid <= 0) return SendUsage(playerid, "Èñïîëüçîâàíèå: /smsread [ID ñîîáùåíèÿ]"), 1;
+        if (!strlen(token) || targetid <= 0) return SendUsage(playerid, "Использование: /smsread [ID сообщения]"), 1;
         return BR_PhoneReadMessage(playerid, targetid), 1;
     }
     if (!strcmp(cmd, "/smsdelete", true))
     {
         index = 0; GetToken(args, index, token, sizeof(token)); targetid = strval(token);
-        if (!strlen(token) || targetid <= 0) return SendUsage(playerid, "Èñïîëüçîâàíèå: /smsdelete [ID ñîîáùåíèÿ]"), 1;
+        if (!strlen(token) || targetid <= 0) return SendUsage(playerid, "Использование: /smsdelete [ID сообщения]"), 1;
         return BR_PhoneDeleteMessage(playerid, targetid), 1;
     }
     if (!strcmp(cmd, "/call", true))
     {
         index = 0; GetToken(args, index, token, sizeof(token)); targetid = strval(token);
-        if (!strlen(token) || targetid < 0 || targetid >= MAX_PLAYERS) return SendUsage(playerid, "Èñïîëüçîâàíèå: /call [ID èãðîêà]"), 1;
+        if (!strlen(token) || targetid < 0 || targetid >= MAX_PLAYERS) return SendUsage(playerid, "Использование: /call [ID игрока]"), 1;
         return BR_PhoneCallBegin(playerid, targetid), 1;
     }
     if (!strcmp(cmd, "/answer", true)) return BR_PhoneAnswer(playerid), 1;
-    if (!strcmp(cmd, "/hangup", true)) return BR_PhoneCallEnd(playerid, "çàâåðø¸í àáîíåíòîì"), 1;
+    if (!strcmp(cmd, "/hangup", true)) return BR_PhoneCallEnd(playerid, "завершён абонентом"), 1;
     if (!strcmp(cmd, "/c", true))
     {
-        if (!strlen(args)) return SendUsage(playerid, "Èñïîëüçîâàíèå: /c [òåêñò ðàçãîâîðà]"), 1;
+        if (!strlen(args)) return SendUsage(playerid, "Использование: /c [текст разговора]"), 1;
         return BR_PhoneSendCallText(playerid, args), 1;
     }
     if (!strcmp(cmd, "/112", true))
     {
-        if (!strlen(args)) return SendUsage(playerid, "Èñïîëüçîâàíèå: /112 [îïèñàíèå ñèòóàöèè]"), 1;
+        if (!strlen(args)) return SendUsage(playerid, "Использование: /112 [описание ситуации]"), 1;
         return BR_PhoneEmergency(playerid, args), 1;
     }
     return 0;
@@ -419,7 +419,7 @@ stock BR_PhoneDialogResponse(playerid, dialogid, response, listitem)
         if (response && listitem >= 0 && listitem < gBRPhoneContactCount[playerid])
         {
             new message[64];
-            format(message, sizeof(message), "Äëÿ SMS èñïîëüçóéòå /sms [ID èãðîêà] [òåêñò]. Êîíòàêò #%d.", gBRPhoneContactAccount[playerid][listitem]);
+            format(message, sizeof(message), "Для SMS используйте /sms [ID игрока] [текст]. Контакт #%d.", gBRPhoneContactAccount[playerid][listitem]);
             BR_UINotify(playerid, message, BR_UI_COLOR_GOLD);
         }
         return 1;
@@ -429,7 +429,7 @@ stock BR_PhoneDialogResponse(playerid, dialogid, response, listitem)
 
 stock BR_PhoneOnDisconnect(playerid)
 {
-    if (gBRPhoneCallPeer[playerid] != INVALID_PLAYER_ID) BR_PhoneCallEnd(playerid, "àáîíåíò îòêëþ÷èëñÿ");
+    if (gBRPhoneCallPeer[playerid] != INVALID_PLAYER_ID) BR_PhoneCallEnd(playerid, "абонент отключился");
     if (gBRPhoneCallTimer[playerid]) KillTimer(gBRPhoneCallTimer[playerid]);
     gBRPhoneCallTimer[playerid] = 0;
     return 1;

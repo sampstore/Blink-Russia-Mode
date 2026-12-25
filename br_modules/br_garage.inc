@@ -117,7 +117,7 @@ stock BR_GarageIsCurrentVehicle(playerid, &vehicleid)
 stock BR_GarageCanOperate(playerid, vehicleid)
 {
     if (!BR_GarageHasKey(playerid, vehicleid))
-        return BR_UINotify(playerid, "Ó âàñ íåò êëþ÷åé îò ýòîãî àâòîìîáèëÿ.", BR_UI_COLOR_RED), 0;
+        return BR_UINotify(playerid, "У вас нет ключей от этого автомобиля.", BR_UI_COLOR_RED), 0;
     return 1;
 }
 
@@ -125,9 +125,9 @@ stock BR_GaragePark(playerid)
 {
     new vehicleid;
     if (!BR_GarageIsCurrentVehicle(playerid, vehicleid) || GetPlayerState(playerid) != PLAYER_STATE_DRIVER)
-        return BR_UINotify(playerid, "×òîáû ïðèïàðêîâàòü ìàøèíó, ñÿäüòå çà ðóëü.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Чтобы припарковать машину, сядьте за руль.", BR_UI_COLOR_RED);
     if (gVehicleOwnerAccount[vehicleid] != gAccountID[playerid] || gVehicleOwnerDBID[vehicleid] <= 0)
-        return BR_UINotify(playerid, "Ïðèïàðêîâàòü ìîæíî òîëüêî ñîáñòâåííûé ëè÷íûé òðàíñïîðò.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Припарковать можно только собственный личный транспорт.", BR_UI_COLOR_RED);
     new Float:x, Float:y, Float:z, Float:a, query[320];
     GetVehiclePos(vehicleid, x, y, z);
     GetVehicleZAngle(vehicleid, a);
@@ -136,7 +136,7 @@ stock BR_GaragePark(playerid)
         x, y, z, a, floatround(gVehicleFuel[vehicleid]), floatround(gBRGarageMileage[vehicleid]),
         gVehicleOwnerDBID[vehicleid], gAccountID[playerid]);
     mysql_tquery(g_SQL, query);
-    BR_UINotify(playerid, "Ìåñòî ïàðêîâêè ñîõðàíåíî. Àâòîìîáèëü îñòàíåòñÿ íà ìåñòå.", BR_UI_COLOR_GREEN);
+    BR_UINotify(playerid, "Место парковки сохранено. Автомобиль останется на месте.", BR_UI_COLOR_GREEN);
     return 1;
 }
 
@@ -144,14 +144,14 @@ stock BR_GarageToggleLock(playerid)
 {
     new vehicleid;
     if (!BR_GarageIsCurrentVehicle(playerid, vehicleid))
-        return BR_UINotify(playerid, "Âû äîëæíû íàõîäèòüñÿ â àâòîìîáèëå.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Вы должны находиться в автомобиле.", BR_UI_COLOR_RED);
     if (!BR_GarageCanOperate(playerid, vehicleid)) return 0;
     new engine, lights, alarm, doors, bonnet, boot, objective;
     GetVehicleParamsEx(vehicleid, engine, lights, alarm, doors, bonnet, boot, objective);
     doors = (doors == VEHICLE_PARAMS_ON) ? VEHICLE_PARAMS_OFF : VEHICLE_PARAMS_ON;
     SetVehicleParamsEx(vehicleid, engine, lights, alarm, doors, bonnet, boot, objective);
     gBRGarageVehicleLocked[vehicleid] = (doors == VEHICLE_PARAMS_ON);
-    BR_UINotify(playerid, gBRGarageVehicleLocked[vehicleid] ? "Àâòîìîáèëü çàêðûò." : "Àâòîìîáèëü îòêðûò.",
+    BR_UINotify(playerid, gBRGarageVehicleLocked[vehicleid] ? "Автомобиль закрыт." : "Автомобиль открыт.",
         gBRGarageVehicleLocked[vehicleid] ? BR_UI_COLOR_GOLD : BR_UI_COLOR_GREEN);
     return 1;
 }
@@ -160,7 +160,7 @@ stock BR_GarageEngine(playerid)
 {
     new vehicleid;
     if (!BR_GarageIsCurrentVehicle(playerid, vehicleid) || GetPlayerState(playerid) != PLAYER_STATE_DRIVER)
-        return BR_UINotify(playerid, "Óïðàâëÿòü äâèãàòåëåì ìîæåò òîëüêî âîäèòåëü.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Управлять двигателем может только водитель.", BR_UI_COLOR_RED);
     if (!BR_GarageCanOperate(playerid, vehicleid)) return 0;
     new engine, lights, alarm, doors, bonnet, boot, objective;
     GetVehicleParamsEx(vehicleid, engine, lights, alarm, doors, bonnet, boot, objective);
@@ -173,12 +173,12 @@ stock BR_GarageEngine(playerid)
     {
         if (!gVehicleFuelReady[vehicleid]) SetVehicleFuel(vehicleid, 100.0);
         if (gVehicleFuel[vehicleid] <= 0.0)
-            return BR_UINotify(playerid, "Â áàêå íåò òîïëèâà.", BR_UI_COLOR_RED);
+            return BR_UINotify(playerid, "В баке нет топлива.", BR_UI_COLOR_RED);
         engine = VEHICLE_PARAMS_ON;
         gBRGarageEngineForcedOff[vehicleid] = false;
     }
     SetVehicleParamsEx(vehicleid, engine, lights, alarm, doors, bonnet, boot, objective);
-    BR_UINotify(playerid, engine == VEHICLE_PARAMS_ON ? "Äâèãàòåëü çàïóùåí." : "Äâèãàòåëü çàãëóø¸í.", BR_UI_COLOR_GREEN);
+    BR_UINotify(playerid, engine == VEHICLE_PARAMS_ON ? "Двигатель запущен." : "Двигатель заглушён.", BR_UI_COLOR_GREEN);
     return 1;
 }
 
@@ -212,8 +212,8 @@ public BR_OnGarageListLoaded(playerid, sessionToken)
         format(line, sizeof(line), "ID %d  |  MODEL %d  |  FUEL %d%%  |  %d KM  |  %s\n", dbid, model, fuel, mileage, plate);
         if (strlen(body) + strlen(line) < sizeof(body)) strcat(body, line, sizeof(body));
     }
-    if (!gBRGarageListCount[playerid]) format(body, sizeof(body), "Ó âàñ ïîêà íåò ëè÷íîãî òðàíñïîðòà.");
-    ShowPlayerDialog(playerid, BR_GARAGE_LIST_DIALOG, DIALOG_STYLE_LIST, "BLINK GARAGE  /  ÌÎÉ ÒÐÀÍÑÏÎÐÒ", body, "Îáíîâèòü", "Çàêðûòü");
+    if (!gBRGarageListCount[playerid]) format(body, sizeof(body), "У вас пока нет личного транспорта.");
+    ShowPlayerDialog(playerid, BR_GARAGE_LIST_DIALOG, DIALOG_STYLE_LIST, "BLINK GARAGE  /  МОЙ ТРАНСПОРТ", body, "Обновить", "Закрыть");
     return 1;
 }
 
@@ -221,22 +221,22 @@ stock BR_GarageGiveKey(playerid, targetid)
 {
     new vehicleid;
     if (!BR_GarageIsCurrentVehicle(playerid, vehicleid) || GetPlayerState(playerid) != PLAYER_STATE_DRIVER)
-        return BR_UINotify(playerid, "Ñÿäüòå çà ðóëü àâòîìîáèëÿ, äëÿ êîòîðîãî õîòèòå âûäàòü êëþ÷.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Сядьте за руль автомобиля, для которого хотите выдать ключ.", BR_UI_COLOR_RED);
     if (gVehicleOwnerAccount[vehicleid] != gAccountID[playerid] || gVehicleOwnerDBID[vehicleid] <= 0)
-        return BR_UINotify(playerid, "Âû íå âëàäåëåö ýòîãî àâòîìîáèëÿ.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Вы не владелец этого автомобиля.", BR_UI_COLOR_RED);
     if (!IsValidLoggedPlayer(targetid) || targetid == playerid)
-        return BR_UINotify(playerid, "Èãðîê íå íàéäåí.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Игрок не найден.", BR_UI_COLOR_RED);
     if (GetPlayerVirtualWorld(playerid) != GetPlayerVirtualWorld(targetid) ||
         GetPlayerInterior(playerid) != GetPlayerInterior(targetid))
-        return BR_UINotify(playerid, "Èãðîê äîëæåí íàõîäèòüñÿ ðÿäîì.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Игрок должен находиться рядом.", BR_UI_COLOR_RED);
     new Float:x, Float:y, Float:z;
     GetPlayerPos(playerid, x, y, z);
     if (GetPlayerDistanceFromPoint(targetid, x, y, z) > 5.0)
-        return BR_UINotify(playerid, "Èãðîê íàõîäèòñÿ ñëèøêîì äàëåêî.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Игрок находится слишком далеко.", BR_UI_COLOR_RED);
     if (BR_GarageFindKeySlot(targetid, gVehicleOwnerDBID[vehicleid]) != -1)
-        return BR_UINotify(playerid, "Ó ýòîãî èãðîêà óæå åñòü êëþ÷è.", BR_UI_COLOR_GOLD);
+        return BR_UINotify(playerid, "У этого игрока уже есть ключи.", BR_UI_COLOR_GOLD);
     if (gBRGarageKeyCount[targetid] >= BR_GARAGE_KEY_SLOTS)
-        return BR_UINotify(playerid, "Ó èãðîêà ìàêñèìàëüíîå êîëè÷åñòâî êîìïëåêòîâ êëþ÷åé.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "У игрока максимальное количество комплектов ключей.", BR_UI_COLOR_RED);
     new query[256];
     mysql_format(g_SQL, query, sizeof(query),
         "INSERT IGNORE INTO `br_vehicle_keys` (`vehicle_id`,`owner_account_id`,`guest_account_id`) VALUES (%d,%d,%d)",
@@ -250,8 +250,8 @@ public BR_OnGarageKeyInserted(playerid, sessionToken, targetid, vehicleDBID)
     if (!IsValidLoggedPlayer(playerid) || gSessionToken[playerid] != sessionToken) return 1;
     if (IsValidLoggedPlayer(targetid) && BR_GarageAddKeyMemory(targetid, vehicleDBID))
     {
-        BR_UINotify(playerid, "Êëþ÷è âûäàíû èãðîêó.", BR_UI_COLOR_GREEN);
-        BR_UINotify(targetid, "Âàì âûäàëè êëþ÷ îò ëè÷íîãî àâòîìîáèëÿ.", BR_UI_COLOR_GREEN);
+        BR_UINotify(playerid, "Ключи выданы игроку.", BR_UI_COLOR_GREEN);
+        BR_UINotify(targetid, "Вам выдали ключ от личного автомобиля.", BR_UI_COLOR_GREEN);
     }
     return 1;
 }
@@ -260,18 +260,18 @@ stock BR_GarageRemoveKey(playerid, targetid)
 {
     new vehicleid;
     if (!BR_GarageIsCurrentVehicle(playerid, vehicleid) || GetPlayerState(playerid) != PLAYER_STATE_DRIVER)
-        return BR_UINotify(playerid, "Ñÿäüòå çà ðóëü íóæíîãî àâòîìîáèëÿ.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Сядьте за руль нужного автомобиля.", BR_UI_COLOR_RED);
     if (gVehicleOwnerAccount[vehicleid] != gAccountID[playerid] || gVehicleOwnerDBID[vehicleid] <= 0)
-        return BR_UINotify(playerid, "Âû íå âëàäåëåö ýòîãî àâòîìîáèëÿ.", BR_UI_COLOR_RED);
-    if (!IsValidLoggedPlayer(targetid)) return BR_UINotify(playerid, "Èãðîê íå íàéäåí.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Вы не владелец этого автомобиля.", BR_UI_COLOR_RED);
+    if (!IsValidLoggedPlayer(targetid)) return BR_UINotify(playerid, "Игрок не найден.", BR_UI_COLOR_RED);
     new query[192];
     mysql_format(g_SQL, query, sizeof(query),
         "DELETE FROM `br_vehicle_keys` WHERE `vehicle_id`=%d AND `owner_account_id`=%d AND `guest_account_id`=%d",
         gVehicleOwnerDBID[vehicleid], gAccountID[playerid], gAccountID[targetid]);
     mysql_tquery(g_SQL, query);
     BR_GarageRemoveKeyMemory(targetid, gVehicleOwnerDBID[vehicleid]);
-    BR_UINotify(playerid, "Äîñòóï ê àâòîìîáèëþ îòîçâàí.", BR_UI_COLOR_GREEN);
-    BR_UINotify(targetid, "Âëàäåëåö îòîçâàë âàøè êëþ÷è îò àâòîìîáèëÿ.", BR_UI_COLOR_RED);
+    BR_UINotify(playerid, "Доступ к автомобилю отозван.", BR_UI_COLOR_GREEN);
+    BR_UINotify(targetid, "Владелец отозвал ваши ключи от автомобиля.", BR_UI_COLOR_RED);
     return 1;
 }
 
@@ -326,7 +326,7 @@ stock BR_GarageOnEnter(playerid, vehicleid)
     if (!BR_GarageHasKey(playerid, vehicleid) && GetPlayerState(playerid) == PLAYER_STATE_DRIVER)
     {
         RemovePlayerFromVehicle(playerid);
-        BR_UINotify(playerid, "Ýòî ëè÷íûé òðàíñïîðò. Âàì íóæíû êëþ÷è âëàäåëüöà.", BR_UI_COLOR_RED);
+        BR_UINotify(playerid, "Это личный транспорт. Вам нужны ключи владельца.", BR_UI_COLOR_RED);
         return 0;
     }
     if (GetPlayerState(playerid) == PLAYER_STATE_DRIVER)
@@ -350,17 +350,17 @@ stock BR_GarageCommand(playerid, const cmd[], const args[])
         new index, targetToken[16]; index = 0;
         GetToken(args, index, targetToken, sizeof(targetToken));
         if (!strlen(targetToken))
-            return SendClientMessage(playerid, COLOR_ORANGE, "Èñïîëüçîâàíèå: /keygive [id] èëè /keyremove [id]."), 1;
+            return SendClientMessage(playerid, COLOR_ORANGE, "Использование: /keygive [id] или /keyremove [id]."), 1;
         if (!strcmp(cmd, "/keygive", true)) return BR_GarageGiveKey(playerid, strval(targetToken));
         return BR_GarageRemoveKey(playerid, strval(targetToken));
     }
     if (!strcmp(cmd, "/vinfo", true))
     {
         new vehicleid;
-        if (!BR_GarageIsCurrentVehicle(playerid, vehicleid)) return BR_UINotify(playerid, "Âû íå â àâòîìîáèëå.", BR_UI_COLOR_RED);
+        if (!BR_GarageIsCurrentVehicle(playerid, vehicleid)) return BR_UINotify(playerid, "Вы не в автомобиле.", BR_UI_COLOR_RED);
         new model = GetVehicleModel(vehicleid), Float:health, line[144];
         GetVehicleHealth(vehicleid, health);
-        format(line, sizeof(line), "Ìîäåëü %d | Òîïëèâî %.0f%% | Ïðîáåã %.1f êì | Ñîñòîÿíèå %.0f%%",
+        format(line, sizeof(line), "Модель %d | Топливо %.0f%% | Пробег %.1f км | Состояние %.0f%%",
             model, gVehicleFuel[vehicleid], gBRGarageMileage[vehicleid], health / 10.0);
         return BR_UINotify(playerid, line, BR_UI_COLOR_TEXT), 1;
     }
@@ -369,11 +369,11 @@ stock BR_GarageCommand(playerid, const cmd[], const args[])
         new body[512], line[64]; body[0] = EOS;
         for (new i = 0; i < gBRGarageKeyCount[playerid]; i++)
         {
-            format(line, sizeof(line), "Êîìïëåêò êëþ÷åé: ID òðàíñïîðòà %d\n", gBRGarageKeys[playerid][i]);
+            format(line, sizeof(line), "Комплект ключей: ID транспорта %d\n", gBRGarageKeys[playerid][i]);
             if (strlen(body) + strlen(line) < sizeof(body)) strcat(body, line, sizeof(body));
         }
-        if (!strlen(body)) format(body, sizeof(body), "Ó âàñ íåò ÷óæèõ êîìïëåêòîâ êëþ÷åé.");
-        ShowPlayerDialog(playerid, BR_GARAGE_ACCESS_DIALOG, DIALOG_STYLE_MSGBOX, "BLINK GARAGE  /  ÊËÞ×È", body, "Çàêðûòü", "");
+        if (!strlen(body)) format(body, sizeof(body), "У вас нет чужих комплектов ключей.");
+        ShowPlayerDialog(playerid, BR_GARAGE_ACCESS_DIALOG, DIALOG_STYLE_MSGBOX, "BLINK GARAGE  /  КЛЮЧИ", body, "Закрыть", "");
         return 1;
     }
     return 0;

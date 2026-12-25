@@ -217,9 +217,9 @@ public BR_OnExamPointsLoaded()
 stock BR_DrivingExamSetPoint(playerid, stepid)
 {
     if (!IsValidLoggedPlayer(playerid) || gAdmin[playerid] < 10)
-        return BR_UINotify(playerid, "Òðåáóåòñÿ 10-é óðîâåíü àäìèíèñòðàòîðà.", BR_UI_COLOR_RED), 0;
+        return BR_UINotify(playerid, "Требуется 10-й уровень администратора.", BR_UI_COLOR_RED), 0;
     if (stepid < 0 || stepid >= BR_EXAM_MAX_STEPS)
-        return BR_UINotify(playerid, "Íîìåð òî÷êè äîëæåí áûòü îò 0 äî 5.", BR_UI_COLOR_RED), 0;
+        return BR_UINotify(playerid, "Номер точки должен быть от 0 до 5.", BR_UI_COLOR_RED), 0;
     GetPlayerPos(playerid, gBRExamX[stepid], gBRExamY[stepid], gBRExamZ[stepid]);
     gBRExamInterior[stepid] = GetPlayerInterior(playerid);
     gBRExamWorld[stepid] = GetPlayerVirtualWorld(playerid);
@@ -231,25 +231,25 @@ stock BR_DrivingExamSetPoint(playerid, stepid)
         stepid, gBRExamX[stepid], gBRExamY[stepid], gBRExamZ[stepid], gBRExamInterior[stepid], gBRExamWorld[stepid]);
     mysql_tquery(g_SQL, query);
     new message[96];
-    format(message, sizeof(message), "Òî÷êà àâòîøêîëû %d ñîõðàíåíà. Âñåãî òî÷åê: %d/%d.", stepid, gBRExamPointCount, BR_EXAM_MAX_STEPS);
+    format(message, sizeof(message), "Точка автошколы %d сохранена. Всего точек: %d/%d.", stepid, gBRExamPointCount, BR_EXAM_MAX_STEPS);
     return BR_UINotify(playerid, message, BR_UI_COLOR_GREEN);
 }
 
 stock BR_DrivingExamStart(playerid)
 {
     if (!IsValidLoggedPlayer(playerid)) return 0;
-    if (gBRExamActive[playerid]) return BR_UINotify(playerid, "Ýêçàìåí óæå èä¸ò.", BR_UI_COLOR_GOLD);
-    if (gCarLicense[playerid]) return BR_UINotify(playerid, "Ó âàñ óæå åñòü âîäèòåëüñêîå óäîñòîâåðåíèå.", BR_UI_COLOR_GOLD);
-    if (gBRExamPointCount < 3) return BR_UINotify(playerid, "Ìàðøðóò àâòîøêîëû åù¸ íå íàñòðîåí àäìèíèñòðàöèåé.", BR_UI_COLOR_RED);
+    if (gBRExamActive[playerid]) return BR_UINotify(playerid, "Экзамен уже идёт.", BR_UI_COLOR_GOLD);
+    if (gCarLicense[playerid]) return BR_UINotify(playerid, "У вас уже есть водительское удостоверение.", BR_UI_COLOR_GOLD);
+    if (gBRExamPointCount < 3) return BR_UINotify(playerid, "Маршрут автошколы ещё не настроен администрацией.", BR_UI_COLOR_RED);
     for (new i = 0; i < gBRExamPointCount; i++)
-        if (!gBRExamPointReady[i]) return BR_UINotify(playerid, "Â ìàðøðóòå åñòü ïðîïóùåííàÿ òî÷êà. Ñîîáùèòå àäìèíèñòðàöèè.", BR_UI_COLOR_RED);
+        if (!gBRExamPointReady[i]) return BR_UINotify(playerid, "В маршруте есть пропущенная точка. Сообщите администрации.", BR_UI_COLOR_RED);
     if (!IsPlayerInAnyVehicle(playerid) || GetPlayerState(playerid) != PLAYER_STATE_DRIVER)
-        return BR_UINotify(playerid, "Äëÿ ýêçàìåíà ñÿäüòå çà ðóëü ó÷åáíîãî èëè ëè÷íîãî àâòîìîáèëÿ.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Для экзамена сядьте за руль учебного или личного автомобиля.", BR_UI_COLOR_RED);
     if (GetPlayerInterior(playerid) != gBRExamInterior[0] || GetPlayerVirtualWorld(playerid) != gBRExamWorld[0])
-        return BR_UINotify(playerid, "Âû íàõîäèòåñü íå â òîì ìèðå, ãäå íà÷èíàåòñÿ ìàðøðóò àâòîøêîëû.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Вы находитесь не в том мире, где начинается маршрут автошколы.", BR_UI_COLOR_RED);
     if (!IsPlayerInRangeOfPoint(playerid, 12.0, gBRExamX[0], gBRExamY[0], gBRExamZ[0]))
-        return BR_UINotify(playerid, "Ïîäúåäüòå ê ñòàðòîâîé òî÷êå àâòîøêîëû.", BR_UI_COLOR_RED);
-    if (GetPlayerMoney(playerid) < BR_EXAM_PRICE) return BR_UINotify(playerid, "Íåäîñòàòî÷íî äåíåã äëÿ îïëàòû ýêçàìåíà.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Подъедьте к стартовой точке автошколы.", BR_UI_COLOR_RED);
+    if (GetPlayerMoney(playerid) < BR_EXAM_PRICE) return BR_UINotify(playerid, "Недостаточно денег для оплаты экзамена.", BR_UI_COLOR_RED);
     if (!RemovePlayerCash(playerid, BR_EXAM_PRICE)) return 0;
     gBRExamActive[playerid] = true;
     gBRExamVehicle[playerid] = GetPlayerVehicleID(playerid);
@@ -261,7 +261,7 @@ stock BR_DrivingExamStart(playerid)
     gBRExamLastSpeedTick[playerid] = 0;
     SetPlayerCheckpoint(playerid, gBRExamX[0], gBRExamY[0], gBRExamZ[0], BR_EXAM_POINT_RADIUS);
     BR_ExamRefreshUI(playerid);
-    BR_UINotify(playerid, "Ýêçàìåí íà÷àëñÿ. Ñëåäóéòå âñåì êîíòðîëüíûì òî÷êàì ïî ïîðÿäêó.", BR_UI_COLOR_GREEN);
+    BR_UINotify(playerid, "Экзамен начался. Следуйте всем контрольным точкам по порядку.", BR_UI_COLOR_GREEN);
     return 1;
 }
 
@@ -285,7 +285,7 @@ stock BR_DrivingExamPass(playerid)
     new query[192];
     mysql_format(g_SQL, query, sizeof(query), "UPDATE `accounts` SET `car_license`=1 WHERE `id`=%d", gAccountID[playerid]);
     mysql_tquery(g_SQL, query);
-    BR_UINotify(playerid, "Ýêçàìåí ñäàí! Âîäèòåëüñêîå óäîñòîâåðåíèå ïîëó÷åíî.", BR_UI_COLOR_GREEN);
+    BR_UINotify(playerid, "Экзамен сдан! Водительское удостоверение получено.", BR_UI_COLOR_GREEN);
     BR_UIRefreshIdentity(playerid);
     BR_UIRefreshHUD(playerid);
     return 1;
@@ -296,7 +296,7 @@ stock BR_DrivingExamFail(playerid, const reason[])
     if (!gBRExamActive[playerid]) return 0;
     BR_DrivingExamStop(playerid, false);
     new message[160];
-    format(message, sizeof(message), "Ýêçàìåí íå ñäàí: %s. Ïîâòîðíàÿ ïîïûòêà äîñòóïíà ïîñëå íîâîãî îôîðìëåíèÿ.", reason);
+    format(message, sizeof(message), "Экзамен не сдан: %s. Повторная попытка доступна после нового оформления.", reason);
     BR_UINotify(playerid, message, BR_UI_COLOR_RED);
     return 1;
 }
@@ -305,7 +305,7 @@ stock BR_DrivingExamCheckpoint(playerid)
 {
     if (!IsValidLoggedPlayer(playerid) || !gBRExamActive[playerid]) return 0;
     if (!IsPlayerInAnyVehicle(playerid) || GetPlayerState(playerid) != PLAYER_STATE_DRIVER || GetPlayerVehicleID(playerid) != gBRExamVehicle[playerid])
-        return BR_DrivingExamFail(playerid, "âû ïîêèíóëè ýêçàìåíàöèîííûé àâòîìîáèëü"), 1;
+        return BR_DrivingExamFail(playerid, "вы покинули экзаменационный автомобиль"), 1;
     gBRExamStep[playerid]++;
     if (gBRExamStep[playerid] >= gBRExamPointCount)
     {
@@ -315,7 +315,7 @@ stock BR_DrivingExamCheckpoint(playerid)
     SetPlayerCheckpoint(playerid, gBRExamX[gBRExamStep[playerid]], gBRExamY[gBRExamStep[playerid]], gBRExamZ[gBRExamStep[playerid]], BR_EXAM_POINT_RADIUS);
     BR_ExamRefreshUI(playerid);
     new message[96];
-    format(message, sizeof(message), "Êîíòðîëüíàÿ òî÷êà %d/%d ïðîéäåíà.", gBRExamStep[playerid], gBRExamPointCount);
+    format(message, sizeof(message), "Контрольная точка %d/%d пройдена.", gBRExamStep[playerid], gBRExamPointCount);
     BR_UINotify(playerid, message, BR_UI_COLOR_GOLD);
     return 1;
 }
@@ -333,17 +333,17 @@ stock BR_DrivingExamOnSecond()
         }
         if (!IsPlayerInAnyVehicle(playerid) || GetPlayerState(playerid) != PLAYER_STATE_DRIVER || GetPlayerVehicleID(playerid) != gBRExamVehicle[playerid])
         {
-            BR_DrivingExamFail(playerid, "ïîêèäàíèå âîäèòåëüñêîãî ìåñòà");
+            BR_DrivingExamFail(playerid, "покидание водительского места");
             continue;
         }
         if (GetPlayerInterior(playerid) != gBRExamInterior[gBRExamStep[playerid]] || GetPlayerVirtualWorld(playerid) != gBRExamWorld[gBRExamStep[playerid]])
         {
-            BR_DrivingExamFail(playerid, "èçìåíåíèå èíòåðüåðà èëè âèðòóàëüíîãî ìèðà");
+            BR_DrivingExamFail(playerid, "изменение интерьера или виртуального мира");
             continue;
         }
         if (now - gBRExamStartedAt[playerid] > BR_EXAM_DURATION * 1000)
         {
-            BR_DrivingExamFail(playerid, "âðåìÿ ýêçàìåíà èñòåêëî");
+            BR_DrivingExamFail(playerid, "время экзамена истекло");
             continue;
         }
         if (gBRExamUIOpen[playerid] && now - gBRExamLastRefresh[playerid] >= BR_EXAM_UI_REFRESH)
@@ -365,24 +365,24 @@ stock BR_DrivingExamCommand(playerid, const cmd[], const args[])
     }
     if (!strcmp(cmd, "/examstop", true))
     {
-        if (!BR_DrivingExamStop(playerid, false)) BR_UINotify(playerid, "Ñåé÷àñ ýêçàìåí íå èä¸ò.", BR_UI_COLOR_GOLD);
-        else BR_UINotify(playerid, "Ýêçàìåí îñòàíîâëåí áåç âîçâðàòà îïëàòû.", BR_UI_COLOR_RED);
+        if (!BR_DrivingExamStop(playerid, false)) BR_UINotify(playerid, "Сейчас экзамен не идёт.", BR_UI_COLOR_GOLD);
+        else BR_UINotify(playerid, "Экзамен остановлен без возврата оплаты.", BR_UI_COLOR_RED);
         return 1;
     }
     if (!strcmp(cmd, "/examset", true))
     {
-        if (gAdmin[playerid] < 10) return BR_UINotify(playerid, "Òðåáóåòñÿ 10-é óðîâåíü àäìèíèñòðàòîðà.", BR_UI_COLOR_RED), 1;
+        if (gAdmin[playerid] < 10) return BR_UINotify(playerid, "Требуется 10-й уровень администратора.", BR_UI_COLOR_RED), 1;
         new index, token[12];
         index = 0;
         GetToken(args, index, token, sizeof(token));
-        if (!strlen(token)) return SendUsage(playerid, "Èñïîëüçîâàíèå: /examset [òî÷êà 0-5]"), 1;
+        if (!strlen(token)) return SendUsage(playerid, "Использование: /examset [точка 0-5]"), 1;
         BR_DrivingExamSetPoint(playerid, strval(token));
         return 1;
     }
     if (!strcmp(cmd, "/examroute", true))
     {
         new message[96];
-        format(message, sizeof(message), "Ìàðøðóò àâòîøêîëû: %d/%d êîíòðîëüíûõ òî÷åê.", gBRExamPointCount, BR_EXAM_MAX_STEPS);
+        format(message, sizeof(message), "Маршрут автошколы: %d/%d контрольных точек.", gBRExamPointCount, BR_EXAM_MAX_STEPS);
         return BR_UINotify(playerid, message, BR_UI_COLOR_TEXT), 1;
     }
     return 0;

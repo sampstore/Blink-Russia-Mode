@@ -59,23 +59,23 @@ stock bool:BR_TradePlayersNear(playerid, targetid, Float:range)
 stock BR_TradeCreate(playerid, targetid, type, itemid, amount, cash)
 {
     if (!BR_TradePlayersNear(playerid, targetid, 4.0))
-        return BR_UINotify(playerid, "Èãðîê ñëèøêîì äàëåêî äëÿ îáìåíà.", BR_UI_COLOR_RED), 0;
+        return BR_UINotify(playerid, "Игрок слишком далеко для обмена.", BR_UI_COLOR_RED), 0;
     if (gBRTradeType[playerid] != BR_TRADE_NONE || gBRTradeType[targetid] != BR_TRADE_NONE)
-        return BR_UINotify(playerid, "Îäèí èç èãðîêîâ óæå ó÷àñòâóåò â îáìåíå.", BR_UI_COLOR_RED), 0;
+        return BR_UINotify(playerid, "Один из игроков уже участвует в обмене.", BR_UI_COLOR_RED), 0;
     if (GetTickCount() - gBRTradeLastRequest[playerid] < 5000 && gBRTradeLastRequest[playerid] != 0)
-        return BR_UINotify(playerid, "Ïîäîæäèòå ïåðåä ñëåäóþùèì ïðåäëîæåíèåì.", BR_UI_COLOR_GOLD), 0;
+        return BR_UINotify(playerid, "Подождите перед следующим предложением.", BR_UI_COLOR_GOLD), 0;
     if (type == BR_TRADE_CASH)
     {
         if (cash < 1 || cash > BR_TRADE_MAX_CASH || gCash[playerid] < cash)
-            return BR_UINotify(playerid, "Íåäîñòàòî÷íî íàëè÷íûõ èëè íåêîððåêòíàÿ ñóììà.", BR_UI_COLOR_RED), 0;
+            return BR_UINotify(playerid, "Недостаточно наличных или некорректная сумма.", BR_UI_COLOR_RED), 0;
     }
     else if (type == BR_TRADE_ITEM)
     {
         if (itemid < 1 || itemid > 100 || amount < 1 || amount > 100)
-            return BR_UINotify(playerid, "Íåêîððåêòíûé ïðåäìåò èëè êîëè÷åñòâî.", BR_UI_COLOR_RED), 0;
+            return BR_UINotify(playerid, "Некорректный предмет или количество.", BR_UI_COLOR_RED), 0;
         new slot = GetItemSlot(playerid, itemid);
         if (slot < 0 || gItemAmount[playerid][slot] < amount)
-            return BR_UINotify(playerid, "Ó âàñ íåò òàêîãî êîëè÷åñòâà ïðåäìåòà.", BR_UI_COLOR_RED), 0;
+            return BR_UINotify(playerid, "У вас нет такого количества предмета.", BR_UI_COLOR_RED), 0;
     }
     else return 0;
 
@@ -93,30 +93,30 @@ stock BR_TradeCreate(playerid, targetid, type, itemid, amount, cash)
     new senderName[MAX_PLAYER_NAME], message[160];
     GetPlayerName(playerid, senderName, sizeof(senderName));
     if (type == BR_TRADE_CASH)
-        format(message, sizeof(message), "%s ïðåäëàãàåò ïåðåäàòü âàì $%d. Îòâåòüòå /tradeaccept èëè /tradedecline.", senderName, cash);
+        format(message, sizeof(message), "%s предлагает передать вам $%d. Ответьте /tradeaccept или /tradedecline.", senderName, cash);
     else
     {
         new itemName[32];
         GetItemName(itemid, itemName, sizeof(itemName));
-        format(message, sizeof(message), "%s ïðåäëàãàåò %s x%d. Îòâåòüòå /tradeaccept èëè /tradedecline.", senderName, itemName, amount);
+        format(message, sizeof(message), "%s предлагает %s x%d. Ответьте /tradeaccept или /tradedecline.", senderName, itemName, amount);
     }
     BR_UINotify(targetid, message, BR_UI_COLOR_GOLD);
-    BR_UINotify(playerid, "Ïðåäëîæåíèå îáìåíà îòïðàâëåíî. Îæèäàéòå îòâåòà.", BR_UI_COLOR_GREEN);
+    BR_UINotify(playerid, "Предложение обмена отправлено. Ожидайте ответа.", BR_UI_COLOR_GREEN);
     return 1;
 }
 
 stock BR_TradeAccept(playerid)
 {
     if (!IsValidLoggedPlayer(playerid) || gBRTradeType[playerid] == BR_TRADE_NONE)
-        return BR_UINotify(playerid, "Ó âàñ íåò àêòèâíîãî ïðåäëîæåíèÿ îáìåíà.", BR_UI_COLOR_RED), 0;
+        return BR_UINotify(playerid, "У вас нет активного предложения обмена.", BR_UI_COLOR_RED), 0;
     new senderid = gBRTradeTarget[playerid], type = gBRTradeType[playerid];
     if (!BR_TradePlayersNear(playerid, senderid, 4.0))
     {
         BR_TradeReset(playerid);
-        return BR_UINotify(playerid, "Îáìåí îòìåí¸í: èãðîê îòîø¸ë ñëèøêîì äàëåêî.", BR_UI_COLOR_RED), 0;
+        return BR_UINotify(playerid, "Обмен отменён: игрок отошёл слишком далеко.", BR_UI_COLOR_RED), 0;
     }
     if (gBRTradeBusy[playerid] || gBRTradeBusy[senderid])
-        return BR_UINotify(playerid, "Îáìåí óæå îáðàáàòûâàåòñÿ.", BR_UI_COLOR_GOLD), 0;
+        return BR_UINotify(playerid, "Обмен уже обрабатывается.", BR_UI_COLOR_GOLD), 0;
     gBRTradeBusy[playerid] = 1;
     gBRTradeBusy[senderid] = 1;
 
@@ -128,7 +128,7 @@ stock BR_TradeAccept(playerid)
             BR_TradeReset(playerid);
             gBRTradeBusy[senderid] = 0;
             gBRTradeBusy[playerid] = 0;
-            return BR_UINotify(playerid, "Áàëàíñ èçìåíèëñÿ, îáìåí íå âûïîëíåí.", BR_UI_COLOR_RED), 0;
+            return BR_UINotify(playerid, "Баланс изменился, обмен не выполнен.", BR_UI_COLOR_RED), 0;
         }
         if (!RemovePlayerCash(senderid, cash) || !AddPlayerCash(playerid, cash))
         {
@@ -136,12 +136,12 @@ stock BR_TradeAccept(playerid)
             BR_TradeReset(playerid);
             gBRTradeBusy[senderid] = 0;
             gBRTradeBusy[playerid] = 0;
-            return BR_UINotify(playerid, "Íå óäàëîñü âûïîëíèòü ïåðåâîä íàëè÷íûõ.", BR_UI_COLOR_RED), 0;
+            return BR_UINotify(playerid, "Не удалось выполнить перевод наличных.", BR_UI_COLOR_RED), 0;
         }
         SaveCharacter(senderid);
         SaveCharacter(playerid);
-        BR_UINotify(senderid, "Èãðîê ïðèíÿë ïðåäëîæåíèå è ïîëó÷èë âàøè äåíüãè.", BR_UI_COLOR_GOLD);
-        BR_UINotify(playerid, "Âû ïîëó÷èëè äåíüãè ïî îáìåíó.", BR_UI_COLOR_GREEN);
+        BR_UINotify(senderid, "Игрок принял предложение и получил ваши деньги.", BR_UI_COLOR_GOLD);
+        BR_UINotify(playerid, "Вы получили деньги по обмену.", BR_UI_COLOR_GREEN);
     }
     else if (type == BR_TRADE_ITEM)
     {
@@ -152,7 +152,7 @@ stock BR_TradeAccept(playerid)
             BR_TradeReset(playerid);
             gBRTradeBusy[senderid] = 0;
             gBRTradeBusy[playerid] = 0;
-            return BR_UINotify(playerid, "Ïðåäìåò óæå îòñóòñòâóåò ó îòïðàâèòåëÿ.", BR_UI_COLOR_RED), 0;
+            return BR_UINotify(playerid, "Предмет уже отсутствует у отправителя.", BR_UI_COLOR_RED), 0;
         }
         new receiverSlot = GetItemSlot(playerid, itemid);
         if (receiverSlot < 0)
@@ -165,19 +165,19 @@ stock BR_TradeAccept(playerid)
             BR_TradeReset(playerid);
             gBRTradeBusy[senderid] = 0;
             gBRTradeBusy[playerid] = 0;
-            return BR_UINotify(playerid, "Â èíâåíòàðå íåò ìåñòà äëÿ ïðåäìåòà.", BR_UI_COLOR_RED), 0;
+            return BR_UINotify(playerid, "В инвентаре нет места для предмета.", BR_UI_COLOR_RED), 0;
         }
         if (!RemoveItem(senderid, itemid, amount) || !AddItem(playerid, itemid, amount))
         {
             BR_TradeReset(playerid);
             gBRTradeBusy[senderid] = 0;
             gBRTradeBusy[playerid] = 0;
-            return BR_UINotify(playerid, "Íå óäàëîñü ïåðåäàòü ïðåäìåò.", BR_UI_COLOR_RED), 0;
+            return BR_UINotify(playerid, "Не удалось передать предмет.", BR_UI_COLOR_RED), 0;
         }
         SaveCharacter(senderid);
         SaveCharacter(playerid);
-        BR_UINotify(senderid, "Ïðåäìåò ïåðåäàí ïî îáìåíó.", BR_UI_COLOR_GOLD);
-        BR_UINotify(playerid, "Ïðåäìåò ïîëó÷åí ïî îáìåíó.", BR_UI_COLOR_GREEN);
+        BR_UINotify(senderid, "Предмет передан по обмену.", BR_UI_COLOR_GOLD);
+        BR_UINotify(playerid, "Предмет получен по обмену.", BR_UI_COLOR_GREEN);
     }
     BR_TradeReset(playerid);
     gBRTradeBusy[senderid] = 0;
@@ -185,17 +185,17 @@ stock BR_TradeAccept(playerid)
     return 1;
 }
 
-stock BR_TradeDecline(playerid, const reason[] = "îòêàç")
+stock BR_TradeDecline(playerid, const reason[] = "отказ")
 {
     if (playerid < 0 || playerid >= MAX_PLAYERS || gBRTradeType[playerid] == BR_TRADE_NONE) return 0;
     new senderid = gBRTradeTarget[playerid], message[96];
     if (senderid >= 0 && senderid < MAX_PLAYERS && IsValidLoggedPlayer(senderid))
     {
-        format(message, sizeof(message), "Èãðîê îòêëîíèë îáìåí: %s.", reason);
+        format(message, sizeof(message), "Игрок отклонил обмен: %s.", reason);
         BR_UINotify(senderid, message, BR_UI_COLOR_RED);
     }
     BR_TradeReset(playerid);
-    BR_UINotify(playerid, "Ïðåäëîæåíèå îáìåíà îòêëîíåíî.", BR_UI_COLOR_GOLD);
+    BR_UINotify(playerid, "Предложение обмена отклонено.", BR_UI_COLOR_GOLD);
     return 1;
 }
 
@@ -203,7 +203,7 @@ public BR_TradeExpire(playerid, session)
 {
     if (playerid < 0 || playerid >= MAX_PLAYERS || gBRTradeSession[playerid] != session) return 1;
     if (gBRTradeType[playerid] != BR_TRADE_NONE)
-        BR_TradeDecline(playerid, "âðåìÿ îæèäàíèÿ èñòåêëî");
+        BR_TradeDecline(playerid, "время ожидания истекло");
     return 1;
 }
 
@@ -218,7 +218,7 @@ stock BR_TradeCommand(playerid, const cmd[], const args[])
         GetToken(args, index, token2, sizeof(token2));
         new targetid = strval(token1), amount = strval(token2);
         if (!strlen(token1) || !strlen(token2) || targetid < 0 || targetid >= MAX_PLAYERS || amount < 1)
-            return SendUsage(playerid, "Èñïîëüçîâàíèå: /tradecash [ID] [ñóììà]"), 1;
+            return SendUsage(playerid, "Использование: /tradecash [ID] [сумма]"), 1;
         return BR_TradeCreate(playerid, targetid, BR_TRADE_CASH, 0, 0, amount), 1;
     }
     if (!strcmp(cmd, "/tradeitem", true))
@@ -229,20 +229,20 @@ stock BR_TradeCommand(playerid, const cmd[], const args[])
         GetToken(args, index, token3, sizeof(token3));
         new targetid = strval(token1), itemid = strval(token2), amount = strval(token3);
         if (!strlen(token1) || !strlen(token2) || !strlen(token3) || targetid < 0 || targetid >= MAX_PLAYERS || itemid < 1 || amount < 1)
-            return SendUsage(playerid, "Èñïîëüçîâàíèå: /tradeitem [ID] [ID ïðåäìåòà] [êîëè÷åñòâî]"), 1;
+            return SendUsage(playerid, "Использование: /tradeitem [ID] [ID предмета] [количество]"), 1;
         return BR_TradeCreate(playerid, targetid, BR_TRADE_ITEM, itemid, amount, 0), 1;
     }
     if (!strcmp(cmd, "/tradeaccept", true)) return BR_TradeAccept(playerid), 1;
-    if (!strcmp(cmd, "/tradedecline", true)) return BR_TradeDecline(playerid, "îòêàç"), 1;
+    if (!strcmp(cmd, "/tradedecline", true)) return BR_TradeDecline(playerid, "отказ"), 1;
     return 0;
 }
 
 stock BR_TradeOnDisconnect(playerid)
 {
-    if (gBRTradeType[playerid] != BR_TRADE_NONE) BR_TradeDecline(playerid, "èãðîê îòêëþ÷èëñÿ");
+    if (gBRTradeType[playerid] != BR_TRADE_NONE) BR_TradeDecline(playerid, "игрок отключился");
     for (new i = 0; i < MAX_PLAYERS; i++)
         if (gBRTradeType[i] != BR_TRADE_NONE && gBRTradeTarget[i] == playerid)
-            BR_TradeDecline(i, "èãðîê îòêëþ÷èëñÿ");
+            BR_TradeDecline(i, "игрок отключился");
     BR_TradeReset(playerid);
     return 1;
 }

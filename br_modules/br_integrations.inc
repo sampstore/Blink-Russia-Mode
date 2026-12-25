@@ -382,7 +382,7 @@ stock BR_IntegratedAdminCheck(playerid, minimumLevel)
     if (!IsValidLoggedPlayer(playerid) || gAdmin[playerid] < minimumLevel)
     {
         if (IsPlayerConnected(playerid))
-            BR_UINotify(playerid, "Íåäîñòàòî÷íî ïðàâ äëÿ ýòîãî äåéñòâèÿ.", BR_UI_COLOR_RED);
+            BR_UINotify(playerid, "Недостаточно прав для этого действия.", BR_UI_COLOR_RED);
         return 0;
     }
     return 1;
@@ -409,7 +409,7 @@ stock BR_IntegratedServerStatus(playerid)
 {
     if (!IsValidLoggedPlayer(playerid)) return 0;
     new message[160];
-    format(message, sizeof(message), "Blink Russia | Online: %d | Âàø àêêàóíò: %d | Óðîâåíü: %d | Ôðàêöèÿ: %d",
+    format(message, sizeof(message), "Blink Russia | Online: %d | Ваш аккаунт: %d | Уровень: %d | Фракция: %d",
         BR_IntegratedCountOnline(), gAccountID[playerid], gLevel[playerid], gFaction[playerid]);
     return BR_UINotify(playerid, message, BR_UI_COLOR_TEXT);
 }

@@ -663,7 +663,7 @@ stock BR_UIOnLoggedIn(playerid)
     BR_UICreatePlayer(playerid);
     BR_UIShowHUD(playerid);
     BR_UIRefreshHUD(playerid);
-    BR_UINotify(playerid, "Äîáđî ďîćŕëîâŕňü â Blink Russia", BR_UI_COLOR_GREEN);
+    BR_UINotify(playerid, "Добро пожаловать в Blink Russia", BR_UI_COLOR_GREEN);
     return 1;
 }
 
@@ -716,7 +716,7 @@ stock BR_UIOnClick(playerid, PlayerText:clicked)
         if (clicked == gBRUI[playerid][BRUI_BANK_WITHDRAW]) return BR_BankRequest(playerid, 2);
         if (clicked == gBRUI[playerid][BRUI_BANK_TRANSFER]) return BR_BankRequest(playerid, 3);
         if (clicked == gBRUI[playerid][BRUI_BANK_HISTORY])
-            return BR_UINotify(playerid, "Čńňîđč˙ îďĺđŕöčé äîńňóďíŕ â áŕíęîâńęîě ćóđíŕëĺ.", BR_UI_COLOR_GOLD);
+            return BR_UINotify(playerid, "История операций доступна в банковском журнале.", BR_UI_COLOR_GOLD);
         if (clicked == gBRUI[playerid][BRUI_BANK_CLOSE]) return BR_UIHidePanel(playerid);
         return 0;
     }

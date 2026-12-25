@@ -49,18 +49,18 @@ stock BR_FactionSave(playerid)
 stock BR_FactionSet(playerid, targetid, factionid, rank)
 {
     if (!IsValidLoggedPlayer(playerid) || gAdmin[playerid] < 10)
-        return SendClientMessage(playerid, COLOR_RED, "Òðåáóåòñÿ 10-é óðîâåíü àäìèíèñòðàòîðà."), 0;
+        return SendClientMessage(playerid, COLOR_RED, "Требуется 10-й уровень администратора."), 0;
     if (!IsValidLoggedPlayer(targetid) || factionid < 0 || factionid > 5 || rank < 0 || rank > BR_FACTION_MAX_RANK)
-        return SendClientMessage(playerid, COLOR_RED, "Íåêîððåêòíûå ïàðàìåòðû ôðàêöèè."), 0;
+        return SendClientMessage(playerid, COLOR_RED, "Некорректные параметры фракции."), 0;
     gFaction[targetid] = factionid;
     gFactionRank[targetid] = rank;
     gBRFactionDuty[targetid] = false;
     BR_FactionSave(targetid);
     new factionName[32], message[128];
     BR_GetFactionName(factionid, factionName, sizeof(factionName));
-    format(message, sizeof(message), "Âàø ñòàòóñ îðãàíèçàöèè èçìåí¸í: %s, ðàíã %d.", factionName, rank);
+    format(message, sizeof(message), "Ваш статус организации изменён: %s, ранг %d.", factionName, rank);
     BR_UINotify(targetid, message, BR_UI_COLOR_GOLD);
-    format(message, sizeof(message), "Èãðîê %d: ôðàêöèÿ %d, ðàíã %d.", targetid, factionid, rank);
+    format(message, sizeof(message), "Игрок %d: фракция %d, ранг %d.", targetid, factionid, rank);
     SendClientMessage(playerid, COLOR_GREEN, message);
     return 1;
 }
@@ -68,17 +68,17 @@ stock BR_FactionSet(playerid, targetid, factionid, rank)
 stock BR_FactionToggleDuty(playerid)
 {
     if (!IsValidLoggedPlayer(playerid) || gFaction[playerid] <= 0)
-        return BR_UINotify(playerid, "Âû íå ñîñòîèòå â îðãàíèçàöèè.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Вы не состоите в организации.", BR_UI_COLOR_RED);
     gBRFactionDuty[playerid] = !gBRFactionDuty[playerid];
     if (gBRFactionDuty[playerid])
     {
         SetPlayerColor(playerid, (gFaction[playerid] == BR_FACTION_POLICE) ? 0x6699FFFF : COLOR_WHITE);
-        BR_UINotify(playerid, "Âû çàñòóïèëè íà ñëóæáó.", BR_UI_COLOR_GREEN);
+        BR_UINotify(playerid, "Вы заступили на службу.", BR_UI_COLOR_GREEN);
     }
     else
     {
         SetPlayerColor(playerid, COLOR_WHITE);
-        BR_UINotify(playerid, "Âû çàêîí÷èëè ñìåíó.", BR_UI_COLOR_GOLD);
+        BR_UINotify(playerid, "Вы закончили смену.", BR_UI_COLOR_GOLD);
     }
     return 1;
 }
@@ -86,7 +86,7 @@ stock BR_FactionToggleDuty(playerid)
 stock BR_FactionChat(playerid, const messageText[])
 {
     if (!IsValidLoggedPlayer(playerid) || gFaction[playerid] <= 0)
-        return BR_UINotify(playerid, "Ôðàêöèîííûé ÷àò íåäîñòóïåí.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Фракционный чат недоступен.", BR_UI_COLOR_RED);
     if (!strlen(messageText)) return 0;
     new name[MAX_PLAYER_NAME], factionName[32], message[192];
     GetPlayerName(playerid, name, sizeof(name));
@@ -105,32 +105,32 @@ stock BR_FactionInvite(playerid, targetid)
     if (!IsValidLoggedPlayer(playerid) || !IsValidLoggedPlayer(targetid) || playerid == targetid)
         return 0;
     if (gFaction[playerid] <= 0 || gFactionRank[playerid] < 4)
-        return BR_UINotify(playerid, "Ïðèãëàøàòü èãðîêîâ ìîæåò ñîòðóäíèê 4-ãî ðàíãà è âûøå.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Приглашать игроков может сотрудник 4-го ранга и выше.", BR_UI_COLOR_RED);
     if (gFaction[targetid] != 0)
-        return BR_UINotify(playerid, "Èãðîê óæå ñîñòîèò â îðãàíèçàöèè.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Игрок уже состоит в организации.", BR_UI_COLOR_RED);
     if (GetPlayerVirtualWorld(playerid) != GetPlayerVirtualWorld(targetid) ||
         GetPlayerInterior(playerid) != GetPlayerInterior(targetid))
-        return BR_UINotify(playerid, "Èãðîê íàõîäèòñÿ â äðóãîì ìèðå èëè èíòåðüåðå.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Игрок находится в другом мире или интерьере.", BR_UI_COLOR_RED);
     new Float:x, Float:y, Float:z;
     GetPlayerPos(playerid, x, y, z);
     if (GetPlayerDistanceFromPoint(targetid, x, y, z) > 5.0)
-        return BR_UINotify(playerid, "Èãðîê ñëèøêîì äàëåêî.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Игрок слишком далеко.", BR_UI_COLOR_RED);
     gBRFactionInvite[targetid] = gFaction[playerid];
     gBRFactionInviteFrom[targetid] = playerid;
     new factionName[32], message[128];
     BR_GetFactionName(gFaction[playerid], factionName, sizeof(factionName));
-    format(message, sizeof(message), "Âàñ ïðèãëàøàþò â %s. Èñïîëüçóéòå /facaccept.", factionName);
+    format(message, sizeof(message), "Вас приглашают в %s. Используйте /facaccept.", factionName);
     BR_UINotify(targetid, message, BR_UI_COLOR_GOLD);
-    BR_UINotify(playerid, "Ïðèãëàøåíèå îòïðàâëåíî.", BR_UI_COLOR_GREEN);
+    BR_UINotify(playerid, "Приглашение отправлено.", BR_UI_COLOR_GREEN);
     return 1;
 }
 
 stock BR_FactionAccept(playerid)
 {
     if (!IsValidLoggedPlayer(playerid) || gBRFactionInvite[playerid] <= 0)
-        return BR_UINotify(playerid, "Ó âàñ íåò äåéñòâóþùåãî ïðèãëàøåíèÿ.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "У вас нет действующего приглашения.", BR_UI_COLOR_RED);
     if (gFaction[playerid] != 0)
-        return BR_UINotify(playerid, "Âû óæå ñîñòîèòå â îðãàíèçàöèè.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Вы уже состоите в организации.", BR_UI_COLOR_RED);
     gFaction[playerid] = gBRFactionInvite[playerid];
     gFactionRank[playerid] = 1;
     gBRFactionDuty[playerid] = false;
@@ -138,20 +138,20 @@ stock BR_FactionAccept(playerid)
     gBRFactionInvite[playerid] = 0;
     gBRFactionInviteFrom[playerid] = INVALID_PLAYER_ID;
     BR_FactionSave(playerid);
-    BR_UINotify(playerid, "Âû âñòóïèëè â îðãàíèçàöèþ.", BR_UI_COLOR_GREEN);
-    if (IsValidLoggedPlayer(inviter)) BR_UINotify(inviter, "Èãðîê ïðèíÿë ïðèãëàøåíèå.", BR_UI_COLOR_GREEN);
+    BR_UINotify(playerid, "Вы вступили в организацию.", BR_UI_COLOR_GREEN);
+    if (IsValidLoggedPlayer(inviter)) BR_UINotify(inviter, "Игрок принял приглашение.", BR_UI_COLOR_GREEN);
     return 1;
 }
 
 stock BR_FactionLeave(playerid)
 {
     if (!IsValidLoggedPlayer(playerid) || gFaction[playerid] <= 0)
-        return BR_UINotify(playerid, "Âû íå ñîñòîèòå â îðãàíèçàöèè.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Вы не состоите в организации.", BR_UI_COLOR_RED);
     if (gBRFactionDuty[playerid]) BR_FactionToggleDuty(playerid);
     gFaction[playerid] = 0;
     gFactionRank[playerid] = 0;
     BR_FactionSave(playerid);
-    return BR_UINotify(playerid, "Âû ïîêèíóëè îðãàíèçàöèþ.", BR_UI_COLOR_GOLD);
+    return BR_UINotify(playerid, "Вы покинули организацию.", BR_UI_COLOR_GOLD);
 }
 
 stock BR_FactionShowMembers(playerid)
@@ -167,7 +167,7 @@ stock BR_FactionShowMembers(playerid)
         format(line, sizeof(line), "%s (%d)  /  RANK %d%s\n", name, targetid, gFactionRank[targetid], gBRFactionDuty[targetid] ? "  [DUTY]" : "");
         if (strlen(body) + strlen(line) < sizeof(body)) strcat(body, line, sizeof(body));
     }
-    ShowPlayerDialog(playerid, BR_DLG_FACTION_INPUT + 20, DIALOG_STYLE_MSGBOX, factionName, body, "Çàêðûòü", "");
+    ShowPlayerDialog(playerid, BR_DLG_FACTION_INPUT + 20, DIALOG_STYLE_MSGBOX, factionName, body, "Закрыть", "");
     return 1;
 }
 
@@ -177,9 +177,9 @@ stock BR_FactionUIAction(playerid, action)
     switch (action)
     {
         case 1: ShowPlayerDialog(playerid, BR_DLG_FACTION_INPUT, DIALOG_STYLE_INPUT,
-            "ÔÐÀÊÖÈÎÍÍÛÉ ×ÀÒ", "Ââåäèòå ñîîáùåíèå:", "Îòïðàâèòü", "Íàçàä");
+            "ФРАКЦИОННЫЙ ЧАТ", "Введите сообщение:", "Отправить", "Назад");
         case 2: ShowPlayerDialog(playerid, BR_DLG_FACTION_INPUT + 1, DIALOG_STYLE_INPUT,
-            "ÏÐÈÃËÀØÅÍÈÅ", "Ââåäèòå ID èãðîêà ðÿäîì ñ âàìè:", "Ïðèãëàñèòü", "Íàçàä");
+            "ПРИГЛАШЕНИЕ", "Введите ID игрока рядом с вами:", "Пригласить", "Назад");
         case 3: return BR_FactionShowMembers(playerid);
         case 4: return BR_FactionLeave(playerid);
         case 5: return BR_FactionToggleDuty(playerid);
@@ -201,7 +201,7 @@ stock BR_FactionSalaryTick()
             gBRFactionLastPay[playerid] = now;
             SaveCharacter(playerid);
             new message[96];
-            format(message, sizeof(message), "Âàì íà÷èñëåíà çàðïëàòà çà ñëóæáó: $%d.", salary);
+            format(message, sizeof(message), "Вам начислена зарплата за службу: $%d.", salary);
             BR_UINotify(playerid, message, BR_UI_COLOR_GREEN);
         }
     }
@@ -218,7 +218,7 @@ stock BR_FactionCommand(playerid, const cmd[], const args[])
     if (!strcmp(cmd, "/facinvite", true))
     {
         new index, token[16]; index = 0; GetToken(args, index, token, sizeof(token));
-        if (!strlen(token)) return SendClientMessage(playerid, COLOR_ORANGE, "Èñïîëüçîâàíèå: /facinvite [id]"), 1;
+        if (!strlen(token)) return SendClientMessage(playerid, COLOR_ORANGE, "Использование: /facinvite [id]"), 1;
         return BR_FactionInvite(playerid, strval(token));
     }
     if (!strcmp(cmd, "/facrank", true))
@@ -227,22 +227,22 @@ stock BR_FactionCommand(playerid, const cmd[], const args[])
         GetToken(args, index, targetToken, sizeof(targetToken));
         GetToken(args, index, rankToken, sizeof(rankToken));
         if (!strlen(targetToken) || !strlen(rankToken))
-            return SendClientMessage(playerid, COLOR_ORANGE, "Èñïîëüçîâàíèå: /facrank [id] [rank 1-10]"), 1;
+            return SendClientMessage(playerid, COLOR_ORANGE, "Использование: /facrank [id] [rank 1-10]"), 1;
         new targetid = strval(targetToken), rank = strval(rankToken);
         if (gFaction[playerid] <= 0 || gFactionRank[playerid] < 8 || !IsValidLoggedPlayer(targetid) || gFaction[targetid] != gFaction[playerid] || rank < 1 || rank > BR_FACTION_MAX_RANK)
-            return SendClientMessage(playerid, COLOR_RED, "Íåäîñòàòî÷íî ïðàâ èëè íåâåðíûå ïàðàìåòðû."), 1;
+            return SendClientMessage(playerid, COLOR_RED, "Недостаточно прав или неверные параметры."), 1;
         if (targetid == playerid || rank >= gFactionRank[playerid])
-            return SendClientMessage(playerid, COLOR_RED, "Íåëüçÿ ìåíÿòü ñâîé ðàíã èëè íàçíà÷àòü ðàíã íå íèæå ñâîåãî."), 1;
+            return SendClientMessage(playerid, COLOR_RED, "Нельзя менять свой ранг или назначать ранг не ниже своего."), 1;
         gFactionRank[targetid] = rank;
         BR_FactionSave(targetid);
-        return BR_UINotify(targetid, "Âàø ðàíã â îðãàíèçàöèè èçìåí¸í.", BR_UI_COLOR_GOLD), 1;
+        return BR_UINotify(targetid, "Ваш ранг в организации изменён.", BR_UI_COLOR_GOLD), 1;
     }
     if (!strcmp(cmd, "/setfaction", true))
     {
         new index, t[16], f[16], r[16]; index = 0;
         GetToken(args, index, t, sizeof(t)); GetToken(args, index, f, sizeof(f)); GetToken(args, index, r, sizeof(r));
         if (!strlen(t) || !strlen(f) || !strlen(r))
-            return SendClientMessage(playerid, COLOR_ORANGE, "Èñïîëüçîâàíèå: /setfaction [id] [faction 0-5] [rank 0-10]"), 1;
+            return SendClientMessage(playerid, COLOR_ORANGE, "Использование: /setfaction [id] [faction 0-5] [rank 0-10]"), 1;
         return BR_FactionSet(playerid, strval(t), strval(f), strval(r));
     }
     return 0;

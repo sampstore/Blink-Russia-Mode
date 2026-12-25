@@ -137,11 +137,11 @@ stock BR_LawSetWanted(playerid, targetid, stars, const reason[])
     return 1;
 }
 
-stock BR_LawCuff(playerid, targetid, bool:state)
+stock BR_LawCuff(playerid, targetid, bool:cuffEnabled)
 {
     if (!BR_LawIsPolice(playerid)) return BR_UINotify(playerid, "Òðåáóåòñÿ äåéñòâóþùàÿ ñëóæáà ïîëèöèè.", BR_UI_COLOR_RED);
     if (!BR_LawIsNearPlayer(playerid, targetid, 3.5)) return BR_UINotify(playerid, "Èãðîê ñëèøêîì äàëåêî.", BR_UI_COLOR_RED);
-    if (state)
+    if (cuffEnabled)
     {
         if (gBRCuffed[targetid]) return BR_UINotify(playerid, "Èãðîê óæå â íàðó÷íèêàõ.", BR_UI_COLOR_GOLD);
         gBRCuffed[targetid] = true;
@@ -380,6 +380,7 @@ stock BR_LawCommand(playerid, const cmd[], const args[])
 
 stock BR_LawDialogResponse(playerid, dialogid, response, inputtext[])
 {
+    #pragma unused playerid
     #pragma unused response
     #pragma unused inputtext
     if (dialogid == BR_LAW_DIALOG_FINE + 10) return 1;
@@ -407,4 +408,3 @@ stock BR_LawOnDisconnect(playerid)
     gBRInjured[playerid] = false;
     return 1;
 }
-

@@ -343,4 +343,3 @@ stock BR_SkillCommand(playerid, const cmd[])
 stock BR_SkillOnConnect(playerid) { return BR_SkillReset(playerid); }
 stock BR_SkillOnLogin(playerid) { return BR_SkillLoad(playerid); }
 stock BR_SkillOnDisconnect(playerid) { return BR_SkillDestroy(playerid); }
-

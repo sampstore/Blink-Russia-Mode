@@ -171,4 +171,3 @@ stock BR_HouseStorageOnDisconnect(playerid)
     gBRHouseStorageBusy[playerid] = false;
     return 1;
 }
-

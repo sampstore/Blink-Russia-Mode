@@ -441,4 +441,3 @@ public BR_OnPhoneUnreadLoaded(playerid, sessionToken)
     cache_get_value_name_int(0, "unread", gBRPhoneUnreadCount[playerid]);
     return 1;
 }
-

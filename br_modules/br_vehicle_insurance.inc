@@ -341,4 +341,3 @@ stock BR_InsuranceCommand(playerid, const cmd[])
     if (!strcmp(cmd, "/insurance", true) || !strcmp(cmd, "/insure", true)) return BR_InsuranceShow(playerid), 1;
     return 0;
 }
-

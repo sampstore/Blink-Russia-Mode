@@ -441,4 +441,3 @@ stock BR_DrivingExamOnDisconnect(playerid)
     BR_ExamDestroy(playerid);
     return 1;
 }
-

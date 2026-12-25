@@ -372,4 +372,3 @@ stock BR_ShopDialogResponse(playerid, dialogid, response, listitem)
     return BR_UINotify(playerid, "Ïðåäìåò èçãîòîâëåí.", BR_UI_COLOR_GREEN), 1;
 }
 
-#endif

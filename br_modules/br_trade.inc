@@ -246,4 +246,3 @@ stock BR_TradeOnDisconnect(playerid)
     BR_TradeReset(playerid);
     return 1;
 }
-

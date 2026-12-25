@@ -78,7 +78,6 @@ public BR_OnMarketPostCreated(playerid, sessionToken)
 stock BR_MarketShow(playerid)
 {
     if (!IsValidLoggedPlayer(playerid)) return 0;
-    new query[256];
     mysql_tquery(g_SQL,
         "SELECT `id`,`seller_account_id`,`seller_name`,`message` FROM `br_market_ads` WHERE `active`=1 AND `expires_at`>CURRENT_TIMESTAMP ORDER BY `created_at` DESC LIMIT 12",
         "BR_OnMarketListLoaded", "ii", playerid, gSessionToken[playerid]);
@@ -170,4 +169,3 @@ stock BR_MarketCommand(playerid, const cmd[], const args[])
 
 stock BR_MarketOnConnect(playerid) { return BR_MarketReset(playerid); }
 stock BR_MarketOnDisconnect(playerid) { return BR_MarketReset(playerid); }
-

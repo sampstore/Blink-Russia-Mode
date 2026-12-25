@@ -280,4 +280,3 @@ stock BR_FactionDisconnect(playerid)
     }
     return 1;
 }
-

@@ -255,4 +255,3 @@ stock BR_BankInitPlayer(playerid)
     gBRBankBusy[playerid] = 0;
     return 1;
 }
-

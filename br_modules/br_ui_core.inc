@@ -810,4 +810,3 @@ stock BR_UICommand(playerid, const cmd[])
     return 0;
 }
 
-#endif

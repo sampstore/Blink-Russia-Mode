@@ -264,7 +264,7 @@ stock BR_IntegratedCommand(playerid, const cmdtext[])
     return 0;
 }
 
-stock BR_IntegratedDialog(playerid, dialogid, response, listitem, const inputtext[])
+stock BR_IntegratedDialog(playerid, dialogid, response, listitem, inputtext[])
 {
     if (!IsValidLoggedPlayer(playerid)) return 0;
 
@@ -359,10 +359,10 @@ stock BR_IntegratedRefreshPlayer(playerid)
     return 1;
 }
 
-stock BR_IntegratedSetPlayerDuty(playerid, bool:state)
+stock BR_IntegratedSetPlayerDuty(playerid, bool:dutyEnabled)
 {
     if (!IsValidLoggedPlayer(playerid) || gFaction[playerid] <= 0) return 0;
-    gBRFactionDuty[playerid] = state;
+    gBRFactionDuty[playerid] = dutyEnabled;
     BR_UIRefreshHUD(playerid);
     return 1;
 }
@@ -413,4 +413,3 @@ stock BR_IntegratedServerStatus(playerid)
         BR_IntegratedCountOnline(), gAccountID[playerid], gLevel[playerid], gFaction[playerid]);
     return BR_UINotify(playerid, message, BR_UI_COLOR_TEXT);
 }
-

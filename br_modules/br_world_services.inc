@@ -339,4 +339,3 @@ stock BR_WorldExit()
     BR_WorldClearLabels();
     return 1;
 }
-

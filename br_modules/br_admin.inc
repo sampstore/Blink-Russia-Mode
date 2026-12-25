@@ -262,4 +262,3 @@ stock BR_AdminInitPlayer(playerid)
     gBRAdminPending[playerid] = 0;
     return 1;
 }
-

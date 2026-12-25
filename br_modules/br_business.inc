@@ -201,4 +201,3 @@ stock BR_BusinessConnect(playerid)
     return 1;
 }
 
-#endif

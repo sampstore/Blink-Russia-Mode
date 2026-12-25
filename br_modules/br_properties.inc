@@ -195,4 +195,3 @@ stock BR_PropertyOnConnect(playerid)
     gBRPropertyIndex[playerid] = -1;
     return 1;
 }
-

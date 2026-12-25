@@ -209,4 +209,3 @@ stock BR_SecurityOnDisconnect(playerid)
     gBRSecurityLastCommand[playerid] = 0;
     return 1;
 }
-

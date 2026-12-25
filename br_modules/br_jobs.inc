@@ -273,4 +273,3 @@ stock BR_JobOnDisconnect(playerid)
     gBRJobActive[playerid] = false;
     return 1;
 }
-

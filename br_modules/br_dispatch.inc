@@ -410,6 +410,7 @@ stock BR_DispatchOnSecond()
 
 stock BR_DispatchCommand(playerid, const cmd[], const args[])
 {
+    #pragma unused args
     if (!IsValidLoggedPlayer(playerid)) return 0;
     if (!strcmp(cmd, "/dispatch", true) || !strcmp(cmd, "/112panel", true)) return BR_DispatchShow(playerid), 1;
     if (!strcmp(cmd, "/dispatchrefresh", true)) return BR_DispatchRefresh(playerid), 1;
@@ -492,4 +493,3 @@ stock BR_DispatchOnDisconnect(playerid)
     gBRDispatchRouteCall[playerid] = 0;
     return 1;
 }
-

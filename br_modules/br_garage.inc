@@ -387,4 +387,3 @@ stock BR_GarageOnDisconnect(playerid)
         if (gBRGaragePendingTarget[targetid] == playerid) gBRGaragePendingTarget[targetid] = INVALID_PLAYER_ID;
     return BR_GarageResetPlayer(playerid);
 }
-

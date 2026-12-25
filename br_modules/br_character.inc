@@ -200,4 +200,3 @@ stock BR_CharacterCommand(playerid, const cmd[], const args[])
 
 stock BR_CharacterOnConnect(playerid) { return BR_CharacterReset(playerid); }
 stock BR_CharacterOnLogin(playerid) { return BR_CharacterLoad(playerid); }
-

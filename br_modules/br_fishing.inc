@@ -133,4 +133,3 @@ stock BR_FishingCommand(playerid, const cmd[], const args[])
 
 stock BR_FishingOnConnect(playerid) { return BR_FishingReset(playerid); }
 stock BR_FishingOnDisconnect(playerid) { return BR_FishingReset(playerid); }
-

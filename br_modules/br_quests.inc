@@ -323,4 +323,3 @@ stock BR_QuestCommand(playerid, const cmd[], const args[])
     if (!strcmp(cmd, "/achievements", true) || !strcmp(cmd, "/ach", true)) return BR_AchievementShow(playerid), 1;
     return 0;
 }
-

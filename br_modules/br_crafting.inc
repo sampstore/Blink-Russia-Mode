@@ -191,4 +191,3 @@ stock BR_CraftOnConnect(playerid)
     gBRCraftCompletions[playerid] = 0;
     return 1;
 }
-

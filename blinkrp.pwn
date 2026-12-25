@@ -63,6 +63,7 @@
 #define RADIO_URL_CHUNK_SIZE    (110)
 #define VEHICLE_FUEL_TICK       (1000)
 #define AUTOSAVE_INTERVAL       (300000)
+#define BUSINESS_TICK           (60000)
 #define SPAWN_X                 (1153.6)
 #define SPAWN_Y                 (-1770.2)
 #define SPAWN_Z                 (16.6)
@@ -75,7 +76,6 @@ new Float:gBRServerSpawnZ = SPAWN_Z;
 new Float:gBRServerSpawnA = SPAWN_A;
 new gBRServerSpawnInterior = 0;
 new gBRServerSpawnWorld = 0;
-new bool:gBRServerSpawnConfigured = false;
 #define MAX_ADMIN_LEVEL         (13)
 
 #define TURN_SIGNAL_NONE        (0)
@@ -1836,7 +1836,6 @@ stock BR_LoadServerSpawn()
         gBRServerSpawnConfigured = false;
         return 0;
     }
-    gBRServerSpawnConfigured = true;
     printf("[Blink Russia] CRMP spawn loaded: %.2f %.2f %.2f / int %d / vw %d.",
         gBRServerSpawnX, gBRServerSpawnY, gBRServerSpawnZ,
         gBRServerSpawnInterior, gBRServerSpawnWorld);

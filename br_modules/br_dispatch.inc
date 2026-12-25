@@ -109,11 +109,11 @@ stock BR_DispatchCreateUI(playerid)
     BR_DispatchCreateLabel(playerid, 7, 82.0, 102.0, "ACTIVE CALLS", 0.17, 0.76, BR_DISPATCH_MUTED);
     BR_DispatchCreateLabel(playerid, 8, 350.0, 102.0, "CALL DETAILS", 0.17, 0.76, BR_DISPATCH_MUTED);
     BR_DispatchCreateLabel(playerid, 9, 350.0, 138.0, "Select a call from the list.", 0.16, 0.76, BR_DISPATCH_TEXT);
-    BR_DispatchCreateLabel(playerid, 10, 350.0, 178.0, "CALLER: —", 0.15, 0.70, BR_DISPATCH_MUTED);
-    BR_DispatchCreateLabel(playerid, 11, 350.0, 205.0, "STATUS: —", 0.15, 0.70, BR_DISPATCH_GOLD);
+    BR_DispatchCreateLabel(playerid, 10, 350.0, 178.0, "CALLER: вЂ”", 0.15, 0.70, BR_DISPATCH_MUTED);
+    BR_DispatchCreateLabel(playerid, 11, 350.0, 205.0, "STATUS: вЂ”", 0.15, 0.70, BR_DISPATCH_GOLD);
     BR_DispatchCreateLabel(playerid, 12, 350.0, 236.0, "LOCATION: not selected", 0.14, 0.65, BR_DISPATCH_MUTED);
     BR_DispatchCreateLabel(playerid, 13, 350.0, 264.0, "MESSAGE:", 0.15, 0.70, BR_DISPATCH_MUTED);
-    BR_DispatchCreateLabel(playerid, 14, 350.0, 282.0, "—", 0.15, 0.72, BR_DISPATCH_TEXT);
+    BR_DispatchCreateLabel(playerid, 14, 350.0, 282.0, "вЂ”", 0.15, 0.72, BR_DISPATCH_TEXT);
     BR_DispatchCreateButton(playerid, 15, 350.0, 319.0, "ACCEPT CALL", 450.0, 346.0, BR_DISPATCH_TEXT, 0x8F182AFF);
     BR_DispatchCreateButton(playerid, 16, 458.0, 319.0, "RESOLVE", 558.0, 346.0, BR_DISPATCH_TEXT, 0x174C3DFF);
     BR_DispatchCreateButton(playerid, 17, 82.0, 355.0, "REFRESH", 182.0, 378.0, BR_DISPATCH_TEXT, BR_DISPATCH_PANEL_ALT);
@@ -221,16 +221,16 @@ public BR_OnDispatchListLoaded(playerid, sessionToken)
             gBRDispatchSelected[playerid] = slot;
     }
     for (new slot = gBRDispatchRowCount[playerid]; slot < BR_DISPATCH_LIST_COUNT; slot++)
-        BR_DispatchSetListText(playerid, slot, "— no active call —", BR_DISPATCH_MUTED);
+        BR_DispatchSetListText(playerid, slot, "вЂ” no active call вЂ”", BR_DISPATCH_MUTED);
     format(line, sizeof(line), "ACTIVE CALLS: %d", rows);
     PlayerTextDrawSetString(playerid, gBRDispatchTD[playerid][7], line);
     if (gBRDispatchSelected[playerid] >= 0) BR_DispatchUpdateDetails(playerid, gBRDispatchSelected[playerid]);
     else
     {
-        PlayerTextDrawSetString(playerid, gBRDispatchTD[playerid][10], "CALLER: —");
-        PlayerTextDrawSetString(playerid, gBRDispatchTD[playerid][11], "STATUS: —");
+        PlayerTextDrawSetString(playerid, gBRDispatchTD[playerid][10], "CALLER: вЂ”");
+        PlayerTextDrawSetString(playerid, gBRDispatchTD[playerid][11], "STATUS: вЂ”");
         PlayerTextDrawSetString(playerid, gBRDispatchTD[playerid][12], "LOCATION: not selected");
-        PlayerTextDrawSetString(playerid, gBRDispatchTD[playerid][14], "—");
+        PlayerTextDrawSetString(playerid, gBRDispatchTD[playerid][14], "вЂ”");
     }
     return 1;
 }
@@ -275,7 +275,7 @@ stock BR_DispatchBuildRows(playerid)
 
 stock BR_DispatchShow(playerid)
 {
-    if (!BR_DispatchCanRespond(playerid)) return BR_UINotify(playerid, "Доступ к диспетчерской есть только у полиции и медиков.", BR_UI_COLOR_RED);
+    if (!BR_DispatchCanRespond(playerid)) return BR_UINotify(playerid, "Г„Г®Г±ГІГіГЇ ГЄ Г¤ГЁГ±ГЇГҐГІГ·ГҐГ°Г±ГЄГ®Г© ГҐГ±ГІГј ГІГ®Г«ГјГЄГ® Гі ГЇГ®Г«ГЁГ¶ГЁГЁ ГЁ Г¬ГҐГ¤ГЁГЄГ®Гў.", BR_UI_COLOR_RED);
     if (!gBRDispatchReady[playerid])
     {
         BR_DispatchCreateUI(playerid);
@@ -307,9 +307,9 @@ stock BR_DispatchAccept(playerid)
 {
     if (!BR_DispatchCanRespond(playerid)) return 0;
     new slot = gBRDispatchSelected[playerid];
-    if (slot < 0 || slot >= gBRDispatchRowCount[playerid]) return BR_UINotify(playerid, "Сначала выберите вызов.", BR_UI_COLOR_GOLD);
+    if (slot < 0 || slot >= gBRDispatchRowCount[playerid]) return BR_UINotify(playerid, "Г‘Г­Г Г·Г Г«Г  ГўГ»ГЎГҐГ°ГЁГІГҐ ГўГ»Г§Г®Гў.", BR_UI_COLOR_GOLD);
     if (gBRDispatchStatus[playerid][slot] == BR_DISPATCH_STATUS_ASSIGNED)
-        return BR_UINotify(playerid, "Вызов уже назначен сотруднику. Обновите список.", BR_UI_COLOR_GOLD);
+        return BR_UINotify(playerid, "Г‚Г»Г§Г®Гў ГіГ¦ГҐ Г­Г Г§Г­Г Г·ГҐГ­ Г±Г®ГІГ°ГіГ¤Г­ГЁГЄГі. ГЋГЎГ­Г®ГўГЁГІГҐ Г±ГЇГЁГ±Г®ГЄ.", BR_UI_COLOR_GOLD);
     new query[384], name[MAX_PLAYER_NAME];
     GetPlayerName(playerid, name, sizeof(name));
     mysql_format(g_SQL, query, sizeof(query),
@@ -328,11 +328,11 @@ public BR_OnDispatchAccepted(playerid, sessionToken, callid, Float:x, Float:y, F
         if (GetPlayerInterior(playerid) == interior && GetPlayerVirtualWorld(playerid) == world)
         {
             SetPlayerCheckpoint(playerid, x, y, z, 5.0);
-            BR_UINotify(playerid, "Вызов принят. На карте отмечено место происшествия.", BR_UI_COLOR_GREEN);
+            BR_UINotify(playerid, "Г‚Г»Г§Г®Гў ГЇГ°ГЁГ­ГїГІ. ГЌГ  ГЄГ Г°ГІГҐ Г®ГІГ¬ГҐГ·ГҐГ­Г® Г¬ГҐГ±ГІГ® ГЇГ°Г®ГЁГ±ГёГҐГ±ГІГўГЁГї.", BR_UI_COLOR_GREEN);
         }
-        else BR_UINotify(playerid, "Вызов принят. Точка находится в другом интерьере или мире; используйте карточку вызова.", BR_UI_COLOR_GOLD);
+        else BR_UINotify(playerid, "Г‚Г»Г§Г®Гў ГЇГ°ГЁГ­ГїГІ. Г’Г®Г·ГЄГ  Г­Г ГµГ®Г¤ГЁГІГ±Гї Гў Г¤Г°ГіГЈГ®Г¬ ГЁГ­ГІГҐГ°ГјГҐГ°ГҐ ГЁГ«ГЁ Г¬ГЁГ°ГҐ; ГЁГ±ГЇГ®Г«ГјГ§ГіГ©ГІГҐ ГЄГ Г°ГІГ®Г·ГЄГі ГўГ»Г§Г®ГўГ .", BR_UI_COLOR_GOLD);
     }
-    else BR_UINotify(playerid, "Вызов уже забрал другой сотрудник.", BR_UI_COLOR_RED);
+    else BR_UINotify(playerid, "Г‚Г»Г§Г®Гў ГіГ¦ГҐ Г§Г ГЎГ°Г Г« Г¤Г°ГіГЈГ®Г© Г±Г®ГІГ°ГіГ¤Г­ГЁГЄ.", BR_UI_COLOR_RED);
     BR_DispatchRefresh(playerid);
     return 1;
 }
@@ -341,7 +341,7 @@ stock BR_DispatchResolve(playerid)
 {
     if (!BR_DispatchCanRespond(playerid)) return 0;
     new callid = gBRDispatchRouteCall[playerid];
-    if (callid <= 0) return BR_UINotify(playerid, "У вас нет принятого вызова.", BR_UI_COLOR_GOLD);
+    if (callid <= 0) return BR_UINotify(playerid, "Г“ ГўГ Г± Г­ГҐГІ ГЇГ°ГЁГ­ГїГІГ®ГЈГ® ГўГ»Г§Г®ГўГ .", BR_UI_COLOR_GOLD);
     new query[256];
     mysql_format(g_SQL, query, sizeof(query),
         "UPDATE `br_emergency_calls` SET `status`=2,`closed_by`=%d,`closed_at`=CURRENT_TIMESTAMP WHERE `id`=%d AND `status`=1 AND `assigned_account_id`=%d",
@@ -357,9 +357,9 @@ public BR_OnDispatchClosed(playerid, sessionToken, callid)
     {
         gBRDispatchRouteCall[playerid] = 0;
         DisablePlayerCheckpoint(playerid);
-        BR_UINotify(playerid, "Вызов закрыт. Спасибо за службу.", BR_UI_COLOR_GREEN);
+        BR_UINotify(playerid, "Г‚Г»Г§Г®Гў Г§Г ГЄГ°Г»ГІ. Г‘ГЇГ Г±ГЁГЎГ® Г§Г  Г±Г«ГіГ¦ГЎГі.", BR_UI_COLOR_GREEN);
     }
-    else BR_UINotify(playerid, "Не удалось закрыть вызов: проверьте назначение.", BR_UI_COLOR_RED);
+    else BR_UINotify(playerid, "ГЌГҐ ГіГ¤Г Г«Г®Г±Гј Г§Г ГЄГ°Г»ГІГј ГўГ»Г§Г®Гў: ГЇГ°Г®ГўГҐГ°ГјГІГҐ Г­Г Г§Г­Г Г·ГҐГ­ГЁГҐ.", BR_UI_COLOR_RED);
     BR_DispatchRefresh(playerid);
     return 1;
 }
@@ -368,7 +368,7 @@ stock BR_DispatchCreate(playerid, const body[])
 {
     if (!IsValidLoggedPlayer(playerid) || strlen(body) < 3 || strlen(body) > 120) return 0;
     if (GetTickCount() - gBRDispatchLastCallTick[playerid] < 30000 && gBRDispatchLastCallTick[playerid] != 0)
-        return BR_UINotify(playerid, "Подождите 30 секунд перед повторным вызовом 112.", BR_UI_COLOR_GOLD), 0;
+        return BR_UINotify(playerid, "ГЏГ®Г¤Г®Г¦Г¤ГЁГІГҐ 30 Г±ГҐГЄГіГ­Г¤ ГЇГҐГ°ГҐГ¤ ГЇГ®ГўГІГ®Г°Г­Г»Г¬ ГўГ»Г§Г®ГўГ®Г¬ 112.", BR_UI_COLOR_GOLD), 0;
     new Float:x, Float:y, Float:z, name[MAX_PLAYER_NAME], query[512];
     GetPlayerPos(playerid, x, y, z);
     GetPlayerName(playerid, name, sizeof(name));
@@ -384,11 +384,11 @@ public BR_OnDispatchCreated(playerid, sessionToken)
 {
     if (!IsValidLoggedPlayer(playerid) || gSessionToken[playerid] != sessionToken) return 1;
     new callid = cache_insert_id();
-    if (callid <= 0) return BR_UINotify(playerid, "Не удалось зарегистрировать вызов. Попробуйте позже.", BR_UI_COLOR_RED), 1;
-    BR_UINotify(playerid, "Ваш вызов 112 зарегистрирован. Ожидайте сотрудников.", BR_UI_COLOR_GREEN);
+    if (callid <= 0) return BR_UINotify(playerid, "ГЌГҐ ГіГ¤Г Г«Г®Г±Гј Г§Г Г°ГҐГЈГЁГ±ГІГ°ГЁГ°Г®ГўГ ГІГј ГўГ»Г§Г®Гў. ГЏГ®ГЇГ°Г®ГЎГіГ©ГІГҐ ГЇГ®Г§Г¦ГҐ.", BR_UI_COLOR_RED), 1;
+    BR_UINotify(playerid, "Г‚Г Гё ГўГ»Г§Г®Гў 112 Г§Г Г°ГҐГЈГЁГ±ГІГ°ГЁГ°Г®ГўГ Г­. ГЋГ¦ГЁГ¤Г Г©ГІГҐ Г±Г®ГІГ°ГіГ¤Г­ГЁГЄГ®Гў.", BR_UI_COLOR_GREEN);
     new message[128], caller[MAX_PLAYER_NAME];
     GetPlayerName(playerid, caller, sizeof(caller));
-    format(message, sizeof(message), "[112] Новый вызов #%d от %s (%d). Откройте /dispatch.", callid, caller, playerid);
+    format(message, sizeof(message), "[112] ГЌГ®ГўГ»Г© ГўГ»Г§Г®Гў #%d Г®ГІ %s (%d). ГЋГІГЄГ°Г®Г©ГІГҐ /dispatch.", callid, caller, playerid);
     for (new targetid = 0; targetid < MAX_PLAYERS; targetid++)
     {
         if (!BR_DispatchCanRespond(targetid)) continue;
@@ -417,9 +417,9 @@ stock BR_DispatchCommand(playerid, const cmd[], const args[])
     if (!strcmp(cmd, "/dispatchgoto", true))
     {
         new slot = gBRDispatchSelected[playerid];
-        if (slot < 0 || slot >= gBRDispatchRowCount[playerid]) return BR_UINotify(playerid, "Сначала выберите вызов.", BR_UI_COLOR_GOLD), 1;
+        if (slot < 0 || slot >= gBRDispatchRowCount[playerid]) return BR_UINotify(playerid, "Г‘Г­Г Г·Г Г«Г  ГўГ»ГЎГҐГ°ГЁГІГҐ ГўГ»Г§Г®Гў.", BR_UI_COLOR_GOLD), 1;
         SetPlayerCheckpoint(playerid, gBRDispatchX[playerid][slot], gBRDispatchY[playerid][slot], gBRDispatchZ[playerid][slot], 5.0);
-        return BR_UINotify(playerid, "Маршрут к выбранному вызову установлен.", BR_UI_COLOR_GREEN), 1;
+        return BR_UINotify(playerid, "ГЊГ Г°ГёГ°ГіГІ ГЄ ГўГ»ГЎГ°Г Г­Г­Г®Г¬Гі ГўГ»Г§Г®ГўГі ГіГ±ГІГ Г­Г®ГўГ«ГҐГ­.", BR_UI_COLOR_GREEN), 1;
     }
     return 0;
 }
@@ -441,9 +441,9 @@ stock BR_DispatchOnClick(playerid, PlayerText:clicked)
     if (clicked == gBRDispatchTD[playerid][18])
     {
         new slot = gBRDispatchSelected[playerid];
-        if (slot < 0 || slot >= gBRDispatchRowCount[playerid]) return BR_UINotify(playerid, "Сначала выберите вызов.", BR_UI_COLOR_GOLD), 1;
+        if (slot < 0 || slot >= gBRDispatchRowCount[playerid]) return BR_UINotify(playerid, "Г‘Г­Г Г·Г Г«Г  ГўГ»ГЎГҐГ°ГЁГІГҐ ГўГ»Г§Г®Гў.", BR_UI_COLOR_GOLD), 1;
         SetPlayerCheckpoint(playerid, gBRDispatchX[playerid][slot], gBRDispatchY[playerid][slot], gBRDispatchZ[playerid][slot], 5.0);
-        BR_UINotify(playerid, "Контрольная точка вызова установлена.", BR_UI_COLOR_GREEN);
+        BR_UINotify(playerid, "ГЉГ®Г­ГІГ°Г®Г«ГјГ­Г Гї ГІГ®Г·ГЄГ  ГўГ»Г§Г®ГўГ  ГіГ±ГІГ Г­Г®ГўГ«ГҐГ­Г .", BR_UI_COLOR_GREEN);
         return 1;
     }
     if (clicked == gBRDispatchTD[playerid][19]) return BR_DispatchHide(playerid), 1;
@@ -493,4 +493,3 @@ stock BR_DispatchOnDisconnect(playerid)
     return 1;
 }
 
-#endif

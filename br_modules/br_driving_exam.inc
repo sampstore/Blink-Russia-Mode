@@ -217,9 +217,9 @@ public BR_OnExamPointsLoaded()
 stock BR_DrivingExamSetPoint(playerid, stepid)
 {
     if (!IsValidLoggedPlayer(playerid) || gAdmin[playerid] < 10)
-        return BR_UINotify(playerid, "Требуется 10-й уровень администратора.", BR_UI_COLOR_RED), 0;
+        return BR_UINotify(playerid, "Г’Г°ГҐГЎГіГҐГІГ±Гї 10-Г© ГіГ°Г®ГўГҐГ­Гј Г Г¤Г¬ГЁГ­ГЁГ±ГІГ°Г ГІГ®Г°Г .", BR_UI_COLOR_RED), 0;
     if (stepid < 0 || stepid >= BR_EXAM_MAX_STEPS)
-        return BR_UINotify(playerid, "Номер точки должен быть от 0 до 5.", BR_UI_COLOR_RED), 0;
+        return BR_UINotify(playerid, "ГЌГ®Г¬ГҐГ° ГІГ®Г·ГЄГЁ Г¤Г®Г«Г¦ГҐГ­ ГЎГ»ГІГј Г®ГІ 0 Г¤Г® 5.", BR_UI_COLOR_RED), 0;
     GetPlayerPos(playerid, gBRExamX[stepid], gBRExamY[stepid], gBRExamZ[stepid]);
     gBRExamInterior[stepid] = GetPlayerInterior(playerid);
     gBRExamWorld[stepid] = GetPlayerVirtualWorld(playerid);
@@ -231,25 +231,25 @@ stock BR_DrivingExamSetPoint(playerid, stepid)
         stepid, gBRExamX[stepid], gBRExamY[stepid], gBRExamZ[stepid], gBRExamInterior[stepid], gBRExamWorld[stepid]);
     mysql_tquery(g_SQL, query);
     new message[96];
-    format(message, sizeof(message), "Точка автошколы %d сохранена. Всего точек: %d/%d.", stepid, gBRExamPointCount, BR_EXAM_MAX_STEPS);
+    format(message, sizeof(message), "Г’Г®Г·ГЄГ  Г ГўГІГ®ГёГЄГ®Г«Г» %d Г±Г®ГµГ°Г Г­ГҐГ­Г . Г‚Г±ГҐГЈГ® ГІГ®Г·ГҐГЄ: %d/%d.", stepid, gBRExamPointCount, BR_EXAM_MAX_STEPS);
     return BR_UINotify(playerid, message, BR_UI_COLOR_GREEN);
 }
 
 stock BR_DrivingExamStart(playerid)
 {
     if (!IsValidLoggedPlayer(playerid)) return 0;
-    if (gBRExamActive[playerid]) return BR_UINotify(playerid, "Экзамен уже идёт.", BR_UI_COLOR_GOLD);
-    if (gCarLicense[playerid]) return BR_UINotify(playerid, "У вас уже есть водительское удостоверение.", BR_UI_COLOR_GOLD);
-    if (gBRExamPointCount < 3) return BR_UINotify(playerid, "Маршрут автошколы ещё не настроен администрацией.", BR_UI_COLOR_RED);
+    if (gBRExamActive[playerid]) return BR_UINotify(playerid, "ГќГЄГ§Г Г¬ГҐГ­ ГіГ¦ГҐ ГЁГ¤ВёГІ.", BR_UI_COLOR_GOLD);
+    if (gCarLicense[playerid]) return BR_UINotify(playerid, "Г“ ГўГ Г± ГіГ¦ГҐ ГҐГ±ГІГј ГўГ®Г¤ГЁГІГҐГ«ГјГ±ГЄГ®ГҐ ГіГ¤Г®Г±ГІГ®ГўГҐГ°ГҐГ­ГЁГҐ.", BR_UI_COLOR_GOLD);
+    if (gBRExamPointCount < 3) return BR_UINotify(playerid, "ГЊГ Г°ГёГ°ГіГІ Г ГўГІГ®ГёГЄГ®Г«Г» ГҐГ№Вё Г­ГҐ Г­Г Г±ГІГ°Г®ГҐГ­ Г Г¤Г¬ГЁГ­ГЁГ±ГІГ°Г Г¶ГЁГҐГ©.", BR_UI_COLOR_RED);
     for (new i = 0; i < gBRExamPointCount; i++)
-        if (!gBRExamPointReady[i]) return BR_UINotify(playerid, "В маршруте есть пропущенная точка. Сообщите администрации.", BR_UI_COLOR_RED);
+        if (!gBRExamPointReady[i]) return BR_UINotify(playerid, "Г‚ Г¬Г Г°ГёГ°ГіГІГҐ ГҐГ±ГІГј ГЇГ°Г®ГЇГіГ№ГҐГ­Г­Г Гї ГІГ®Г·ГЄГ . Г‘Г®Г®ГЎГ№ГЁГІГҐ Г Г¤Г¬ГЁГ­ГЁГ±ГІГ°Г Г¶ГЁГЁ.", BR_UI_COLOR_RED);
     if (!IsPlayerInAnyVehicle(playerid) || GetPlayerState(playerid) != PLAYER_STATE_DRIVER)
-        return BR_UINotify(playerid, "Для экзамена сядьте за руль учебного или личного автомобиля.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Г„Г«Гї ГЅГЄГ§Г Г¬ГҐГ­Г  Г±ГїГ¤ГјГІГҐ Г§Г  Г°ГіГ«Гј ГіГ·ГҐГЎГ­Г®ГЈГ® ГЁГ«ГЁ Г«ГЁГ·Г­Г®ГЈГ® Г ГўГІГ®Г¬Г®ГЎГЁГ«Гї.", BR_UI_COLOR_RED);
     if (GetPlayerInterior(playerid) != gBRExamInterior[0] || GetPlayerVirtualWorld(playerid) != gBRExamWorld[0])
-        return BR_UINotify(playerid, "Вы находитесь не в том мире, где начинается маршрут автошколы.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Г‚Г» Г­Г ГµГ®Г¤ГЁГІГҐГ±Гј Г­ГҐ Гў ГІГ®Г¬ Г¬ГЁГ°ГҐ, ГЈГ¤ГҐ Г­Г Г·ГЁГ­Г ГҐГІГ±Гї Г¬Г Г°ГёГ°ГіГІ Г ГўГІГ®ГёГЄГ®Г«Г».", BR_UI_COLOR_RED);
     if (!IsPlayerInRangeOfPoint(playerid, 12.0, gBRExamX[0], gBRExamY[0], gBRExamZ[0]))
-        return BR_UINotify(playerid, "Подъедьте к стартовой точке автошколы.", BR_UI_COLOR_RED);
-    if (GetPlayerMoney(playerid) < BR_EXAM_PRICE) return BR_UINotify(playerid, "Недостаточно денег для оплаты экзамена.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "ГЏГ®Г¤ГєГҐГ¤ГјГІГҐ ГЄ Г±ГІГ Г°ГІГ®ГўГ®Г© ГІГ®Г·ГЄГҐ Г ГўГІГ®ГёГЄГ®Г«Г».", BR_UI_COLOR_RED);
+    if (GetPlayerMoney(playerid) < BR_EXAM_PRICE) return BR_UINotify(playerid, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® Г¤ГҐГ­ГҐГЈ Г¤Г«Гї Г®ГЇГ«Г ГІГ» ГЅГЄГ§Г Г¬ГҐГ­Г .", BR_UI_COLOR_RED);
     if (!RemovePlayerCash(playerid, BR_EXAM_PRICE)) return 0;
     gBRExamActive[playerid] = true;
     gBRExamVehicle[playerid] = GetPlayerVehicleID(playerid);
@@ -261,7 +261,7 @@ stock BR_DrivingExamStart(playerid)
     gBRExamLastSpeedTick[playerid] = 0;
     SetPlayerCheckpoint(playerid, gBRExamX[0], gBRExamY[0], gBRExamZ[0], BR_EXAM_POINT_RADIUS);
     BR_ExamRefreshUI(playerid);
-    BR_UINotify(playerid, "Экзамен начался. Следуйте всем контрольным точкам по порядку.", BR_UI_COLOR_GREEN);
+    BR_UINotify(playerid, "ГќГЄГ§Г Г¬ГҐГ­ Г­Г Г·Г Г«Г±Гї. Г‘Г«ГҐГ¤ГіГ©ГІГҐ ГўГ±ГҐГ¬ ГЄГ®Г­ГІГ°Г®Г«ГјГ­Г»Г¬ ГІГ®Г·ГЄГ Г¬ ГЇГ® ГЇГ®Г°ГїГ¤ГЄГі.", BR_UI_COLOR_GREEN);
     return 1;
 }
 
@@ -285,7 +285,7 @@ stock BR_DrivingExamPass(playerid)
     new query[192];
     mysql_format(g_SQL, query, sizeof(query), "UPDATE `accounts` SET `car_license`=1 WHERE `id`=%d", gAccountID[playerid]);
     mysql_tquery(g_SQL, query);
-    BR_UINotify(playerid, "Экзамен сдан! Водительское удостоверение получено.", BR_UI_COLOR_GREEN);
+    BR_UINotify(playerid, "ГќГЄГ§Г Г¬ГҐГ­ Г±Г¤Г Г­! Г‚Г®Г¤ГЁГІГҐГ«ГјГ±ГЄГ®ГҐ ГіГ¤Г®Г±ГІГ®ГўГҐГ°ГҐГ­ГЁГҐ ГЇГ®Г«ГіГ·ГҐГ­Г®.", BR_UI_COLOR_GREEN);
     BR_UIRefreshIdentity(playerid);
     BR_UIRefreshHUD(playerid);
     return 1;
@@ -296,7 +296,7 @@ stock BR_DrivingExamFail(playerid, const reason[])
     if (!gBRExamActive[playerid]) return 0;
     BR_DrivingExamStop(playerid, false);
     new message[160];
-    format(message, sizeof(message), "Экзамен не сдан: %s. Повторная попытка доступна после нового оформления.", reason);
+    format(message, sizeof(message), "ГќГЄГ§Г Г¬ГҐГ­ Г­ГҐ Г±Г¤Г Г­: %s. ГЏГ®ГўГІГ®Г°Г­Г Гї ГЇГ®ГЇГ»ГІГЄГ  Г¤Г®Г±ГІГіГЇГ­Г  ГЇГ®Г±Г«ГҐ Г­Г®ГўГ®ГЈГ® Г®ГґГ®Г°Г¬Г«ГҐГ­ГЁГї.", reason);
     BR_UINotify(playerid, message, BR_UI_COLOR_RED);
     return 1;
 }
@@ -305,7 +305,7 @@ stock BR_DrivingExamCheckpoint(playerid)
 {
     if (!IsValidLoggedPlayer(playerid) || !gBRExamActive[playerid]) return 0;
     if (!IsPlayerInAnyVehicle(playerid) || GetPlayerState(playerid) != PLAYER_STATE_DRIVER || GetPlayerVehicleID(playerid) != gBRExamVehicle[playerid])
-        return BR_DrivingExamFail(playerid, "вы покинули экзаменационный автомобиль"), 1;
+        return BR_DrivingExamFail(playerid, "ГўГ» ГЇГ®ГЄГЁГ­ГіГ«ГЁ ГЅГЄГ§Г Г¬ГҐГ­Г Г¶ГЁГ®Г­Г­Г»Г© Г ГўГІГ®Г¬Г®ГЎГЁГ«Гј"), 1;
     gBRExamStep[playerid]++;
     if (gBRExamStep[playerid] >= gBRExamPointCount)
     {
@@ -315,7 +315,7 @@ stock BR_DrivingExamCheckpoint(playerid)
     SetPlayerCheckpoint(playerid, gBRExamX[gBRExamStep[playerid]], gBRExamY[gBRExamStep[playerid]], gBRExamZ[gBRExamStep[playerid]], BR_EXAM_POINT_RADIUS);
     BR_ExamRefreshUI(playerid);
     new message[96];
-    format(message, sizeof(message), "Контрольная точка %d/%d пройдена.", gBRExamStep[playerid], gBRExamPointCount);
+    format(message, sizeof(message), "ГЉГ®Г­ГІГ°Г®Г«ГјГ­Г Гї ГІГ®Г·ГЄГ  %d/%d ГЇГ°Г®Г©Г¤ГҐГ­Г .", gBRExamStep[playerid], gBRExamPointCount);
     BR_UINotify(playerid, message, BR_UI_COLOR_GOLD);
     return 1;
 }
@@ -333,17 +333,17 @@ stock BR_DrivingExamOnSecond()
         }
         if (!IsPlayerInAnyVehicle(playerid) || GetPlayerState(playerid) != PLAYER_STATE_DRIVER || GetPlayerVehicleID(playerid) != gBRExamVehicle[playerid])
         {
-            BR_DrivingExamFail(playerid, "покидание водительского места");
+            BR_DrivingExamFail(playerid, "ГЇГ®ГЄГЁГ¤Г Г­ГЁГҐ ГўГ®Г¤ГЁГІГҐГ«ГјГ±ГЄГ®ГЈГ® Г¬ГҐГ±ГІГ ");
             continue;
         }
         if (GetPlayerInterior(playerid) != gBRExamInterior[gBRExamStep[playerid]] || GetPlayerVirtualWorld(playerid) != gBRExamWorld[gBRExamStep[playerid]])
         {
-            BR_DrivingExamFail(playerid, "изменение интерьера или виртуального мира");
+            BR_DrivingExamFail(playerid, "ГЁГ§Г¬ГҐГ­ГҐГ­ГЁГҐ ГЁГ­ГІГҐГ°ГјГҐГ°Г  ГЁГ«ГЁ ГўГЁГ°ГІГіГ Г«ГјГ­Г®ГЈГ® Г¬ГЁГ°Г ");
             continue;
         }
         if (now - gBRExamStartedAt[playerid] > BR_EXAM_DURATION * 1000)
         {
-            BR_DrivingExamFail(playerid, "время экзамена истекло");
+            BR_DrivingExamFail(playerid, "ГўГ°ГҐГ¬Гї ГЅГЄГ§Г Г¬ГҐГ­Г  ГЁГ±ГІГҐГЄГ«Г®");
             continue;
         }
         if (gBRExamUIOpen[playerid] && now - gBRExamLastRefresh[playerid] >= BR_EXAM_UI_REFRESH)
@@ -365,24 +365,24 @@ stock BR_DrivingExamCommand(playerid, const cmd[], const args[])
     }
     if (!strcmp(cmd, "/examstop", true))
     {
-        if (!BR_DrivingExamStop(playerid, false)) BR_UINotify(playerid, "Сейчас экзамен не идёт.", BR_UI_COLOR_GOLD);
-        else BR_UINotify(playerid, "Экзамен остановлен без возврата оплаты.", BR_UI_COLOR_RED);
+        if (!BR_DrivingExamStop(playerid, false)) BR_UINotify(playerid, "Г‘ГҐГ©Г·Г Г± ГЅГЄГ§Г Г¬ГҐГ­ Г­ГҐ ГЁГ¤ВёГІ.", BR_UI_COLOR_GOLD);
+        else BR_UINotify(playerid, "ГќГЄГ§Г Г¬ГҐГ­ Г®Г±ГІГ Г­Г®ГўГ«ГҐГ­ ГЎГҐГ§ ГўГ®Г§ГўГ°Г ГІГ  Г®ГЇГ«Г ГІГ».", BR_UI_COLOR_RED);
         return 1;
     }
     if (!strcmp(cmd, "/examset", true))
     {
-        if (gAdmin[playerid] < 10) return BR_UINotify(playerid, "Требуется 10-й уровень администратора.", BR_UI_COLOR_RED), 1;
+        if (gAdmin[playerid] < 10) return BR_UINotify(playerid, "Г’Г°ГҐГЎГіГҐГІГ±Гї 10-Г© ГіГ°Г®ГўГҐГ­Гј Г Г¤Г¬ГЁГ­ГЁГ±ГІГ°Г ГІГ®Г°Г .", BR_UI_COLOR_RED), 1;
         new index, token[12];
         index = 0;
         GetToken(args, index, token, sizeof(token));
-        if (!strlen(token)) return SendUsage(playerid, "Использование: /examset [точка 0-5]"), 1;
+        if (!strlen(token)) return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /examset [ГІГ®Г·ГЄГ  0-5]"), 1;
         BR_DrivingExamSetPoint(playerid, strval(token));
         return 1;
     }
     if (!strcmp(cmd, "/examroute", true))
     {
         new message[96];
-        format(message, sizeof(message), "Маршрут автошколы: %d/%d контрольных точек.", gBRExamPointCount, BR_EXAM_MAX_STEPS);
+        format(message, sizeof(message), "ГЊГ Г°ГёГ°ГіГІ Г ГўГІГ®ГёГЄГ®Г«Г»: %d/%d ГЄГ®Г­ГІГ°Г®Г«ГјГ­Г»Гµ ГІГ®Г·ГҐГЄ.", gBRExamPointCount, BR_EXAM_MAX_STEPS);
         return BR_UINotify(playerid, message, BR_UI_COLOR_TEXT), 1;
     }
     return 0;
@@ -442,4 +442,3 @@ stock BR_DrivingExamOnDisconnect(playerid)
     return 1;
 }
 
-#endif

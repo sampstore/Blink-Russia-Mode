@@ -63,14 +63,14 @@ stock BR_JobSetPlayerJob(playerid, jobid)
 {
     if (!IsValidLoggedPlayer(playerid) || jobid < 0 || jobid > BR_JOB_MAX_ID) return 0;
     if (gBRJobActive[playerid])
-        return BR_UINotify(playerid, "Сначала завершите текущий рабочий маршрут.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Г‘Г­Г Г·Г Г«Г  Г§Г ГўГҐГ°ГёГЁГІГҐ ГІГҐГЄГіГ№ГЁГ© Г°Г ГЎГ®Г·ГЁГ© Г¬Г Г°ГёГ°ГіГІ.", BR_UI_COLOR_RED);
     gJob[playerid] = jobid;
     new query[160];
     mysql_format(g_SQL, query, sizeof(query), "UPDATE `accounts` SET `job_id`=%d WHERE `id`=%d", jobid, gAccountID[playerid]);
     mysql_tquery(g_SQL, query);
     new title[32], message[96];
     BR_JobGetTitle(jobid, title, sizeof(title));
-    format(message, sizeof(message), "Профессия изменена: %s.", title);
+    format(message, sizeof(message), "ГЏГ°Г®ГґГҐГ±Г±ГЁГї ГЁГ§Г¬ГҐГ­ГҐГ­Г : %s.", title);
     BR_UINotify(playerid, message, BR_UI_COLOR_GREEN);
     BR_UIRefreshHUD(playerid);
     BR_UIRefreshIdentity(playerid);
@@ -80,7 +80,7 @@ stock BR_JobSetPlayerJob(playerid, jobid)
 stock BR_JobSetPoint(playerid, jobid, stop)
 {
     if (!IsValidLoggedPlayer(playerid) || gAdmin[playerid] < 1)
-        return SendClientMessage(playerid, COLOR_RED, "Требуется администратор."), 0;
+        return SendClientMessage(playerid, COLOR_RED, "Г’Г°ГҐГЎГіГҐГІГ±Гї Г Г¤Г¬ГЁГ­ГЁГ±ГІГ°Г ГІГ®Г°."), 0;
     if (jobid < 1 || jobid > BR_JOB_MAX_ID || stop < 0 || stop >= BR_JOB_MAX_STOPS)
         return SendClientMessage(playerid, COLOR_RED, "Job ID: 1-5, stop: 0-15."), 0;
     new Float:x, Float:y, Float:z;
@@ -97,7 +97,7 @@ stock BR_JobSetPoint(playerid, jobid, stop)
         "INSERT INTO `br_job_points` (`job_id`,`stop_no`,`x`,`y`,`z`,`interior`,`virtual_world`) VALUES (%d,%d,%f,%f,%f,%d,%d) ON DUPLICATE KEY UPDATE `x`=VALUES(`x`),`y`=VALUES(`y`),`z`=VALUES(`z`),`interior`=VALUES(`interior`),`virtual_world`=VALUES(`virtual_world`)",
         jobid, stop, x, y, z, GetPlayerInterior(playerid), GetPlayerVirtualWorld(playerid));
     mysql_tquery(g_SQL, query);
-    SendClientMessage(playerid, COLOR_GREEN, "Контрольная точка маршрута сохранена в MySQL.");
+    SendClientMessage(playerid, COLOR_GREEN, "ГЉГ®Г­ГІГ°Г®Г«ГјГ­Г Гї ГІГ®Г·ГЄГ  Г¬Г Г°ГёГ°ГіГІГ  Г±Г®ГµГ°Г Г­ГҐГ­Г  Гў MySQL.");
     return 1;
 }
 
@@ -117,7 +117,7 @@ stock BR_JobClearRoute(playerid, jobid)
         gBRJobPointInterior[jobid][stop] = 0;
         gBRJobPointWorld[jobid][stop] = 0;
     }
-    return SendClientMessage(playerid, COLOR_GREEN, "Маршрут профессии очищен."), 1;
+    return SendClientMessage(playerid, COLOR_GREEN, "ГЊГ Г°ГёГ°ГіГІ ГЇГ°Г®ГґГҐГ±Г±ГЁГЁ Г®Г·ГЁГ№ГҐГ­."), 1;
 }
 
 stock BR_JobSetCheckpoint(playerid)
@@ -132,7 +132,7 @@ stock BR_JobSetCheckpoint(playerid)
         gBRJobPointY[jobid][stop],
         gBRJobPointZ[jobid][stop], BR_JOB_CHECKPOINT_R);
     new text[96];
-    format(text, sizeof(text), "Маршрут: точка %d из %d", stop + 1, gBRJobPointCount[jobid]);
+    format(text, sizeof(text), "ГЊГ Г°ГёГ°ГіГІ: ГІГ®Г·ГЄГ  %d ГЁГ§ %d", stop + 1, gBRJobPointCount[jobid]);
     BR_UINotify(playerid, text, BR_UI_COLOR_GOLD);
     return 1;
 }
@@ -141,18 +141,18 @@ stock BR_JobStart(playerid)
 {
     if (!IsValidLoggedPlayer(playerid)) return 0;
     if (gJob[playerid] < 1 || gJob[playerid] > BR_JOB_MAX_ID)
-        return BR_UINotify(playerid, "Сначала выберите профессию.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Г‘Г­Г Г·Г Г«Г  ГўГ»ГЎГҐГ°ГЁГІГҐ ГЇГ°Г®ГґГҐГ±Г±ГЁГѕ.", BR_UI_COLOR_RED);
     if (gBRJobActive[playerid])
-        return BR_UINotify(playerid, "Рабочий маршрут уже запущен.", BR_UI_COLOR_GOLD);
+        return BR_UINotify(playerid, "ГђГ ГЎГ®Г·ГЁГ© Г¬Г Г°ГёГ°ГіГІ ГіГ¦ГҐ Г§Г ГЇГіГ№ГҐГ­.", BR_UI_COLOR_GOLD);
     if (gBRJobPointCount[gJob[playerid]] < 1)
-        return BR_UINotify(playerid, "Для этой профессии ещё не настроены точки CRMP-карты.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Г„Г«Гї ГЅГІГ®Г© ГЇГ°Г®ГґГҐГ±Г±ГЁГЁ ГҐГ№Вё Г­ГҐ Г­Г Г±ГІГ°Г®ГҐГ­Г» ГІГ®Г·ГЄГЁ CRMP-ГЄГ Г°ГІГ».", BR_UI_COLOR_RED);
     if (gBRJobLastFinishTick[playerid] != 0 && GetTickCount() - gBRJobLastFinishTick[playerid] < 10000)
-        return BR_UINotify(playerid, "Подождите перед повторным запуском маршрута.", BR_UI_COLOR_GOLD);
+        return BR_UINotify(playerid, "ГЏГ®Г¤Г®Г¦Г¤ГЁГІГҐ ГЇГҐГ°ГҐГ¤ ГЇГ®ГўГІГ®Г°Г­Г»Г¬ Г§Г ГЇГіГ±ГЄГ®Г¬ Г¬Г Г°ГёГ°ГіГІГ .", BR_UI_COLOR_GOLD);
     gBRJobActive[playerid] = true;
     gBRJobCurrentStop[playerid] = 0;
     gBRJobStartTick[playerid] = GetTickCount();
     BR_JobSetCheckpoint(playerid);
-    BR_UINotify(playerid, "Рабочий маршрут начат. Следуйте к отметке.", BR_UI_COLOR_GREEN);
+    BR_UINotify(playerid, "ГђГ ГЎГ®Г·ГЁГ© Г¬Г Г°ГёГ°ГіГІ Г­Г Г·Г ГІ. Г‘Г«ГҐГ¤ГіГ©ГІГҐ ГЄ Г®ГІГ¬ГҐГІГЄГҐ.", BR_UI_COLOR_GREEN);
     return 1;
 }
 
@@ -165,7 +165,7 @@ stock BR_JobStop(playerid, bool:completed = false)
     gBRJobLastFinishTick[playerid] = GetTickCount();
     if (!completed)
     {
-        BR_UINotify(playerid, "Рабочий маршрут отменён. Выплата не начислена.", BR_UI_COLOR_RED);
+        BR_UINotify(playerid, "ГђГ ГЎГ®Г·ГЁГ© Г¬Г Г°ГёГ°ГіГІ Г®ГІГ¬ГҐГ­ВёГ­. Г‚Г»ГЇГ«Г ГІГ  Г­ГҐ Г­Г Г·ГЁГ±Г«ГҐГ­Г .", BR_UI_COLOR_RED);
         return 1;
     }
     new payout = 600 + (gJob[playerid] * 175);
@@ -177,12 +177,12 @@ stock BR_JobStop(playerid, bool:completed = false)
     {
         gExperience[playerid] -= 100;
         gLevel[playerid]++;
-        BR_UINotify(playerid, "Поздравляем! Вы получили новый уровень.", BR_UI_COLOR_GOLD);
+        BR_UINotify(playerid, "ГЏГ®Г§Г¤Г°Г ГўГ«ГїГҐГ¬! Г‚Г» ГЇГ®Г«ГіГ·ГЁГ«ГЁ Г­Г®ГўГ»Г© ГіГ°Г®ГўГҐГ­Гј.", BR_UI_COLOR_GOLD);
     }
     SaveCharacter(playerid);
     gBRJobCompleted[playerid]++;
     new message[128];
-    format(message, sizeof(message), "Маршрут завершён: +$%d, +%d XP. Выполнено: %d.", payout, xp, gBRJobCompleted[playerid]);
+    format(message, sizeof(message), "ГЊГ Г°ГёГ°ГіГІ Г§Г ГўГҐГ°ГёВёГ­: +$%d, +%d XP. Г‚Г»ГЇГ®Г«Г­ГҐГ­Г®: %d.", payout, xp, gBRJobCompleted[playerid]);
     BR_UINotify(playerid, message, BR_UI_COLOR_GREEN);
     BR_UIRefreshHUD(playerid);
     return 1;
@@ -232,7 +232,7 @@ stock BR_JobCommand(playerid, const cmd[], const args[])
         GetToken(args, index, jobToken, sizeof(jobToken));
         GetToken(args, index, stopToken, sizeof(stopToken));
         if (!strlen(jobToken) || !strlen(stopToken))
-            return SendClientMessage(playerid, COLOR_ORANGE, "Использование: /jobpoint [job 1-5] [stop 0-15]"), 1;
+            return SendClientMessage(playerid, COLOR_ORANGE, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /jobpoint [job 1-5] [stop 0-15]"), 1;
         return BR_JobSetPoint(playerid, strval(jobToken), strval(stopToken));
     }
     if (!strcmp(cmd, "/jobclear", true))
@@ -240,7 +240,7 @@ stock BR_JobCommand(playerid, const cmd[], const args[])
         new index, token[16];
         index = 0;
         GetToken(args, index, token, sizeof(token));
-        if (!strlen(token)) return SendClientMessage(playerid, COLOR_ORANGE, "Использование: /jobclear [job 1-5]"), 1;
+        if (!strlen(token)) return SendClientMessage(playerid, COLOR_ORANGE, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /jobclear [job 1-5]"), 1;
         return BR_JobClearRoute(playerid, strval(token));
     }
     if (!strcmp(cmd, "/jobstart", true)) return BR_JobStart(playerid);
@@ -249,7 +249,7 @@ stock BR_JobCommand(playerid, const cmd[], const args[])
     {
         new name[32], message[128];
         BR_GetJobName(gJob[playerid], name, sizeof(name));
-        format(message, sizeof(message), "Профессия: %s. Точек маршрута: %d. Выполнено маршрутов: %d.",
+        format(message, sizeof(message), "ГЏГ°Г®ГґГҐГ±Г±ГЁГї: %s. Г’Г®Г·ГҐГЄ Г¬Г Г°ГёГ°ГіГІГ : %d. Г‚Г»ГЇГ®Г«Г­ГҐГ­Г® Г¬Г Г°ГёГ°ГіГІГ®Гў: %d.",
             name, (gJob[playerid] >= 1 && gJob[playerid] <= BR_JOB_MAX_ID) ? gBRJobPointCount[gJob[playerid]] : 0,
             gBRJobCompleted[playerid]);
         return SendClientMessage(playerid, COLOR_ORANGE, message), 1;
@@ -274,4 +274,3 @@ stock BR_JobOnDisconnect(playerid)
     return 1;
 }
 
-#endif

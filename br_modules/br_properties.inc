@@ -57,8 +57,8 @@ stock BR_PropertyRefresh(playerid)
 stock BR_PropertyBuyHouse(playerid, index)
 {
     if (index < 0 || index >= gHouseCount) return 0;
-    if (gHouseOwner[index] != 0) return BR_UINotify(playerid, "Этот дом уже принадлежит другому владельцу.", BR_UI_COLOR_RED);
-    if (GetPlayerMoney(playerid) < gHousePrice[index]) return BR_UINotify(playerid, "Недостаточно наличных для покупки дома.", BR_UI_COLOR_RED);
+    if (gHouseOwner[index] != 0) return BR_UINotify(playerid, "ГќГІГ®ГІ Г¤Г®Г¬ ГіГ¦ГҐ ГЇГ°ГЁГ­Г Г¤Г«ГҐГ¦ГЁГІ Г¤Г°ГіГЈГ®Г¬Гі ГўГ«Г Г¤ГҐГ«ГјГ¶Гі.", BR_UI_COLOR_RED);
+    if (GetPlayerMoney(playerid) < gHousePrice[index]) return BR_UINotify(playerid, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® Г­Г Г«ГЁГ·Г­Г»Гµ Г¤Г«Гї ГЇГ®ГЄГіГЇГЄГЁ Г¤Г®Г¬Г .", BR_UI_COLOR_RED);
     if (!RemovePlayerCash(playerid, gHousePrice[index])) return 0;
     new query[192];
     mysql_format(g_SQL, query, sizeof(query), "UPDATE `houses` SET `owner_id`=%d WHERE `id`=%d AND `owner_id`=0",
@@ -66,7 +66,7 @@ stock BR_PropertyBuyHouse(playerid, index)
     mysql_tquery(g_SQL, query);
     gHouseOwner[index] = gAccountID[playerid];
     SaveCharacter(playerid);
-    BR_UINotify(playerid, "Дом приобретён. Поздравляем с покупкой!", BR_UI_COLOR_GREEN);
+    BR_UINotify(playerid, "Г„Г®Г¬ ГЇГ°ГЁГ®ГЎГ°ГҐГІВёГ­. ГЏГ®Г§Г¤Г°Г ГўГ«ГїГҐГ¬ Г± ГЇГ®ГЄГіГЇГЄГ®Г©!", BR_UI_COLOR_GREEN);
     BR_PropertyRefresh(playerid);
     return 1;
 }
@@ -75,13 +75,13 @@ stock BR_PropertyEnterHouse(playerid, index)
 {
     if (index < 0 || index >= gHouseCount) return 0;
     if (gHouseOwner[index] != 0 && gHouseOwner[index] != gAccountID[playerid] && gHouseLocked[index])
-        return BR_UINotify(playerid, "Дом закрыт владельцем.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Г„Г®Г¬ Г§Г ГЄГ°Г»ГІ ГўГ«Г Г¤ГҐГ«ГјГ¶ГҐГ¬.", BR_UI_COLOR_RED);
     gInsideHouse[playerid] = index;
     SetPlayerInterior(playerid, gHouseInterior[index]);
     SetPlayerVirtualWorld(playerid, HOUSE_WORLD_BASE + index);
     SetPlayerPos(playerid, gHouseIntX[index], gHouseIntY[index], gHouseIntZ[index]);
     SetPlayerFacingAngle(playerid, gHouseIntA[index]);
-    BR_UINotify(playerid, "Вы вошли в дом.", BR_UI_COLOR_GREEN);
+    BR_UINotify(playerid, "Г‚Г» ГўГ®ГёГ«ГЁ Гў Г¤Г®Г¬.", BR_UI_COLOR_GREEN);
     return 1;
 }
 
@@ -94,28 +94,28 @@ stock BR_PropertyExitHouse(playerid)
     SetPlayerPos(playerid, gHouseX[index], gHouseY[index], gHouseZ[index]);
     SetPlayerFacingAngle(playerid, gHouseA[index]);
     gInsideHouse[playerid] = -1;
-    BR_UINotify(playerid, "Вы вышли из дома.", BR_UI_COLOR_TEXT);
+    BR_UINotify(playerid, "Г‚Г» ГўГ»ГёГ«ГЁ ГЁГ§ Г¤Г®Г¬Г .", BR_UI_COLOR_TEXT);
     return 1;
 }
 
 stock BR_PropertyToggleHouseLock(playerid, index)
 {
     if (index < 0 || index >= gHouseCount || gHouseOwner[index] != gAccountID[playerid])
-        return BR_UINotify(playerid, "Вы не владелец этого дома.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Г‚Г» Г­ГҐ ГўГ«Г Г¤ГҐГ«ГҐГ¶ ГЅГІГ®ГЈГ® Г¤Г®Г¬Г .", BR_UI_COLOR_RED);
     gHouseLocked[index] = !gHouseLocked[index];
     new query[160];
     mysql_format(g_SQL, query, sizeof(query), "UPDATE `houses` SET `locked`=%d WHERE `id`=%d AND `owner_id`=%d",
         gHouseLocked[index], gHouseDBID[index], gAccountID[playerid]);
     mysql_tquery(g_SQL, query);
-    if (gHouseLocked[index]) return BR_UINotify(playerid, "Дом закрыт.", BR_UI_COLOR_GOLD);
-    return BR_UINotify(playerid, "Дом открыт.", BR_UI_COLOR_GREEN);
+    if (gHouseLocked[index]) return BR_UINotify(playerid, "Г„Г®Г¬ Г§Г ГЄГ°Г»ГІ.", BR_UI_COLOR_GOLD);
+    return BR_UINotify(playerid, "Г„Г®Г¬ Г®ГІГЄГ°Г»ГІ.", BR_UI_COLOR_GREEN);
 }
 
 stock BR_PropertyBuyBusiness(playerid, index)
 {
     if (index < 0 || index >= gBusinessCount) return 0;
-    if (gBusinessOwner[index] != 0) return BR_UINotify(playerid, "Этот бизнес уже занят.", BR_UI_COLOR_RED);
-    if (GetPlayerMoney(playerid) < gBusinessPrice[index]) return BR_UINotify(playerid, "Недостаточно наличных для покупки бизнеса.", BR_UI_COLOR_RED);
+    if (gBusinessOwner[index] != 0) return BR_UINotify(playerid, "ГќГІГ®ГІ ГЎГЁГ§Г­ГҐГ± ГіГ¦ГҐ Г§Г Г­ГїГІ.", BR_UI_COLOR_RED);
+    if (GetPlayerMoney(playerid) < gBusinessPrice[index]) return BR_UINotify(playerid, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® Г­Г Г«ГЁГ·Г­Г»Гµ Г¤Г«Гї ГЇГ®ГЄГіГЇГЄГЁ ГЎГЁГ§Г­ГҐГ±Г .", BR_UI_COLOR_RED);
     if (!RemovePlayerCash(playerid, gBusinessPrice[index])) return 0;
     new query[192];
     mysql_format(g_SQL, query, sizeof(query), "UPDATE `businesses` SET `owner_id`=%d WHERE `id`=%d AND `owner_id`=0",
@@ -123,7 +123,7 @@ stock BR_PropertyBuyBusiness(playerid, index)
     mysql_tquery(g_SQL, query);
     gBusinessOwner[index] = gAccountID[playerid];
     SaveCharacter(playerid);
-    BR_UINotify(playerid, "Бизнес приобретён.", BR_UI_COLOR_GREEN);
+    BR_UINotify(playerid, "ГЃГЁГ§Г­ГҐГ± ГЇГ°ГЁГ®ГЎГ°ГҐГІВёГ­.", BR_UI_COLOR_GREEN);
     BR_PropertyRefresh(playerid);
     return 1;
 }
@@ -131,10 +131,10 @@ stock BR_PropertyBuyBusiness(playerid, index)
 stock BR_PropertyCollectBusiness(playerid, index)
 {
     if (index < 0 || index >= gBusinessCount || gBusinessOwner[index] != gAccountID[playerid])
-        return BR_UINotify(playerid, "Вы не владелец этого бизнеса.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Г‚Г» Г­ГҐ ГўГ«Г Г¤ГҐГ«ГҐГ¶ ГЅГІГ®ГЈГ® ГЎГЁГ§Г­ГҐГ±Г .", BR_UI_COLOR_RED);
     new amount = gBusinessSafe[index];
-    if (amount <= 0) return BR_UINotify(playerid, "В кассе пока нет дохода.", BR_UI_COLOR_GOLD);
-    if (!AddPlayerCash(playerid, amount)) return BR_UINotify(playerid, "Превышен лимит наличных.", BR_UI_COLOR_RED);
+    if (amount <= 0) return BR_UINotify(playerid, "Г‚ ГЄГ Г±Г±ГҐ ГЇГ®ГЄГ  Г­ГҐГІ Г¤Г®ГµГ®Г¤Г .", BR_UI_COLOR_GOLD);
+    if (!AddPlayerCash(playerid, amount)) return BR_UINotify(playerid, "ГЏГ°ГҐГўГ»ГёГҐГ­ Г«ГЁГ¬ГЁГІ Г­Г Г«ГЁГ·Г­Г»Гµ.", BR_UI_COLOR_RED);
     gBusinessSafe[index] = 0;
     new query[160];
     mysql_format(g_SQL, query, sizeof(query), "UPDATE `businesses` SET `safe_money`=0 WHERE `id`=%d AND `owner_id`=%d",
@@ -142,7 +142,7 @@ stock BR_PropertyCollectBusiness(playerid, index)
     mysql_tquery(g_SQL, query);
     SaveCharacter(playerid);
     new message[96];
-    format(message, sizeof(message), "Вы забрали из кассы $%d.", amount);
+    format(message, sizeof(message), "Г‚Г» Г§Г ГЎГ°Г Г«ГЁ ГЁГ§ ГЄГ Г±Г±Г» $%d.", amount);
     return BR_UINotify(playerid, message, BR_UI_COLOR_GREEN);
 }
 
@@ -152,7 +152,7 @@ stock BR_PropertyUIAction(playerid, action)
     BR_PropertyRefresh(playerid);
     new index = gBRPropertyIndex[playerid];
     if (gBRPropertyType[playerid] == BR_PROPERTY_NONE || index < 0)
-        return BR_UINotify(playerid, "Подойдите ближе к дому или бизнесу.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "ГЏГ®Г¤Г®Г©Г¤ГЁГІГҐ ГЎГ«ГЁГ¦ГҐ ГЄ Г¤Г®Г¬Гі ГЁГ«ГЁ ГЎГЁГ§Г­ГҐГ±Гі.", BR_UI_COLOR_RED);
     if (gBRPropertyType[playerid] == BR_PROPERTY_HOUSE)
     {
         switch (action)
@@ -160,7 +160,7 @@ stock BR_PropertyUIAction(playerid, action)
             case 1: return BR_PropertyBuyHouse(playerid, index);
             case 2: return BR_PropertyEnterHouse(playerid, index);
             case 3: return BR_PropertyToggleHouseLock(playerid, index);
-            case 4: return BR_UINotify(playerid, "У дома нет кассы бизнеса.", BR_UI_COLOR_GOLD);
+            case 4: return BR_UINotify(playerid, "Г“ Г¤Г®Г¬Г  Г­ГҐГІ ГЄГ Г±Г±Г» ГЎГЁГ§Г­ГҐГ±Г .", BR_UI_COLOR_GOLD);
         }
     }
     if (gBRPropertyType[playerid] == BR_PROPERTY_BUSINESS)
@@ -168,8 +168,8 @@ stock BR_PropertyUIAction(playerid, action)
         switch (action)
         {
             case 1: return BR_PropertyBuyBusiness(playerid, index);
-            case 2: return BR_UINotify(playerid, "Вход в бизнес будет открыт после настройки его интерьера.", BR_UI_COLOR_GOLD);
-            case 3: return BR_UINotify(playerid, "Замки бизнеса управляются из панели владельца.", BR_UI_COLOR_GOLD);
+            case 2: return BR_UINotify(playerid, "Г‚ГµГ®Г¤ Гў ГЎГЁГ§Г­ГҐГ± ГЎГіГ¤ГҐГІ Г®ГІГЄГ°Г»ГІ ГЇГ®Г±Г«ГҐ Г­Г Г±ГІГ°Г®Г©ГЄГЁ ГҐГЈГ® ГЁГ­ГІГҐГ°ГјГҐГ°Г .", BR_UI_COLOR_GOLD);
+            case 3: return BR_UINotify(playerid, "Г‡Г Г¬ГЄГЁ ГЎГЁГ§Г­ГҐГ±Г  ГіГЇГ°Г ГўГ«ГїГѕГІГ±Гї ГЁГ§ ГЇГ Г­ГҐГ«ГЁ ГўГ«Г Г¤ГҐГ«ГјГ¶Г .", BR_UI_COLOR_GOLD);
             case 4: return BR_PropertyCollectBusiness(playerid, index);
         }
     }
@@ -184,7 +184,7 @@ stock BR_PropertyCommand(playerid, const cmd[])
     if (!strcmp(cmd, "/propertyrefresh", true))
     {
         BR_PropertyRefresh(playerid);
-        return BR_UINotify(playerid, "Данные ближайшей недвижимости обновлены.", BR_UI_COLOR_TEXT), 1;
+        return BR_UINotify(playerid, "Г„Г Г­Г­Г»ГҐ ГЎГ«ГЁГ¦Г Г©ГёГҐГ© Г­ГҐГ¤ГўГЁГ¦ГЁГ¬Г®Г±ГІГЁ Г®ГЎГ­Г®ГўГ«ГҐГ­Г».", BR_UI_COLOR_TEXT), 1;
     }
     return 0;
 }
@@ -196,4 +196,3 @@ stock BR_PropertyOnConnect(playerid)
     return 1;
 }
 
-#endif

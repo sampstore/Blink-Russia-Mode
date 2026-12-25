@@ -42,6 +42,7 @@
 forward BR_BankRequest(playerid, action);
 forward BR_VehicleAction(playerid, action);
 forward BR_JobSelect(playerid, jobid);
+forward BR_UINotifyHide(playerid);
 forward BR_FactionUIAction(playerid, action);
 forward BR_AdminUIAction(playerid, action);
 forward BR_PropertyUIAction(playerid, action);
@@ -222,7 +223,7 @@ stock BR_GetJobName(jobid, output[], outputSize)
     return 1;
 }
 
-stock BR_UIBox(playerid, index, Float:x, Float:y, Float:w, Float:h, color)
+stock BR_UIBox(playerid, E_BR_UI_TD:index, Float:x, Float:y, Float:w, Float:h, color)
 {
     gBRUI[playerid][index] = CreatePlayerTextDraw(playerid, x, y, " ");
     PlayerTextDrawFont(playerid, gBRUI[playerid][index], 1);
@@ -236,7 +237,7 @@ stock BR_UIBox(playerid, index, Float:x, Float:y, Float:w, Float:h, color)
     return 1;
 }
 
-stock BR_UILabel(playerid, index, Float:x, Float:y, const text[], font, Float:sizeX, Float:sizeY, color)
+stock BR_UILabel(playerid, E_BR_UI_TD:index, Float:x, Float:y, const text[], font, Float:sizeX, Float:sizeY, color)
 {
     gBRUI[playerid][index] = CreatePlayerTextDraw(playerid, x, y, text);
     PlayerTextDrawFont(playerid, gBRUI[playerid][index], font);
@@ -248,7 +249,7 @@ stock BR_UILabel(playerid, index, Float:x, Float:y, const text[], font, Float:si
     return 1;
 }
 
-stock BR_UIButton(playerid, index, Float:x, Float:y, const text[], Float:right, Float:bottom, color, boxColor)
+stock BR_UIButton(playerid, E_BR_UI_TD:index, Float:x, Float:y, const text[], Float:right, Float:bottom, color, boxColor)
 {
     gBRUI[playerid][index] = CreatePlayerTextDraw(playerid, x, y, text);
     PlayerTextDrawFont(playerid, gBRUI[playerid][index], 1);
@@ -264,14 +265,14 @@ stock BR_UIButton(playerid, index, Float:x, Float:y, const text[], Float:right, 
     return 1;
 }
 
-stock BR_UIShowRange(playerid, first, last)
+stock BR_UIShowRange(playerid, E_BR_UI_TD:first, E_BR_UI_TD:last)
 {
-    for (new index = first; index <= last; index++)
+    for (new E_BR_UI_TD:index = first; index <= last; index++)
         PlayerTextDrawShow(playerid, gBRUI[playerid][index]);
     return 1;
 }
 
-stock BR_UIHideRange(playerid, first, last)
+stock BR_UIHideRange(playerid, E_BR_UI_TD:first, E_BR_UI_TD:last)
 {
     for (new index = first; index <= last; index++)
         PlayerTextDrawHide(playerid, gBRUI[playerid][index]);
@@ -662,7 +663,7 @@ stock BR_UIOnLoggedIn(playerid)
     BR_UICreatePlayer(playerid);
     BR_UIShowHUD(playerid);
     BR_UIRefreshHUD(playerid);
-    BR_UINotify(playerid, "Äîáðî ïîæàëîâàòü â Blink Russia", BR_UI_COLOR_GREEN);
+    BR_UINotify(playerid, "Ã„Ã®Ã¡Ä‘Ã® ÄÃ®Ä‡Å•Ã«Ã®Ã¢Å•ÅˆÃ¼ Ã¢ Blink Russia", BR_UI_COLOR_GREEN);
     return 1;
 }
 
@@ -715,7 +716,7 @@ stock BR_UIOnClick(playerid, PlayerText:clicked)
         if (clicked == gBRUI[playerid][BRUI_BANK_WITHDRAW]) return BR_BankRequest(playerid, 2);
         if (clicked == gBRUI[playerid][BRUI_BANK_TRANSFER]) return BR_BankRequest(playerid, 3);
         if (clicked == gBRUI[playerid][BRUI_BANK_HISTORY])
-            return BR_UINotify(playerid, "Èñòîðèÿ îïåðàöèé äîñòóïíà â áàíêîâñêîì æóðíàëå.", BR_UI_COLOR_GOLD);
+            return BR_UINotify(playerid, "ÄŒÅ„ÅˆÃ®Ä‘ÄË™ Ã®ÄÄºÄ‘Å•Ã¶ÄÃ© Ã¤Ã®Å„ÅˆÃ³ÄÃ­Å• Ã¢ Ã¡Å•Ã­Ä™Ã®Ã¢Å„Ä™Ã®Ä› Ä‡Ã³Ä‘Ã­Å•Ã«Äº.", BR_UI_COLOR_GOLD);
         if (clicked == gBRUI[playerid][BRUI_BANK_CLOSE]) return BR_UIHidePanel(playerid);
         return 0;
     }

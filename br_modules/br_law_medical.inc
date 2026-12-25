@@ -105,7 +105,7 @@ public BR_OnJailPointLoaded()
 stock BR_LawSetJailPoint(playerid)
 {
     if (!IsValidLoggedPlayer(playerid) || gAdmin[playerid] < 10)
-        return SendClientMessage(playerid, COLOR_RED, "Требуется 10-й уровень администратора."), 0;
+        return SendClientMessage(playerid, COLOR_RED, "Г’Г°ГҐГЎГіГҐГІГ±Гї 10-Г© ГіГ°Г®ГўГҐГ­Гј Г Г¤Г¬ГЁГ­ГЁГ±ГІГ°Г ГІГ®Г°Г ."), 0;
     GetPlayerPos(playerid, gBRJailX, gBRJailY, gBRJailZ);
     gBRJailInterior = GetPlayerInterior(playerid);
     gBRJailWorld = GetPlayerVirtualWorld(playerid);
@@ -115,61 +115,61 @@ stock BR_LawSetJailPoint(playerid)
         "INSERT INTO `br_world_points` (`point_name`,`x`,`y`,`z`,`interior`,`virtual_world`) VALUES ('jail',%f,%f,%f,%d,%d) ON DUPLICATE KEY UPDATE `x`=VALUES(`x`),`y`=VALUES(`y`),`z`=VALUES(`z`),`interior`=VALUES(`interior`),`virtual_world`=VALUES(`virtual_world`)",
         gBRJailX, gBRJailY, gBRJailZ, gBRJailInterior, gBRJailWorld);
     mysql_tquery(g_SQL, query);
-    return SendClientMessage(playerid, COLOR_GREEN, "Точка заключения сохранена."), 1;
+    return SendClientMessage(playerid, COLOR_GREEN, "Г’Г®Г·ГЄГ  Г§Г ГЄГ«ГѕГ·ГҐГ­ГЁГї Г±Г®ГµГ°Г Г­ГҐГ­Г ."), 1;
 }
 
 stock BR_LawSetWanted(playerid, targetid, stars, const reason[])
 {
-    if (!BR_LawIsPolice(playerid)) return SendClientMessage(playerid, COLOR_RED, "Требуется действующая служба полиции."), 0;
-    if (!BR_LawIsNearPlayer(playerid, targetid, 15.0)) return SendClientMessage(playerid, COLOR_RED, "Игрок слишком далеко."), 0;
-    if (stars < 1 || stars > BR_LAW_MAX_WANTED) return SendClientMessage(playerid, COLOR_RED, "Уровень розыска: 1-6."), 0;
+    if (!BR_LawIsPolice(playerid)) return SendClientMessage(playerid, COLOR_RED, "Г’Г°ГҐГЎГіГҐГІГ±Гї Г¤ГҐГ©Г±ГІГўГіГѕГ№Г Гї Г±Г«ГіГ¦ГЎГ  ГЇГ®Г«ГЁГ¶ГЁГЁ."), 0;
+    if (!BR_LawIsNearPlayer(playerid, targetid, 15.0)) return SendClientMessage(playerid, COLOR_RED, "Г€ГЈГ°Г®ГЄ Г±Г«ГЁГёГЄГ®Г¬ Г¤Г Г«ГҐГЄГ®."), 0;
+    if (stars < 1 || stars > BR_LAW_MAX_WANTED) return SendClientMessage(playerid, COLOR_RED, "Г“Г°Г®ГўГҐГ­Гј Г°Г®Г§Г»Г±ГЄГ : 1-6."), 0;
     gBRWanted[targetid] = stars;
     new name[MAX_PLAYER_NAME], officer[MAX_PLAYER_NAME], query[256], message[192];
     GetPlayerName(targetid, name, sizeof(name));
     GetPlayerName(playerid, officer, sizeof(officer));
     mysql_format(g_SQL, query, sizeof(query), "UPDATE `accounts` SET `wanted_level`=%d WHERE `id`=%d", stars, gAccountID[targetid]);
     mysql_tquery(g_SQL, query);
-    format(message, sizeof(message), "Ориентировка: %s (%d), уровень %d. Основание: %s", name, targetid, stars, reason);
+    format(message, sizeof(message), "ГЋГ°ГЁГҐГ­ГІГЁГ°Г®ГўГЄГ : %s (%d), ГіГ°Г®ГўГҐГ­Гј %d. ГЋГ±Г­Г®ГўГ Г­ГЁГҐ: %s", name, targetid, stars, reason);
     for (new i = 0; i < MAX_PLAYERS; i++)
         if (IsValidLoggedPlayer(i) && gFaction[i] == BR_LAW_POLICE_FACTION) SendClientMessage(i, COLOR_ORANGE, message);
-    format(message, sizeof(message), "Сотрудник %s объявил вас в розыск: %s", officer, reason);
+    format(message, sizeof(message), "Г‘Г®ГІГ°ГіГ¤Г­ГЁГЄ %s Г®ГЎГєГїГўГЁГ« ГўГ Г± Гў Г°Г®Г§Г»Г±ГЄ: %s", officer, reason);
     BR_UINotify(targetid, message, BR_UI_COLOR_RED);
     return 1;
 }
 
 stock BR_LawCuff(playerid, targetid, bool:state)
 {
-    if (!BR_LawIsPolice(playerid)) return BR_UINotify(playerid, "Требуется действующая служба полиции.", BR_UI_COLOR_RED);
-    if (!BR_LawIsNearPlayer(playerid, targetid, 3.5)) return BR_UINotify(playerid, "Игрок слишком далеко.", BR_UI_COLOR_RED);
+    if (!BR_LawIsPolice(playerid)) return BR_UINotify(playerid, "Г’Г°ГҐГЎГіГҐГІГ±Гї Г¤ГҐГ©Г±ГІГўГіГѕГ№Г Гї Г±Г«ГіГ¦ГЎГ  ГЇГ®Г«ГЁГ¶ГЁГЁ.", BR_UI_COLOR_RED);
+    if (!BR_LawIsNearPlayer(playerid, targetid, 3.5)) return BR_UINotify(playerid, "Г€ГЈГ°Г®ГЄ Г±Г«ГЁГёГЄГ®Г¬ Г¤Г Г«ГҐГЄГ®.", BR_UI_COLOR_RED);
     if (state)
     {
-        if (gBRCuffed[targetid]) return BR_UINotify(playerid, "Игрок уже в наручниках.", BR_UI_COLOR_GOLD);
+        if (gBRCuffed[targetid]) return BR_UINotify(playerid, "Г€ГЈГ°Г®ГЄ ГіГ¦ГҐ Гў Г­Г Г°ГіГ·Г­ГЁГЄГ Гµ.", BR_UI_COLOR_GOLD);
         gBRCuffed[targetid] = true;
         SetPlayerSpecialAction(targetid, SPECIAL_ACTION_CUFFED);
         TogglePlayerControllable(targetid, false);
-        BR_UINotify(targetid, "На вас надели наручники.", BR_UI_COLOR_RED);
-        BR_UINotify(playerid, "Наручники надеты.", BR_UI_COLOR_GREEN);
+        BR_UINotify(targetid, "ГЌГ  ГўГ Г± Г­Г Г¤ГҐГ«ГЁ Г­Г Г°ГіГ·Г­ГЁГЄГЁ.", BR_UI_COLOR_RED);
+        BR_UINotify(playerid, "ГЌГ Г°ГіГ·Г­ГЁГЄГЁ Г­Г Г¤ГҐГІГ».", BR_UI_COLOR_GREEN);
     }
     else
     {
-        if (!gBRCuffed[targetid]) return BR_UINotify(playerid, "Игрок не в наручниках.", BR_UI_COLOR_GOLD);
+        if (!gBRCuffed[targetid]) return BR_UINotify(playerid, "Г€ГЈГ°Г®ГЄ Г­ГҐ Гў Г­Г Г°ГіГ·Г­ГЁГЄГ Гµ.", BR_UI_COLOR_GOLD);
         gBRCuffed[targetid] = false;
         SetPlayerSpecialAction(targetid, SPECIAL_ACTION_NONE);
         TogglePlayerControllable(targetid, true);
-        BR_UINotify(targetid, "С вас сняли наручники.", BR_UI_COLOR_GREEN);
-        BR_UINotify(playerid, "Наручники сняты.", BR_UI_COLOR_GREEN);
+        BR_UINotify(targetid, "Г‘ ГўГ Г± Г±Г­ГїГ«ГЁ Г­Г Г°ГіГ·Г­ГЁГЄГЁ.", BR_UI_COLOR_GREEN);
+        BR_UINotify(playerid, "ГЌГ Г°ГіГ·Г­ГЁГЄГЁ Г±Г­ГїГІГ».", BR_UI_COLOR_GREEN);
     }
     return 1;
 }
 
 stock BR_LawFrisk(playerid, targetid)
 {
-    if (!BR_LawIsPolice(playerid)) return BR_UINotify(playerid, "Требуется действующая служба полиции.", BR_UI_COLOR_RED);
-    if (!BR_LawIsNearPlayer(playerid, targetid, 2.5)) return BR_UINotify(playerid, "Игрок слишком далеко.", BR_UI_COLOR_RED);
-    if (!gBRCuffed[targetid]) return BR_UINotify(playerid, "Для обыска задержанный должен быть в наручниках.", BR_UI_COLOR_RED);
+    if (!BR_LawIsPolice(playerid)) return BR_UINotify(playerid, "Г’Г°ГҐГЎГіГҐГІГ±Гї Г¤ГҐГ©Г±ГІГўГіГѕГ№Г Гї Г±Г«ГіГ¦ГЎГ  ГЇГ®Г«ГЁГ¶ГЁГЁ.", BR_UI_COLOR_RED);
+    if (!BR_LawIsNearPlayer(playerid, targetid, 2.5)) return BR_UINotify(playerid, "Г€ГЈГ°Г®ГЄ Г±Г«ГЁГёГЄГ®Г¬ Г¤Г Г«ГҐГЄГ®.", BR_UI_COLOR_RED);
+    if (!gBRCuffed[targetid]) return BR_UINotify(playerid, "Г„Г«Гї Г®ГЎГ»Г±ГЄГ  Г§Г Г¤ГҐГ°Г¦Г Г­Г­Г»Г© Г¤Г®Г«Г¦ГҐГ­ ГЎГ»ГІГј Гў Г­Г Г°ГіГ·Г­ГЁГЄГ Гµ.", BR_UI_COLOR_RED);
     new name[MAX_PLAYER_NAME], body[512], line[64];
     GetPlayerName(targetid, name, sizeof(name));
-    format(body, sizeof(body), "Игрок: %s (%d)\nНаличные: $%d\nУровень розыска: %d\n\nИНВЕНТАРЬ:\n", name, targetid, GetPlayerMoney(targetid), gBRWanted[targetid]);
+    format(body, sizeof(body), "Г€ГЈГ°Г®ГЄ: %s (%d)\nГЌГ Г«ГЁГ·Г­Г»ГҐ: $%d\nГ“Г°Г®ГўГҐГ­Гј Г°Г®Г§Г»Г±ГЄГ : %d\n\nГ€ГЌГ‚Г…ГЌГ’ГЂГђГњ:\n", name, targetid, GetPlayerMoney(targetid), gBRWanted[targetid]);
     for (new i = 0; i < MAX_INVENTORY_ITEMS; i++)
     {
         if (gItemID[targetid][i] <= 0 || gItemAmount[targetid][i] <= 0) continue;
@@ -178,15 +178,15 @@ stock BR_LawFrisk(playerid, targetid)
         format(line, sizeof(line), "%s x%d\n", itemName, gItemAmount[targetid][i]);
         if (strlen(body) + strlen(line) < sizeof(body)) strcat(body, line, sizeof(body));
     }
-    ShowPlayerDialog(playerid, BR_LAW_DIALOG_FINE + 10, DIALOG_STYLE_MSGBOX, "СЛУЖЕБНЫЙ ОБЫСК", body, "Закрыть", "");
+    ShowPlayerDialog(playerid, BR_LAW_DIALOG_FINE + 10, DIALOG_STYLE_MSGBOX, "Г‘Г‹Г“Г†Г…ГЃГЌГ›Г‰ ГЋГЃГ›Г‘ГЉ", body, "Г‡Г ГЄГ°Г»ГІГј", "");
     return 1;
 }
 
 stock BR_LawEscort(playerid, targetid)
 {
     if (!BR_LawIsPolice(playerid) || !gBRCuffed[targetid])
-        return BR_UINotify(playerid, "Нужна служба полиции и задержанный в наручниках.", BR_UI_COLOR_RED);
-    if (!BR_LawIsNearPlayer(playerid, targetid, 4.0)) return BR_UINotify(playerid, "Игрок слишком далеко.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "ГЌГіГ¦Г­Г  Г±Г«ГіГ¦ГЎГ  ГЇГ®Г«ГЁГ¶ГЁГЁ ГЁ Г§Г Г¤ГҐГ°Г¦Г Г­Г­Г»Г© Гў Г­Г Г°ГіГ·Г­ГЁГЄГ Гµ.", BR_UI_COLOR_RED);
+    if (!BR_LawIsNearPlayer(playerid, targetid, 4.0)) return BR_UINotify(playerid, "Г€ГЈГ°Г®ГЄ Г±Г«ГЁГёГЄГ®Г¬ Г¤Г Г«ГҐГЄГ®.", BR_UI_COLOR_RED);
     new Float:x, Float:y, Float:z, Float:a;
     GetPlayerPos(playerid, x, y, z);
     GetPlayerFacingAngle(playerid, a);
@@ -196,17 +196,17 @@ stock BR_LawEscort(playerid, targetid)
     SetPlayerFacingAngle(targetid, a);
     SetPlayerInterior(targetid, GetPlayerInterior(playerid));
     SetPlayerVirtualWorld(targetid, GetPlayerVirtualWorld(playerid));
-    return BR_UINotify(playerid, "Задержанный сопровождается к вам.", BR_UI_COLOR_GREEN), 1;
+    return BR_UINotify(playerid, "Г‡Г Г¤ГҐГ°Г¦Г Г­Г­Г»Г© Г±Г®ГЇГ°Г®ГўГ®Г¦Г¤Г ГҐГІГ±Гї ГЄ ГўГ Г¬.", BR_UI_COLOR_GREEN), 1;
 }
 
 stock BR_LawArrest(playerid, targetid)
 {
-    if (!BR_LawIsPolice(playerid)) return BR_UINotify(playerid, "Требуется действующая служба полиции.", BR_UI_COLOR_RED);
-    if (!BR_LawIsNearPlayer(playerid, targetid, 4.0)) return BR_UINotify(playerid, "Задержанный слишком далеко.", BR_UI_COLOR_RED);
+    if (!BR_LawIsPolice(playerid)) return BR_UINotify(playerid, "Г’Г°ГҐГЎГіГҐГІГ±Гї Г¤ГҐГ©Г±ГІГўГіГѕГ№Г Гї Г±Г«ГіГ¦ГЎГ  ГЇГ®Г«ГЁГ¶ГЁГЁ.", BR_UI_COLOR_RED);
+    if (!BR_LawIsNearPlayer(playerid, targetid, 4.0)) return BR_UINotify(playerid, "Г‡Г Г¤ГҐГ°Г¦Г Г­Г­Г»Г© Г±Г«ГЁГёГЄГ®Г¬ Г¤Г Г«ГҐГЄГ®.", BR_UI_COLOR_RED);
     if (!gBRCuffed[targetid] || gBRWanted[targetid] <= 0)
-        return BR_UINotify(playerid, "Для ареста нужны наручники и активный розыск.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Г„Г«Гї Г Г°ГҐГ±ГІГ  Г­ГіГ¦Г­Г» Г­Г Г°ГіГ·Г­ГЁГЄГЁ ГЁ Г ГЄГІГЁГўГ­Г»Г© Г°Г®Г§Г»Г±ГЄ.", BR_UI_COLOR_RED);
     if (!gBRJailPointReady)
-        return BR_UINotify(playerid, "Точка КПЗ не настроена. Администратор: /setjailpoint.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Г’Г®Г·ГЄГ  ГЉГЏГ‡ Г­ГҐ Г­Г Г±ГІГ°Г®ГҐГ­Г . ГЂГ¤Г¬ГЁГ­ГЁГ±ГІГ°Г ГІГ®Г°: /setjailpoint.", BR_UI_COLOR_RED);
     GetPlayerPos(targetid, gBRReleaseX[targetid], gBRReleaseY[targetid], gBRReleaseZ[targetid]);
     gBRReleaseInterior[targetid] = GetPlayerInterior(targetid);
     gBRReleaseWorld[targetid] = GetPlayerVirtualWorld(targetid);
@@ -227,9 +227,9 @@ stock BR_LawArrest(playerid, targetid)
         gBRReleaseInterior[targetid], gBRReleaseWorld[targetid], gAccountID[targetid]);
     mysql_tquery(g_SQL, query);
     new message[128];
-    format(message, sizeof(message), "Вы арестовали игрока %d на %d минут.", targetid, minutes);
+    format(message, sizeof(message), "Г‚Г» Г Г°ГҐГ±ГІГ®ГўГ Г«ГЁ ГЁГЈГ°Г®ГЄГ  %d Г­Г  %d Г¬ГЁГ­ГіГІ.", targetid, minutes);
     BR_UINotify(playerid, message, BR_UI_COLOR_GREEN);
-    format(message, sizeof(message), "Вы арестованы на %d минут.", minutes);
+    format(message, sizeof(message), "Г‚Г» Г Г°ГҐГ±ГІГ®ГўГ Г­Г» Г­Г  %d Г¬ГЁГ­ГіГІ.", minutes);
     BR_UINotify(targetid, message, BR_UI_COLOR_RED);
     return 1;
 }
@@ -245,37 +245,37 @@ stock BR_LawRelease(targetid)
     SetPlayerVirtualWorld(targetid, gBRReleaseWorld[targetid]);
     SetPlayerPos(targetid, gBRReleaseX[targetid], gBRReleaseY[targetid], gBRReleaseZ[targetid]);
     TogglePlayerControllable(targetid, true);
-    BR_UINotify(targetid, "Срок заключения окончен. Вы освобождены.", BR_UI_COLOR_GREEN);
+    BR_UINotify(targetid, "Г‘Г°Г®ГЄ Г§Г ГЄГ«ГѕГ·ГҐГ­ГЁГї Г®ГЄГ®Г­Г·ГҐГ­. Г‚Г» Г®Г±ГўГ®ГЎГ®Г¦Г¤ГҐГ­Г».", BR_UI_COLOR_GREEN);
     return 1;
 }
 
 stock BR_LawSetFine(playerid, targetid, amount, const reason[])
 {
     if (!BR_LawIsPolice(playerid) || !BR_LawIsNearPlayer(playerid, targetid, 5.0))
-        return BR_UINotify(playerid, "Недостаточно прав или игрок слишком далеко.", BR_UI_COLOR_RED);
-    if (amount < 1 || amount > 50000) return BR_UINotify(playerid, "Штраф должен быть от $1 до $50 000.", BR_UI_COLOR_RED);
-    if (GetPlayerMoney(targetid) < amount) return BR_UINotify(playerid, "У игрока недостаточно наличных.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® ГЇГ°Г Гў ГЁГ«ГЁ ГЁГЈГ°Г®ГЄ Г±Г«ГЁГёГЄГ®Г¬ Г¤Г Г«ГҐГЄГ®.", BR_UI_COLOR_RED);
+    if (amount < 1 || amount > 50000) return BR_UINotify(playerid, "ГГІГ°Г Гґ Г¤Г®Г«Г¦ГҐГ­ ГЎГ»ГІГј Г®ГІ $1 Г¤Г® $50 000.", BR_UI_COLOR_RED);
+    if (GetPlayerMoney(targetid) < amount) return BR_UINotify(playerid, "Г“ ГЁГЈГ°Г®ГЄГ  Г­ГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® Г­Г Г«ГЁГ·Г­Г»Гµ.", BR_UI_COLOR_RED);
     RemovePlayerCash(targetid, amount);
     gBank[playerid] += amount / 2;
     SaveCharacter(targetid);
     SaveCharacter(playerid);
     new message[144];
-    format(message, sizeof(message), "Вам выписан штраф $%d. Основание: %s", amount, reason);
+    format(message, sizeof(message), "Г‚Г Г¬ ГўГ»ГЇГЁГ±Г Г­ ГёГІГ°Г Гґ $%d. ГЋГ±Г­Г®ГўГ Г­ГЁГҐ: %s", amount, reason);
     BR_UINotify(targetid, message, BR_UI_COLOR_RED);
-    format(message, sizeof(message), "Штраф игроку %d оформлен: $%d.", targetid, amount);
+    format(message, sizeof(message), "ГГІГ°Г Гґ ГЁГЈГ°Г®ГЄГі %d Г®ГґГ®Г°Г¬Г«ГҐГ­: $%d.", targetid, amount);
     BR_UINotify(playerid, message, BR_UI_COLOR_GREEN);
     return 1;
 }
 
 stock BR_MedicalHeal(playerid, targetid)
 {
-    if (!BR_LawIsMedic(playerid)) return BR_UINotify(playerid, "Требуется действующая служба медицинской организации.", BR_UI_COLOR_RED);
-    if (!BR_LawIsNearPlayer(playerid, targetid, 4.0)) return BR_UINotify(playerid, "Пациент слишком далеко.", BR_UI_COLOR_RED);
-    if (gBRInjured[targetid]) return BR_UINotify(playerid, "Пациенту требуется полноценная госпитализация.", BR_UI_COLOR_GOLD);
+    if (!BR_LawIsMedic(playerid)) return BR_UINotify(playerid, "Г’Г°ГҐГЎГіГҐГІГ±Гї Г¤ГҐГ©Г±ГІГўГіГѕГ№Г Гї Г±Г«ГіГ¦ГЎГ  Г¬ГҐГ¤ГЁГ¶ГЁГ­Г±ГЄГ®Г© Г®Г°ГЈГ Г­ГЁГ§Г Г¶ГЁГЁ.", BR_UI_COLOR_RED);
+    if (!BR_LawIsNearPlayer(playerid, targetid, 4.0)) return BR_UINotify(playerid, "ГЏГ Г¶ГЁГҐГ­ГІ Г±Г«ГЁГёГЄГ®Г¬ Г¤Г Г«ГҐГЄГ®.", BR_UI_COLOR_RED);
+    if (gBRInjured[targetid]) return BR_UINotify(playerid, "ГЏГ Г¶ГЁГҐГ­ГІГі ГІГ°ГҐГЎГіГҐГІГ±Гї ГЇГ®Г«Г­Г®Г¶ГҐГ­Г­Г Гї ГЈГ®Г±ГЇГЁГІГ Г«ГЁГ§Г Г¶ГЁГї.", BR_UI_COLOR_GOLD);
     SetPlayerHealth(targetid, 100.0);
     SetPlayerArmour(targetid, 0.0);
-    BR_UINotify(targetid, "Медицинский сотрудник оказал вам помощь.", BR_UI_COLOR_GREEN);
-    BR_UINotify(playerid, "Пациент стабилизирован.", BR_UI_COLOR_GREEN);
+    BR_UINotify(targetid, "ГЊГҐГ¤ГЁГ¶ГЁГ­Г±ГЄГЁГ© Г±Г®ГІГ°ГіГ¤Г­ГЁГЄ Г®ГЄГ Г§Г Г« ГўГ Г¬ ГЇГ®Г¬Г®Г№Гј.", BR_UI_COLOR_GREEN);
+    BR_UINotify(playerid, "ГЏГ Г¶ГЁГҐГ­ГІ Г±ГІГ ГЎГЁГ«ГЁГ§ГЁГ°Г®ГўГ Г­.", BR_UI_COLOR_GREEN);
     return 1;
 }
 
@@ -293,7 +293,7 @@ stock BR_MedicalSpawn(playerid)
     if (gBRInjured[playerid])
     {
         SetPlayerHealth(playerid, 35.0);
-        BR_UINotify(playerid, "Вы восстановились после травмы. Обратитесь в больницу.", BR_UI_COLOR_GOLD);
+        BR_UINotify(playerid, "Г‚Г» ГўГ®Г±Г±ГІГ Г­Г®ГўГЁГ«ГЁГ±Гј ГЇГ®Г±Г«ГҐ ГІГ°Г ГўГ¬Г». ГЋГЎГ°Г ГІГЁГІГҐГ±Гј Гў ГЎГ®Г«ГјГ­ГЁГ¶Гі.", BR_UI_COLOR_GOLD);
         gBRInjured[playerid] = false;
     }
     return 1;
@@ -334,7 +334,7 @@ stock BR_LawCommand(playerid, const cmd[], const args[])
     if (!strcmp(cmd, "/cuff", true) || !strcmp(cmd, "/uncuff", true) || !strcmp(cmd, "/frisk", true) || !strcmp(cmd, "/escort", true) || !strcmp(cmd, "/arrest", true) || !strcmp(cmd, "/heal", true))
     {
         index = 0; GetToken(args, index, t, sizeof(t));
-        if (!strlen(t)) return SendClientMessage(playerid, COLOR_ORANGE, "Укажите ID игрока."), 1;
+        if (!strlen(t)) return SendClientMessage(playerid, COLOR_ORANGE, "Г“ГЄГ Г¦ГЁГІГҐ ID ГЁГЈГ°Г®ГЄГ ."), 1;
         new targetid = strval(t);
         if (!strcmp(cmd, "/cuff", true)) return BR_LawCuff(playerid, targetid, true);
         if (!strcmp(cmd, "/uncuff", true)) return BR_LawCuff(playerid, targetid, false);
@@ -347,30 +347,30 @@ stock BR_LawCommand(playerid, const cmd[], const args[])
     {
         index = 0; GetToken(args, index, t, sizeof(t)); GetToken(args, index, s, sizeof(s)); GetRemaining(args, index, reason, sizeof(reason));
         if (!strlen(t) || !strlen(s) || !strlen(reason))
-            return SendClientMessage(playerid, COLOR_ORANGE, "Использование: /su [id] [звёзды 1-6] [основание]"), 1;
+            return SendClientMessage(playerid, COLOR_ORANGE, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /su [id] [Г§ГўВёГ§Г¤Г» 1-6] [Г®Г±Г­Г®ГўГ Г­ГЁГҐ]"), 1;
         return BR_LawSetWanted(playerid, strval(t), strval(s), reason);
     }
     if (!strcmp(cmd, "/ticket", true))
     {
         index = 0; GetToken(args, index, t, sizeof(t)); GetToken(args, index, a, sizeof(a)); GetRemaining(args, index, reason, sizeof(reason));
         if (!strlen(t) || !strlen(a) || !strlen(reason))
-            return SendClientMessage(playerid, COLOR_ORANGE, "Использование: /ticket [id] [сумма] [основание]"), 1;
+            return SendClientMessage(playerid, COLOR_ORANGE, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /ticket [id] [Г±ГіГ¬Г¬Г ] [Г®Г±Г­Г®ГўГ Г­ГЁГҐ]"), 1;
         return BR_LawSetFine(playerid, strval(t), strval(a), reason);
     }
     if (!strcmp(cmd, "/wanted", true))
     {
         index = 0; GetToken(args, index, t, sizeof(t));
-        if (!strlen(t)) return SendClientMessage(playerid, COLOR_ORANGE, "Использование: /wanted [id]"), 1;
+        if (!strlen(t)) return SendClientMessage(playerid, COLOR_ORANGE, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /wanted [id]"), 1;
         new targetid = strval(t), message[96];
-        if (targetid < 0 || targetid >= MAX_PLAYERS || !IsValidLoggedPlayer(targetid)) return SendClientMessage(playerid, COLOR_RED, "Игрок не найден."), 1;
-        format(message, sizeof(message), "Игрок %d: уровень розыска %d из 6.", targetid, gBRWanted[targetid]);
+        if (targetid < 0 || targetid >= MAX_PLAYERS || !IsValidLoggedPlayer(targetid)) return SendClientMessage(playerid, COLOR_RED, "Г€ГЈГ°Г®ГЄ Г­ГҐ Г­Г Г©Г¤ГҐГ­."), 1;
+        format(message, sizeof(message), "Г€ГЈГ°Г®ГЄ %d: ГіГ°Г®ГўГҐГ­Гј Г°Г®Г§Г»Г±ГЄГ  %d ГЁГ§ 6.", targetid, gBRWanted[targetid]);
         return SendClientMessage(playerid, COLOR_ORANGE, message), 1;
     }
     if (!strcmp(cmd, "/release", true))
     {
-        if (gAdmin[playerid] < 10) return SendClientMessage(playerid, COLOR_RED, "Требуется 10-й уровень администратора."), 1;
+        if (gAdmin[playerid] < 10) return SendClientMessage(playerid, COLOR_RED, "Г’Г°ГҐГЎГіГҐГІГ±Гї 10-Г© ГіГ°Г®ГўГҐГ­Гј Г Г¤Г¬ГЁГ­ГЁГ±ГІГ°Г ГІГ®Г°Г ."), 1;
         index = 0; GetToken(args, index, t, sizeof(t));
-        if (!strlen(t)) return SendClientMessage(playerid, COLOR_ORANGE, "Использование: /release [id]"), 1;
+        if (!strlen(t)) return SendClientMessage(playerid, COLOR_ORANGE, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /release [id]"), 1;
         new targetid = strval(t);
         if (targetid < 0 || targetid >= MAX_PLAYERS || !IsValidLoggedPlayer(targetid)) return 0;
         return BR_LawRelease(targetid);
@@ -408,4 +408,3 @@ stock BR_LawOnDisconnect(playerid)
     return 1;
 }
 
-#endif

@@ -1,11 +1,6 @@
 #include <a_samp>
 #include <a_mysql>
 
-#pragma warning disable 213
-#pragma warning disable 208
-#pragma warning disable 235
-#pragma warning disable 214
-#pragma warning disable 215
 
 /*
     BLINK RUSSIA RP - SA-MP 0.3.7
@@ -68,6 +63,9 @@
 #define RADIO_URL_CHUNK_SIZE    (110)
 #define VEHICLE_FUEL_TICK       (1000)
 #define AUTOSAVE_INTERVAL       (300000)
+#define SPAWN_X                 (1153.6)
+#define SPAWN_Y                 (-1770.2)
+#define SPAWN_Z                 (16.6)
 #define SPAWN_A                 (0.0)
 
 // The CRMP server spawn can be configured at runtime with /setspawn.
@@ -79,11 +77,6 @@ new gBRServerSpawnInterior = 0;
 new gBRServerSpawnWorld = 0;
 new bool:gBRServerSpawnConfigured = false;
 #define MAX_ADMIN_LEVEL         (13)
-
-#define SPAWN_X                 (1153.6)
-#define SPAWN_Y                 (-1770.2)
-#define SPAWN_Z                 (16.6)
-#define SPAWN_A                 (0.0)
 
 #define TURN_SIGNAL_NONE        (0)
 #define TURN_SIGNAL_LEFT        (1)
@@ -308,6 +301,7 @@ forward DestroyAdminScooter(adminid, vehicleid);
 // Blink Russia gameplay modules. Shared UI and item/world registries are included
 // before modules that depend on their constants and helper functions.
 #include "br_modules/br_ui_core.inc"
+#include "br_modules/br_quests.inc"
 #include "br_modules/br_shop_items.inc"
 #include "br_modules/br_bank.inc"
 #include "br_modules/br_faction.inc"
@@ -325,7 +319,6 @@ forward DestroyAdminScooter(adminid, vehicleid);
 #include "br_modules/br_phone_sms.inc"
 #include "br_modules/br_character.inc"
 #include "br_modules/br_house_storage.inc"
-#include "br_modules/br_quests.inc"
 #include "br_modules/br_skills.inc"
 #include "br_modules/br_trade.inc"
 #include "br_modules/br_vehicle_control.inc"
@@ -652,7 +645,7 @@ stock ChatCooldown(playerid)
     new tick = GetTickCount();
     if (gLastChatTick[playerid] != 0 && tick - gLastChatTick[playerid] < CHAT_COOLDOWN)
     {
-        SendClientMessage(playerid, COLOR_RED, "Не флуди. Подожди немного.");
+        SendClientMessage(playerid, COLOR_RED, "ГЌГҐ ГґГ«ГіГ¤ГЁ. ГЏГ®Г¤Г®Г¦Г¤ГЁ Г­ГҐГ¬Г­Г®ГЈГ®.");
         return 0;
     }
     gLastChatTick[playerid] = tick;
@@ -678,11 +671,11 @@ stock GetItemName(itemid, output[], outputSize)
 {
     switch (itemid)
     {
-        case ITEM_WATER: format(output, outputSize, "Бутылка воды");
-        case ITEM_FOOD: format(output, outputSize, "Продукты");
-        case ITEM_REPAIR_KIT: format(output, outputSize, "Ремкомплект");
-        case ITEM_PHONE: format(output, outputSize, "Телефон");
-        default: format(output, outputSize, "Неизвестный предмет");
+        case ITEM_WATER: format(output, outputSize, "ГЃГіГІГ»Г«ГЄГ  ГўГ®Г¤Г»");
+        case ITEM_FOOD: format(output, outputSize, "ГЏГ°Г®Г¤ГіГЄГІГ»");
+        case ITEM_REPAIR_KIT: format(output, outputSize, "ГђГҐГ¬ГЄГ®Г¬ГЇГ«ГҐГЄГІ");
+        case ITEM_PHONE: format(output, outputSize, "Г’ГҐГ«ГҐГґГ®Г­");
+        default: format(output, outputSize, "ГЌГҐГЁГ§ГўГҐГ±ГІГ­Г»Г© ГЇГ°ГҐГ¤Г¬ГҐГІ");
     }
     return 1;
 }
@@ -1183,7 +1176,7 @@ stock SetVehicleRadioStation(playerid, stationid)
     if (!IsValidLoggedPlayer(playerid)) return 0;
     if (GetPlayerState(playerid) != PLAYER_STATE_DRIVER)
     {
-        SendClientMessage(playerid, COLOR_RED, "Управлять радио может только водитель.");
+        SendClientMessage(playerid, COLOR_RED, "Г“ГЇГ°Г ГўГ«ГїГІГј Г°Г Г¤ГЁГ® Г¬Г®Г¦ГҐГІ ГІГ®Г«ГјГЄГ® ГўГ®Г¤ГЁГІГҐГ«Гј.");
         return 0;
     }
     if (stationid < 0 || stationid > RADIO_STATION_COUNT) return 0;
@@ -1198,15 +1191,15 @@ stock SetVehicleRadioStation(playerid, stationid)
     }
     else gVehicleRadioStartedAt[vehicleid] = 0;
     RefreshVehicleRadioAudio(vehicleid);
-    if (stationid == 0) SendClientMessage(playerid, COLOR_ORANGE, "Автомобильное радио выключено.");
-    else SendClientMessage(playerid, COLOR_ORANGE, "Станция изменена. Игроки поблизости слышат звук автомобиля.");
+    if (stationid == 0) SendClientMessage(playerid, COLOR_ORANGE, "ГЂГўГІГ®Г¬Г®ГЎГЁГ«ГјГ­Г®ГҐ Г°Г Г¤ГЁГ® ГўГ»ГЄГ«ГѕГ·ГҐГ­Г®.");
+    else SendClientMessage(playerid, COLOR_ORANGE, "Г‘ГІГ Г­Г¶ГЁГї ГЁГ§Г¬ГҐГ­ГҐГ­Г . Г€ГЈГ°Г®ГЄГЁ ГЇГ®ГЎГ«ГЁГ§Г®Г±ГІГЁ Г±Г«Г»ГёГ ГІ Г§ГўГіГЄ Г ГўГІГ®Г¬Г®ГЎГЁГ«Гї.");
     return 1;
 }
 
 stock RadioChangeStation(playerid, direction)
 {
     if (!IsValidLoggedPlayer(playerid) || GetPlayerState(playerid) != PLAYER_STATE_DRIVER)
-        return SendClientMessage(playerid, COLOR_RED, "Управлять радио может только водитель."), 0;
+        return SendClientMessage(playerid, COLOR_RED, "Г“ГЇГ°Г ГўГ«ГїГІГј Г°Г Г¤ГЁГ® Г¬Г®Г¦ГҐГІ ГІГ®Г«ГјГЄГ® ГўГ®Г¤ГЁГІГҐГ«Гј."), 0;
     new vehicleid = GetPlayerVehicleID(playerid);
     new station = gVehicleRadioStation[vehicleid];
     if (station == 0) station = gVehicleRadioLastStation[vehicleid];
@@ -1316,7 +1309,7 @@ stock ShowRadioTablet(playerid)
     if (!IsValidLoggedPlayer(playerid)) return 0;
     if (gInventoryOpen[playerid]) HideInventory(playerid);
     if (!IsPlayerInAnyVehicle(playerid))
-        return SendClientMessage(playerid, COLOR_RED, "Сядьте в транспорт, чтобы открыть радио."), 0;
+        return SendClientMessage(playerid, COLOR_RED, "Г‘ГїГ¤ГјГІГҐ Гў ГІГ°Г Г­Г±ГЇГ®Г°ГІ, Г·ГІГ®ГЎГ» Г®ГІГЄГ°Г»ГІГј Г°Г Г¤ГЁГ®."), 0;
     if (!gRadioTDReady[playerid]) CreateRadioTablet(playerid);
     if (gRadioOpen[playerid])
     {
@@ -1387,9 +1380,9 @@ stock RefreshHouseLabel(index)
     if (gHouseLabel[index] != Text3D:INVALID_3DTEXT_ID) Delete3DTextLabel(gHouseLabel[index]);
     new label[128];
     if (gHouseOwner[index] == 0)
-        format(label, sizeof(label), "Дом №%d\n{00FF00}Свободен\nЦена: $%d\n/house", gHouseDBID[index], gHousePrice[index]);
+        format(label, sizeof(label), "Г„Г®Г¬ В№%d\n{00FF00}Г‘ГўГ®ГЎГ®Г¤ГҐГ­\nГ–ГҐГ­Г : $%d\n/house", gHouseDBID[index], gHousePrice[index]);
     else
-        format(label, sizeof(label), "Дом №%d\n{FF7900}Владелец ID: %d\n/house", gHouseDBID[index], gHouseOwner[index]);
+        format(label, sizeof(label), "Г„Г®Г¬ В№%d\n{FF7900}Г‚Г«Г Г¤ГҐГ«ГҐГ¶ ID: %d\n/house", gHouseDBID[index], gHouseOwner[index]);
     gHouseLabel[index] = Create3DTextLabel(label, COLOR_WHITE, gHouseX[index], gHouseY[index], gHouseZ[index] + 0.5, 15.0, 0, 1);
     return 1;
 }
@@ -1400,9 +1393,9 @@ stock RefreshBusinessLabel(index)
     if (gBusinessLabel[index] != Text3D:INVALID_3DTEXT_ID) Delete3DTextLabel(gBusinessLabel[index]);
     new label[128];
     if (gBusinessOwner[index] == 0)
-        format(label, sizeof(label), "Бизнес №%d\n{00FF00}Свободен\nЦена: $%d\n/buybiz", gBusinessDBID[index], gBusinessPrice[index]);
+        format(label, sizeof(label), "ГЃГЁГ§Г­ГҐГ± В№%d\n{00FF00}Г‘ГўГ®ГЎГ®Г¤ГҐГ­\nГ–ГҐГ­Г : $%d\n/buybiz", gBusinessDBID[index], gBusinessPrice[index]);
     else
-        format(label, sizeof(label), "Бизнес №%d\n{FF7900}Владелец ID: %d\nКасса: $%d", gBusinessDBID[index], gBusinessOwner[index], gBusinessSafe[index]);
+        format(label, sizeof(label), "ГЃГЁГ§Г­ГҐГ± В№%d\n{FF7900}Г‚Г«Г Г¤ГҐГ«ГҐГ¶ ID: %d\nГЉГ Г±Г±Г : $%d", gBusinessDBID[index], gBusinessOwner[index], gBusinessSafe[index]);
     gBusinessLabel[index] = Create3DTextLabel(label, COLOR_WHITE, gBusinessX[index], gBusinessY[index], gBusinessZ[index] + 0.5, 15.0, 0, 1);
     return 1;
 }
@@ -1497,7 +1490,7 @@ public UpdateVehicleFuel()
             {
                 engine = VEHICLE_PARAMS_OFF;
                 SetVehicleParamsEx(vehicleid, engine, lights, alarm, doors, bonnet, boot, objective);
-                SendClientMessage(playerid, COLOR_RED, "В баке закончилось топливо. Двигатель заглушён.");
+                SendClientMessage(playerid, COLOR_RED, "Г‚ ГЎГ ГЄГҐ Г§Г ГЄГ®Г­Г·ГЁГ«Г®Г±Гј ГІГ®ГЇГ«ГЁГўГ®. Г„ГўГЁГЈГ ГІГҐГ«Гј Г§Г ГЈГ«ГіГёВёГ­.");
             }
         }
     }
@@ -1550,7 +1543,7 @@ public OnAccountCheck(playerid, sessionToken)
         cache_get_value_name(0, "password_salt", gPasswordSalt[playerid], 33);
         if (strlen(gPasswordHash[playerid]) != 64 || strlen(gPasswordSalt[playerid]) != 32)
         {
-            SendClientMessage(playerid, COLOR_RED, "Повреждены данные авторизации аккаунта.");
+            SendClientMessage(playerid, COLOR_RED, "ГЏГ®ГўГ°ГҐГ¦Г¤ГҐГ­Г» Г¤Г Г­Г­Г»ГҐ Г ГўГІГ®Г°ГЁГ§Г Г¶ГЁГЁ Г ГЄГЄГ ГіГ­ГІГ .");
             Kick(playerid);
             return 1;
         }
@@ -1580,7 +1573,7 @@ public OnAccountCheck(playerid, sessionToken)
         if (gBannedUntil[playerid] > gettime())
         {
             new message[192];
-            format(message, sizeof(message), "Аккаунт заблокирован до UNIX %d. Причина: %s", gBannedUntil[playerid], banReason);
+            format(message, sizeof(message), "ГЂГЄГЄГ ГіГ­ГІ Г§Г ГЎГ«Г®ГЄГЁГ°Г®ГўГ Г­ Г¤Г® UNIX %d. ГЏГ°ГЁГ·ГЁГ­Г : %s", gBannedUntil[playerid], banReason);
             SendClientMessage(playerid, COLOR_RED, message);
             Kick(playerid);
             return 1;
@@ -1602,12 +1595,12 @@ public OnAccountCheck(playerid, sessionToken)
             gPosZ[playerid] = gBRServerSpawnZ; gPosA[playerid] = gBRServerSpawnA;
         }
         ShowPlayerDialog(playerid, DIALOG_LOGIN, DIALOG_STYLE_PASSWORD,
-            "{FF7900}Blink Russia | Авторизация", "Введите пароль от аккаунта:", "Войти", "Выход");
+            "{FF7900}Blink Russia | ГЂГўГІГ®Г°ГЁГ§Г Г¶ГЁГї", "Г‚ГўГҐГ¤ГЁГІГҐ ГЇГ Г°Г®Г«Гј Г®ГІ Г ГЄГЄГ ГіГ­ГІГ :", "Г‚Г®Г©ГІГЁ", "Г‚Г»ГµГ®Г¤");
     }
     else
     {
         ShowPlayerDialog(playerid, DIALOG_REGISTER, DIALOG_STYLE_PASSWORD,
-            "{FF7900}Blink Russia | Регистрация", "Создайте пароль (6-32 символа):", "Создать", "Выход");
+            "{FF7900}Blink Russia | ГђГҐГЈГЁГ±ГІГ°Г Г¶ГЁГї", "Г‘Г®Г§Г¤Г Г©ГІГҐ ГЇГ Г°Г®Г«Гј (6-32 Г±ГЁГ¬ГўГ®Г«Г ):", "Г‘Г®Г§Г¤Г ГІГј", "Г‚Г»ГµГ®Г¤");
     }
     return 1;
 }
@@ -1619,7 +1612,7 @@ public OnAccountRegistered(playerid, sessionToken)
     gAccountID[playerid] = cache_insert_id();
     if (gAccountID[playerid] <= 0)
     {
-        SendClientMessage(playerid, COLOR_RED, "Регистрация не удалась. Проверьте структуру базы данных.");
+        SendClientMessage(playerid, COLOR_RED, "ГђГҐГЈГЁГ±ГІГ°Г Г¶ГЁГї Г­ГҐ ГіГ¤Г Г«Г Г±Гј. ГЏГ°Г®ГўГҐГ°ГјГІГҐ Г±ГІГ°ГіГЄГІГіГ°Гі ГЎГ Г§Г» Г¤Г Г­Г­Г»Гµ.");
         Kick(playerid);
         return 1;
     }
@@ -1666,9 +1659,9 @@ public OnInventoryLoaded(playerid, sessionToken)
     CreatePlayerNameTag(playerid);
     new name[MAX_PLAYER_NAME], message[128];
     GetPlayerName(playerid, name, sizeof(name));
-    format(message, sizeof(message), "Добро пожаловать, %s. Используйте /help для списка команд.", name);
+    format(message, sizeof(message), "Г„Г®ГЎГ°Г® ГЇГ®Г¦Г Г«Г®ГўГ ГІГј, %s. Г€Г±ГЇГ®Г«ГјГ§ГіГ©ГІГҐ /help Г¤Г«Гї Г±ГЇГЁГ±ГЄГ  ГЄГ®Г¬Г Г­Г¤.", name);
     SendClientMessage(playerid, COLOR_ORANGE, message);
-    SendClientMessage(playerid, COLOR_GREY, "Ваш персонаж загружен. Не забывайте сохраняться: /save.");
+    SendClientMessage(playerid, COLOR_GREY, "Г‚Г Гё ГЇГҐГ°Г±Г®Г­Г Г¦ Г§Г ГЈГ°ГіГ¦ГҐГ­. ГЌГҐ Г§Г ГЎГ»ГўГ Г©ГІГҐ Г±Г®ГµГ°Г Г­ГїГІГјГ±Гї: /save.");
     return 1;
 }
 
@@ -1680,13 +1673,13 @@ public OnVehiclePurchased(playerid, sessionToken, modelid, color1, color2, price
     {
         AddPlayerCash(playerid, price);
         SaveCharacter(playerid);
-        SendClientMessage(playerid, COLOR_RED, "Не удалось оформить покупку транспорта. Деньги возвращены.");
+        SendClientMessage(playerid, COLOR_RED, "ГЌГҐ ГіГ¤Г Г«Г®Г±Гј Г®ГґГ®Г°Г¬ГЁГІГј ГЇГ®ГЄГіГЇГЄГі ГІГ°Г Г­Г±ГЇГ®Г°ГІГ . Г„ГҐГ­ГјГЈГЁ ГўГ®Г§ГўГ°Г Г№ГҐГ­Г».");
         return 1;
     }
     new vehicleid = CreateVehicle(modelid, x, y, z, a, color1, color2, -1);
     if (vehicleid == INVALID_VEHICLE_ID)
     {
-        SendClientMessage(playerid, COLOR_RED, "Транспорт сохранён в гараже, но сейчас достигнут лимит машин. Используйте /car позже.");
+        SendClientMessage(playerid, COLOR_RED, "Г’Г°Г Г­Г±ГЇГ®Г°ГІ Г±Г®ГµГ°Г Г­ВёГ­ Гў ГЈГ Г°Г Г¦ГҐ, Г­Г® Г±ГҐГ©Г·Г Г± Г¤Г®Г±ГІГЁГЈГ­ГіГІ Г«ГЁГ¬ГЁГІ Г¬Г ГёГЁГ­. Г€Г±ГЇГ®Г«ГјГ§ГіГ©ГІГҐ /car ГЇГ®Г§Г¦ГҐ.");
         SaveCharacter(playerid);
         return 1;
     }
@@ -1701,7 +1694,7 @@ public OnVehiclePurchased(playerid, sessionToken, modelid, color1, color2, price
     SetVehicleVirtualWorld(vehicleid, GetPlayerVirtualWorld(playerid));
     PutPlayerInVehicle(playerid, vehicleid, 0);
     SaveCharacter(playerid);
-    SendClientMessage(playerid, COLOR_GREEN, "Транспорт куплен и сохранён в базе данных.");
+    SendClientMessage(playerid, COLOR_GREEN, "Г’Г°Г Г­Г±ГЇГ®Г°ГІ ГЄГіГЇГ«ГҐГ­ ГЁ Г±Г®ГµГ°Г Г­ВёГ­ Гў ГЎГ Г§ГҐ Г¤Г Г­Г­Г»Гµ.");
     return 1;
 }
 
@@ -1710,10 +1703,10 @@ public OnVehicleSpawnLoaded(playerid, sessionToken)
     if (!IsPlayerConnected(playerid) || gSessionToken[playerid] != sessionToken || !gLoggedIn[playerid]) return 1;
     new rows;
     cache_get_row_count(rows);
-    if (rows <= 0) return SendClientMessage(playerid, COLOR_RED, "В вашем гараже нет транспорта.");
+    if (rows <= 0) return SendClientMessage(playerid, COLOR_RED, "Г‚ ГўГ ГёГҐГ¬ ГЈГ Г°Г Г¦ГҐ Г­ГҐГІ ГІГ°Г Г­Г±ГЇГ®Г°ГІГ .");
     for (new vehicleid = 1; vehicleid < MAX_VEHICLES; vehicleid++)
         if (gVehicleOwnerAccount[vehicleid] == gAccountID[playerid])
-            return SendClientMessage(playerid, COLOR_RED, "Ваш личный транспорт уже находится в мире.");
+            return SendClientMessage(playerid, COLOR_RED, "Г‚Г Гё Г«ГЁГ·Г­Г»Г© ГІГ°Г Г­Г±ГЇГ®Г°ГІ ГіГ¦ГҐ Г­Г ГµГ®Г¤ГЁГІГ±Гї Гў Г¬ГЁГ°ГҐ.");
     new dbid, modelid, color1, color2, fuel;
     new plate[9], mileage;
     new Float:x, Float:y, Float:z, Float:a;
@@ -1728,9 +1721,9 @@ public OnVehicleSpawnLoaded(playerid, sessionToken)
     cache_get_value_name_float(0, "y", y);
     cache_get_value_name_float(0, "z", z);
     cache_get_value_name_float(0, "a", a);
-    if (modelid < 400 || modelid > 611) return SendClientMessage(playerid, COLOR_RED, "В базе обнаружена ошибка модели транспорта.");
+    if (modelid < 400 || modelid > 611) return SendClientMessage(playerid, COLOR_RED, "Г‚ ГЎГ Г§ГҐ Г®ГЎГ­Г Г°ГіГ¦ГҐГ­Г  Г®ГёГЁГЎГЄГ  Г¬Г®Г¤ГҐГ«ГЁ ГІГ°Г Г­Г±ГЇГ®Г°ГІГ .");
     new vehicleid = CreateVehicle(modelid, x, y, z, a, color1, color2, -1);
-    if (vehicleid == INVALID_VEHICLE_ID) return SendClientMessage(playerid, COLOR_RED, "Сейчас нет свободных слотов транспорта.");
+    if (vehicleid == INVALID_VEHICLE_ID) return SendClientMessage(playerid, COLOR_RED, "Г‘ГҐГ©Г·Г Г± Г­ГҐГІ Г±ГўГ®ГЎГ®Г¤Г­Г»Гµ Г±Г«Г®ГІГ®Гў ГІГ°Г Г­Г±ГЇГ®Г°ГІГ .");
     // Reset stale plate text on a recycled vehicle ID. The DB plate is applied below if present.
     RemoveAdminVehiclePlate(vehicleid);
     RemoveCustomVehiclePlate(vehicleid);
@@ -1743,7 +1736,7 @@ public OnVehicleSpawnLoaded(playerid, sessionToken)
     LinkVehicleToInterior(vehicleid, 0);
     SetVehicleVirtualWorld(vehicleid, 0);
     PutPlayerInVehicle(playerid, vehicleid, 0);
-    SendClientMessage(playerid, COLOR_GREEN, "Ваш личный транспорт доставлен из гаража.");
+    SendClientMessage(playerid, COLOR_GREEN, "Г‚Г Гё Г«ГЁГ·Г­Г»Г© ГІГ°Г Г­Г±ГЇГ®Г°ГІ Г¤Г®Г±ГІГ ГўГ«ГҐГ­ ГЁГ§ ГЈГ Г°Г Г¦Г .");
     return 1;
 }
 
@@ -1853,13 +1846,13 @@ stock BR_LoadServerSpawn()
 stock BR_SaveServerSpawn(playerid)
 {
     if (!IsValidLoggedPlayer(playerid) || gAdmin[playerid] < 10)
-        return BR_UINotify(playerid, "Требуется 10-й уровень администратора.", BR_UI_COLOR_RED), 0;
+        return BR_UINotify(playerid, "Г’Г°ГҐГЎГіГҐГІГ±Гї 10-Г© ГіГ°Г®ГўГҐГ­Гј Г Г¤Г¬ГЁГ­ГЁГ±ГІГ°Г ГІГ®Г°Г .", BR_UI_COLOR_RED), 0;
     GetPlayerPos(playerid, gBRServerSpawnX, gBRServerSpawnY, gBRServerSpawnZ);
     GetPlayerFacingAngle(playerid, gBRServerSpawnA);
     gBRServerSpawnInterior = GetPlayerInterior(playerid);
     gBRServerSpawnWorld = GetPlayerVirtualWorld(playerid);
     new File:file = fopen("blink_spawn.cfg", io_write);
-    if (!file) return BR_UINotify(playerid, "Не удалось записать scriptfiles/blink_spawn.cfg.", BR_UI_COLOR_RED), 0;
+    if (!file) return BR_UINotify(playerid, "ГЌГҐ ГіГ¤Г Г«Г®Г±Гј Г§Г ГЇГЁГ±Г ГІГј scriptfiles/blink_spawn.cfg.", BR_UI_COLOR_RED), 0;
     new line[64];
     format(line, sizeof(line), "%.4f\r\n", gBRServerSpawnX); fwrite(file, line);
     format(line, sizeof(line), "%.4f\r\n", gBRServerSpawnY); fwrite(file, line);
@@ -1869,7 +1862,7 @@ stock BR_SaveServerSpawn(playerid)
     format(line, sizeof(line), "%d\r\n", gBRServerSpawnWorld); fwrite(file, line);
     fclose(file);
     gBRServerSpawnConfigured = true;
-    BR_UINotify(playerid, "Стартовая точка CRMP сохранена. Новые персонажи будут появляться здесь.", BR_UI_COLOR_GREEN);
+    BR_UINotify(playerid, "Г‘ГІГ Г°ГІГ®ГўГ Гї ГІГ®Г·ГЄГ  CRMP Г±Г®ГµГ°Г Г­ГҐГ­Г . ГЌГ®ГўГ»ГҐ ГЇГҐГ°Г±Г®Г­Г Г¦ГЁ ГЎГіГ¤ГіГІ ГЇГ®ГїГўГ«ГїГІГјГ±Гї Г§Г¤ГҐГ±Гј.", BR_UI_COLOR_GREEN);
     return 1;
 }
 
@@ -2025,7 +2018,7 @@ public OnPlayerConnect(playerid)
     TogglePlayerSpectating(playerid, true);
     if (g_SQL == MYSQL_INVALID_HANDLE)
     {
-        SendClientMessage(playerid, COLOR_RED, "База данных недоступна. Попробуйте позже.");
+        SendClientMessage(playerid, COLOR_RED, "ГЃГ Г§Г  Г¤Г Г­Г­Г»Гµ Г­ГҐГ¤Г®Г±ГІГіГЇГ­Г . ГЏГ®ГЇГ°Г®ГЎГіГ©ГІГҐ ГЇГ®Г§Г¦ГҐ.");
         Kick(playerid);
         return 1;
     }
@@ -2146,7 +2139,7 @@ public UpdateAllPlayerTags()
             new targetid = gSpectateID[playerid];
             if (targetid < 0 || targetid >= MAX_PLAYERS || !IsValidLoggedPlayer(targetid))
             {
-                SendClientMessage(playerid, COLOR_RED, "Игрок, за которым вы следили, покинул сервер.");
+                SendClientMessage(playerid, COLOR_RED, "Г€ГЈГ°Г®ГЄ, Г§Г  ГЄГ®ГІГ®Г°Г»Г¬ ГўГ» Г±Г«ГҐГ¤ГЁГ«ГЁ, ГЇГ®ГЄГЁГ­ГіГ« Г±ГҐГ°ГўГҐГ°.");
                 gSpectating[playerid] = false;
                 gSpectateID[playerid] = INVALID_PLAYER_ID;
                 TogglePlayerSpectating(playerid, false);
@@ -2189,10 +2182,10 @@ public OnDialogResponse(playerid, dialogid, response, listitem, inputtext[])
     if (dialogid == DIALOG_REGISTER)
     {
         if (!response) { Kick(playerid); return 1; }
-        if (gAuthPending[playerid]) { SendClientMessage(playerid, COLOR_ORANGE, "Запрос уже обрабатывается."); return 1; }
+        if (gAuthPending[playerid]) { SendClientMessage(playerid, COLOR_ORANGE, "Г‡Г ГЇГ°Г®Г± ГіГ¦ГҐ Г®ГЎГ°Г ГЎГ ГІГ»ГўГ ГҐГІГ±Гї."); return 1; }
         if (strlen(inputtext) < 6 || strlen(inputtext) > 32)
         {
-            ShowPlayerDialog(playerid, DIALOG_REGISTER, DIALOG_STYLE_PASSWORD, "{FF7900}Blink Russia | Регистрация", "Пароль должен содержать 6-32 символа:", "Создать", "Выход");
+            ShowPlayerDialog(playerid, DIALOG_REGISTER, DIALOG_STYLE_PASSWORD, "{FF7900}Blink Russia | ГђГҐГЈГЁГ±ГІГ°Г Г¶ГЁГї", "ГЏГ Г°Г®Г«Гј Г¤Г®Г«Г¦ГҐГ­ Г±Г®Г¤ГҐГ°Г¦Г ГІГј 6-32 Г±ГЁГ¬ГўГ®Г«Г :", "Г‘Г®Г§Г¤Г ГІГј", "Г‚Г»ГµГ®Г¤");
             return 1;
         }
         gAuthPending[playerid] = true;
@@ -2205,7 +2198,7 @@ public OnDialogResponse(playerid, dialogid, response, listitem, inputtext[])
         if (!response) { Kick(playerid); return 1; }
         if (strlen(inputtext) < 1 || strlen(inputtext) > 32)
         {
-            ShowPlayerDialog(playerid, DIALOG_LOGINERR, DIALOG_STYLE_PASSWORD, "{FF7900}Blink Russia | Вход", "Неверный пароль. Попробуйте ещё раз:", "Войти", "Выход");
+            ShowPlayerDialog(playerid, DIALOG_LOGINERR, DIALOG_STYLE_PASSWORD, "{FF7900}Blink Russia | Г‚ГµГ®Г¤", "ГЌГҐГўГҐГ°Г­Г»Г© ГЇГ Г°Г®Г«Гј. ГЏГ®ГЇГ°Г®ГЎГіГ©ГІГҐ ГҐГ№Вё Г°Г Г§:", "Г‚Г®Г©ГІГЁ", "Г‚Г»ГµГ®Г¤");
             return 1;
         }
         new hash[65];
@@ -2220,14 +2213,14 @@ public OnDialogResponse(playerid, dialogid, response, listitem, inputtext[])
             gLoginAttempts[playerid]++;
             if (gLoginAttempts[playerid] >= MAX_LOGIN_ATTEMPTS)
             {
-                SendClientMessage(playerid, COLOR_RED, "Слишком много неверных попыток входа.");
+                SendClientMessage(playerid, COLOR_RED, "Г‘Г«ГЁГёГЄГ®Г¬ Г¬Г­Г®ГЈГ® Г­ГҐГўГҐГ°Г­Г»Гµ ГЇГ®ГЇГ»ГІГ®ГЄ ГўГµГ®Г¤Г .");
                 SetTimerEx("DelayedKick", 800, false, "i", playerid);
             }
             else
             {
                 new prompt[96];
-                format(prompt, sizeof(prompt), "Неверный пароль. Осталось попыток: %d", MAX_LOGIN_ATTEMPTS - gLoginAttempts[playerid]);
-                ShowPlayerDialog(playerid, DIALOG_LOGINERR, DIALOG_STYLE_PASSWORD, "{FF7900}Blink Russia | Вход", prompt, "Войти", "Выход");
+                format(prompt, sizeof(prompt), "ГЌГҐГўГҐГ°Г­Г»Г© ГЇГ Г°Г®Г«Гј. ГЋГ±ГІГ Г«Г®Г±Гј ГЇГ®ГЇГ»ГІГ®ГЄ: %d", MAX_LOGIN_ATTEMPTS - gLoginAttempts[playerid]);
+                ShowPlayerDialog(playerid, DIALOG_LOGINERR, DIALOG_STYLE_PASSWORD, "{FF7900}Blink Russia | Г‚ГµГ®Г¤", prompt, "Г‚Г®Г©ГІГЁ", "Г‚Г»ГµГ®Г¤");
             }
         }
         return 1;
@@ -2417,7 +2410,7 @@ public OnPlayerCommandText(playerid, cmdtext[])
          !strcmp(cmd, "/b", true) || !strcmp(cmd, "/w", true) || !strcmp(cmd, "/whisper", true) ||
          !strcmp(cmd, "/s", true) || !strcmp(cmd, "/shout", true) || !strcmp(cmd, "/low", true) ||
          !strcmp(cmd, "/f", true) || !strcmp(cmd, "/factionchat", true) || !strcmp(cmd, "/fchat", true)))
-        return SendClientMessage(playerid, COLOR_RED, "Ваш чат заблокирован администрацией.");
+        return SendClientMessage(playerid, COLOR_RED, "Г‚Г Гё Г·Г ГІ Г§Г ГЎГ«Г®ГЄГЁГ°Г®ГўГ Г­ Г Г¤Г¬ГЁГ­ГЁГ±ГІГ°Г Г¶ГЁГҐГ©.");
 
     if (BR_IntegratedCommand(playerid, cmdtext)) return 1;
 
@@ -2425,7 +2418,7 @@ public OnPlayerCommandText(playerid, cmdtext[])
     if (!strcmp(cmd, "/me", true))
     {
         GetRemaining(cmdtext, index, args, sizeof(args));
-        if (!strlen(args)) return SendUsage(playerid, "Использование: /me [действие]");
+        if (!strlen(args)) return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /me [Г¤ГҐГ©Г±ГІГўГЁГҐ]");
         if (!ChatCooldown(playerid)) return 1;
         format(message, sizeof(message), "{FF7900}* {FFFFFF}%s %s", name, args);
         SendNearbyMessage(playerid, RP_RADIUS, message);
@@ -2435,7 +2428,7 @@ public OnPlayerCommandText(playerid, cmdtext[])
     if (!strcmp(cmd, "/do", true))
     {
         GetRemaining(cmdtext, index, args, sizeof(args));
-        if (!strlen(args)) return SendUsage(playerid, "Использование: /do [описание]");
+        if (!strlen(args)) return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /do [Г®ГЇГЁГ±Г Г­ГЁГҐ]");
         if (!ChatCooldown(playerid)) return 1;
         format(message, sizeof(message), "{FF7900}* {FFFFFF}%s (( %s ))", args, name);
         SendNearbyMessage(playerid, RP_RADIUS, message);
@@ -2445,16 +2438,16 @@ public OnPlayerCommandText(playerid, cmdtext[])
     if (!strcmp(cmd, "/try", true))
     {
         GetRemaining(cmdtext, index, args, sizeof(args));
-        if (!strlen(args)) return SendUsage(playerid, "Использование: /try [действие]");
+        if (!strlen(args)) return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /try [Г¤ГҐГ©Г±ГІГўГЁГҐ]");
         if (!ChatCooldown(playerid)) return 1;
-        format(message, sizeof(message), "{FF7900}* %s %s и %s", name, args, random(2) ? "успешно" : "неудачно");
+        format(message, sizeof(message), "{FF7900}* %s %s ГЁ %s", name, args, random(2) ? "ГіГ±ГЇГҐГёГ­Г®" : "Г­ГҐГіГ¤Г Г·Г­Г®");
         SendNearbyMessage(playerid, RP_RADIUS, message);
         return 1;
     }
     if (!strcmp(cmd, "/b", true))
     {
         GetRemaining(cmdtext, index, args, sizeof(args));
-        if (!strlen(args)) return SendUsage(playerid, "Использование: /b [текст]");
+        if (!strlen(args)) return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /b [ГІГҐГЄГ±ГІ]");
         if (!ChatCooldown(playerid)) return 1;
         format(message, sizeof(message), "{AAAAAA}[OOC] {FFFFFF}%s(%d): %s", name, playerid, args);
         for (new i = 0; i < MAX_PLAYERS; i++) if (IsValidLoggedPlayer(i)) SendClientMessage(i, COLOR_WHITE, message);
@@ -2463,27 +2456,27 @@ public OnPlayerCommandText(playerid, cmdtext[])
     if (!strcmp(cmd, "/w", true) || !strcmp(cmd, "/whisper", true))
     {
         GetRemaining(cmdtext, index, args, sizeof(args));
-        if (!strlen(args)) return SendUsage(playerid, "Использование: /w [текст]");
+        if (!strlen(args)) return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /w [ГІГҐГЄГ±ГІ]");
         if (!ChatCooldown(playerid)) return 1;
-        format(message, sizeof(message), "{AAAAAA}[шёпот] {FFFFFF}%s: %s", name, args);
+        format(message, sizeof(message), "{AAAAAA}[ГёВёГЇГ®ГІ] {FFFFFF}%s: %s", name, args);
         SendNearbyMessage(playerid, WHISPER_RADIUS, message);
         return 1;
     }
     if (!strcmp(cmd, "/s", true) || !strcmp(cmd, "/shout", true))
     {
         GetRemaining(cmdtext, index, args, sizeof(args));
-        if (!strlen(args)) return SendUsage(playerid, "Использование: /s [текст]");
+        if (!strlen(args)) return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /s [ГІГҐГЄГ±ГІ]");
         if (!ChatCooldown(playerid)) return 1;
-        format(message, sizeof(message), "{FFFFFF}%s кричит: %s", name, args);
+        format(message, sizeof(message), "{FFFFFF}%s ГЄГ°ГЁГ·ГЁГІ: %s", name, args);
         SendNearbyMessage(playerid, SHOUT_RADIUS, message);
         return 1;
     }
     if (!strcmp(cmd, "/low", true))
     {
         GetRemaining(cmdtext, index, args, sizeof(args));
-        if (!strlen(args)) return SendUsage(playerid, "Использование: /low [текст]");
+        if (!strlen(args)) return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /low [ГІГҐГЄГ±ГІ]");
         if (!ChatCooldown(playerid)) return 1;
-        format(message, sizeof(message), "{FFFFFF}%s тихо говорит: %s", name, args);
+        format(message, sizeof(message), "{FFFFFF}%s ГІГЁГµГ® ГЈГ®ГўГ®Г°ГЁГІ: %s", name, args);
         SendNearbyMessage(playerid, 10.0, message);
         return 1;
     }
@@ -2495,51 +2488,51 @@ public OnPlayerCommandText(playerid, cmdtext[])
     if (!strcmp(cmd, "/bradio", true))
     {
         GetToken(cmdtext, index, arg1, sizeof(arg1));
-        if (!strlen(arg1)) return SendUsage(playerid, "Использование: /bradio [0-3]");
+        if (!strlen(arg1)) return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /bradio [0-3]");
         value = strval(arg1);
-        if (value < 0 || value > RADIO_STATION_COUNT) return SendUsage(playerid, "Допустимые станции: 0-3.");
+        if (value < 0 || value > RADIO_STATION_COUNT) return SendUsage(playerid, "Г„Г®ГЇГіГ±ГІГЁГ¬Г»ГҐ Г±ГІГ Г­Г¶ГЁГЁ: 0-3.");
         SetVehicleRadioStation(playerid, value);
         return 1;
     }
     if (!strcmp(cmd, "/turn", true))
     {
-        if (GetPlayerState(playerid) != PLAYER_STATE_DRIVER) return SendClientMessage(playerid, COLOR_RED, "Вы должны быть водителем.");
+        if (GetPlayerState(playerid) != PLAYER_STATE_DRIVER) return SendClientMessage(playerid, COLOR_RED, "Г‚Г» Г¤Г®Г«Г¦Г­Г» ГЎГ»ГІГј ГўГ®Г¤ГЁГІГҐГ«ГҐГ¬.");
         GetToken(cmdtext, index, arg1, sizeof(arg1));
         if (!strcmp(arg1, "left", true)) value = TURN_SIGNAL_LEFT;
         else if (!strcmp(arg1, "right", true)) value = TURN_SIGNAL_RIGHT;
         else if (!strcmp(arg1, "hazard", true)) value = TURN_SIGNAL_HAZARD;
         else if (!strcmp(arg1, "off", true)) value = TURN_SIGNAL_NONE;
-        else return SendUsage(playerid, "Использование: /turn [left/right/hazard/off]");
+        else return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /turn [left/right/hazard/off]");
         new vehicleid = GetPlayerVehicleID(playerid);
         if (value != TURN_SIGNAL_NONE && gTurnSignalOwner[vehicleid] == playerid && gTurnSignalState[vehicleid] == value)
             value = TURN_SIGNAL_NONE;
         SetPlayerVehicleTurnSignal(playerid, value);
-        SendClientMessage(playerid, COLOR_ORANGE, value == TURN_SIGNAL_NONE ? "Поворотники выключены." : "Сигнал поворота изменён.");
+        SendClientMessage(playerid, COLOR_ORANGE, value == TURN_SIGNAL_NONE ? "ГЏГ®ГўГ®Г°Г®ГІГ­ГЁГЄГЁ ГўГ»ГЄГ«ГѕГ·ГҐГ­Г»." : "Г‘ГЁГЈГ­Г Г« ГЇГ®ГўГ®Г°Г®ГІГ  ГЁГ§Г¬ГҐГ­ВёГ­.");
         return 1;
     }
     if (!strcmp(cmd, "/engine", true) || !strcmp(cmd, "/lights", true) || !strcmp(cmd, "/lock", true))
     {
-        if (GetPlayerState(playerid) != PLAYER_STATE_DRIVER) return SendClientMessage(playerid, COLOR_RED, "Вы должны быть водителем.");
+        if (GetPlayerState(playerid) != PLAYER_STATE_DRIVER) return SendClientMessage(playerid, COLOR_RED, "Г‚Г» Г¤Г®Г«Г¦Г­Г» ГЎГ»ГІГј ГўГ®Г¤ГЁГІГҐГ«ГҐГ¬.");
         new vehicleid = GetPlayerVehicleID(playerid);
         if (!gVehicleFuelReady[vehicleid]) SetVehicleFuel(vehicleid, 100.0);
         new engine, lights, alarm, doors, bonnet, boot, objective;
         GetVehicleParamsEx(vehicleid, engine, lights, alarm, doors, bonnet, boot, objective);
         if (!strcmp(cmd, "/engine", true))
         {
-            if (engine != VEHICLE_PARAMS_ON && gVehicleFuel[vehicleid] <= 0.0) return SendClientMessage(playerid, COLOR_RED, "Нет топлива.");
+            if (engine != VEHICLE_PARAMS_ON && gVehicleFuel[vehicleid] <= 0.0) return SendClientMessage(playerid, COLOR_RED, "ГЌГҐГІ ГІГ®ГЇГ«ГЁГўГ .");
             engine = (engine == VEHICLE_PARAMS_ON) ? VEHICLE_PARAMS_OFF : VEHICLE_PARAMS_ON;
             SetVehicleParamsEx(vehicleid, engine, lights, alarm, doors, bonnet, boot, objective);
-            return SendClientMessage(playerid, COLOR_ORANGE, engine == VEHICLE_PARAMS_ON ? "Двигатель запущен." : "Двигатель заглушён.");
+            return SendClientMessage(playerid, COLOR_ORANGE, engine == VEHICLE_PARAMS_ON ? "Г„ГўГЁГЈГ ГІГҐГ«Гј Г§Г ГЇГіГ№ГҐГ­." : "Г„ГўГЁГЈГ ГІГҐГ«Гј Г§Г ГЈГ«ГіГёВёГ­.");
         }
         if (!strcmp(cmd, "/lights", true))
         {
             lights = (lights == VEHICLE_PARAMS_ON) ? VEHICLE_PARAMS_OFF : VEHICLE_PARAMS_ON;
             SetVehicleParamsEx(vehicleid, engine, lights, alarm, doors, bonnet, boot, objective);
-            return SendClientMessage(playerid, COLOR_ORANGE, lights == VEHICLE_PARAMS_ON ? "Фары включены." : "Фары выключены.");
+            return SendClientMessage(playerid, COLOR_ORANGE, lights == VEHICLE_PARAMS_ON ? "Г”Г Г°Г» ГўГЄГ«ГѕГ·ГҐГ­Г»." : "Г”Г Г°Г» ГўГ»ГЄГ«ГѕГ·ГҐГ­Г».");
         }
         doors = (doors == VEHICLE_PARAMS_ON) ? VEHICLE_PARAMS_OFF : VEHICLE_PARAMS_ON;
         SetVehicleParamsEx(vehicleid, engine, lights, alarm, doors, bonnet, boot, objective);
-        return SendClientMessage(playerid, COLOR_ORANGE, doors == VEHICLE_PARAMS_ON ? "Автомобиль закрыт." : "Автомобиль открыт.");
+        return SendClientMessage(playerid, COLOR_ORANGE, doors == VEHICLE_PARAMS_ON ? "ГЂГўГІГ®Г¬Г®ГЎГЁГ«Гј Г§Г ГЄГ°Г»ГІ." : "ГЂГўГІГ®Г¬Г®ГЎГЁГ«Гј Г®ГІГЄГ°Г»ГІ.");
     }
     if (!strcmp(cmd, "/donate", true) || !strcmp(cmd, "/donateshop", true))
     {
@@ -2563,12 +2556,12 @@ public OnPlayerCommandText(playerid, cmdtext[])
 
     if (!strcmp(cmd, "/buycar", true))
     {
-        if (!gCarLicense[playerid]) return SendClientMessage(playerid, COLOR_RED, "Для покупки транспорта нужно водительское удостоверение: /license car.");
+        if (!gCarLicense[playerid]) return SendClientMessage(playerid, COLOR_RED, "Г„Г«Гї ГЇГ®ГЄГіГЇГЄГЁ ГІГ°Г Г­Г±ГЇГ®Г°ГІГ  Г­ГіГ¦Г­Г® ГўГ®Г¤ГЁГІГҐГ«ГјГ±ГЄГ®ГҐ ГіГ¤Г®Г±ГІГ®ГўГҐГ°ГҐГ­ГЁГҐ: /license car.");
         GetToken(cmdtext, index, arg1, sizeof(arg1));
         value = strval(arg1);
-        if (!strlen(arg1) || value < 400 || value > 611) return SendUsage(playerid, "Использование: /buycar [модель 400-611]");
+        if (!strlen(arg1) || value < 400 || value > 611) return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /buycar [Г¬Г®Г¤ГҐГ«Гј 400-611]");
         amount = 20000 + value * 500;
-        if (!RemovePlayerCash(playerid, amount)) return SendClientMessage(playerid, COLOR_RED, "Недостаточно денег для покупки этой модели.");
+        if (!RemovePlayerCash(playerid, amount)) return SendClientMessage(playerid, COLOR_RED, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® Г¤ГҐГ­ГҐГЈ Г¤Г«Гї ГЇГ®ГЄГіГЇГЄГЁ ГЅГІГ®Г© Г¬Г®Г¤ГҐГ«ГЁ.");
         new Float:x, Float:y, Float:z, Float:a;
         GetPlayerPos(playerid, x, y, z); GetPlayerFacingAngle(playerid, a);
         x += 3.0 * floatsin(-a, degrees);
@@ -2584,17 +2577,17 @@ public OnPlayerCommandText(playerid, cmdtext[])
         new bool:alreadySpawned = false;
         for (new vehicleid = 1; vehicleid < MAX_VEHICLES; vehicleid++)
             if (gVehicleOwnerAccount[vehicleid] == gAccountID[playerid]) alreadySpawned = true;
-        if (alreadySpawned) return SendClientMessage(playerid, COLOR_RED, "Ваш транспорт уже находится в мире. Сначала припаркуйте или уберите его.");
+        if (alreadySpawned) return SendClientMessage(playerid, COLOR_RED, "Г‚Г Гё ГІГ°Г Г­Г±ГЇГ®Г°ГІ ГіГ¦ГҐ Г­Г ГµГ®Г¤ГЁГІГ±Гї Гў Г¬ГЁГ°ГҐ. Г‘Г­Г Г·Г Г«Г  ГЇГ°ГЁГЇГ Г°ГЄГіГ©ГІГҐ ГЁГ«ГЁ ГіГЎГҐГ°ГЁГІГҐ ГҐГЈГ®.");
         mysql_format(g_SQL, query, sizeof(query), "SELECT `id`,`model`,`color1`,`color2`,`x`,`y`,`z`,`a`,`fuel`,`mileage`,COALESCE(`plate`, '') AS `plate` FROM `player_vehicles` WHERE `account_id`=%d ORDER BY `id` DESC LIMIT 1", gAccountID[playerid]);
         mysql_tquery(g_SQL, query, "OnVehicleSpawnLoaded", "ii", playerid, gSessionToken[playerid]);
         return 1;
     }
     if (!strcmp(cmd, "/carpark", true))
     {
-        if (GetPlayerState(playerid) != PLAYER_STATE_DRIVER) return SendClientMessage(playerid, COLOR_RED, "Вы должны находиться за рулём.");
+        if (GetPlayerState(playerid) != PLAYER_STATE_DRIVER) return SendClientMessage(playerid, COLOR_RED, "Г‚Г» Г¤Г®Г«Г¦Г­Г» Г­Г ГµГ®Г¤ГЁГІГјГ±Гї Г§Г  Г°ГіГ«ВёГ¬.");
         new vehicleid = GetPlayerVehicleID(playerid);
         if (gVehicleOwnerAccount[vehicleid] != gAccountID[playerid] || gVehicleOwnerDBID[vehicleid] <= 0)
-            return SendClientMessage(playerid, COLOR_RED, "Это не ваш личный транспорт.");
+            return SendClientMessage(playerid, COLOR_RED, "ГќГІГ® Г­ГҐ ГўГ Гё Г«ГЁГ·Г­Г»Г© ГІГ°Г Г­Г±ГЇГ®Г°ГІ.");
         new Float:x, Float:y, Float:z, Float:a;
         GetVehiclePos(vehicleid, x, y, z); GetVehicleZAngle(vehicleid, a);
         mysql_format(g_SQL, query, sizeof(query), "UPDATE `player_vehicles` SET `x`=%f,`y`=%f,`z`=%f,`a`=%f,`fuel`=%d WHERE `id`=%d AND `account_id`=%d",
@@ -2604,14 +2597,14 @@ public OnPlayerCommandText(playerid, cmdtext[])
         RemoveCustomVehiclePlate(vehicleid);
         DestroyVehicle(vehicleid);
         gVehicleOwnerAccount[vehicleid] = 0; gVehicleOwnerDBID[vehicleid] = 0; gVehicleOwnerPlayer[vehicleid] = INVALID_PLAYER_ID;
-        return SendClientMessage(playerid, COLOR_GREEN, "Транспорт сохранён в гараже.");
+        return SendClientMessage(playerid, COLOR_GREEN, "Г’Г°Г Г­Г±ГЇГ®Г°ГІ Г±Г®ГµГ°Г Г­ВёГ­ Гў ГЈГ Г°Г Г¦ГҐ.");
     }
     if (!strcmp(cmd, "/carsell", true))
     {
-        if (GetPlayerState(playerid) != PLAYER_STATE_DRIVER) return SendClientMessage(playerid, COLOR_RED, "Вы должны находиться за рулём своего транспорта.");
+        if (GetPlayerState(playerid) != PLAYER_STATE_DRIVER) return SendClientMessage(playerid, COLOR_RED, "Г‚Г» Г¤Г®Г«Г¦Г­Г» Г­Г ГµГ®Г¤ГЁГІГјГ±Гї Г§Г  Г°ГіГ«ВёГ¬ Г±ГўГ®ГҐГЈГ® ГІГ°Г Г­Г±ГЇГ®Г°ГІГ .");
         new vehicleid = GetPlayerVehicleID(playerid);
         if (gVehicleOwnerAccount[vehicleid] != gAccountID[playerid] || gVehicleOwnerDBID[vehicleid] <= 0)
-            return SendClientMessage(playerid, COLOR_RED, "Это не ваш личный транспорт.");
+            return SendClientMessage(playerid, COLOR_RED, "ГќГІГ® Г­ГҐ ГўГ Гё Г«ГЁГ·Г­Г»Г© ГІГ°Г Г­Г±ГЇГ®Г°ГІ.");
         value = GetVehicleModel(vehicleid);
         amount = (20000 + value * 500) / 2;
         mysql_format(g_SQL, query, sizeof(query), "DELETE FROM `player_vehicles` WHERE `id`=%d AND `account_id`=%d", gVehicleOwnerDBID[vehicleid], gAccountID[playerid]);
@@ -2619,42 +2612,42 @@ public OnPlayerCommandText(playerid, cmdtext[])
         AddPlayerCash(playerid, amount); SaveCharacter(playerid);
         RemovePlayerFromVehicle(playerid); RemoveCustomVehiclePlate(vehicleid); DestroyVehicle(vehicleid);
         gVehicleOwnerAccount[vehicleid] = 0; gVehicleOwnerDBID[vehicleid] = 0; gVehicleOwnerPlayer[vehicleid] = INVALID_PLAYER_ID;
-        format(message, sizeof(message), "Транспорт продан государству за $%d.", amount);
+        format(message, sizeof(message), "Г’Г°Г Г­Г±ГЇГ®Г°ГІ ГЇГ°Г®Г¤Г Г­ ГЈГ®Г±ГіГ¤Г Г°Г±ГІГўГі Г§Г  $%d.", amount);
         return SendClientMessage(playerid, COLOR_GREEN, message);
     }
 
     if (!strcmp(cmd, "/nitro", true))
     {
-        if (GetPlayerState(playerid) != PLAYER_STATE_DRIVER) return SendClientMessage(playerid, COLOR_RED, "Вы должны быть водителем.");
+        if (GetPlayerState(playerid) != PLAYER_STATE_DRIVER) return SendClientMessage(playerid, COLOR_RED, "Г‚Г» Г¤Г®Г«Г¦Г­Г» ГЎГ»ГІГј ГўГ®Г¤ГЁГІГҐГ«ГҐГ¬.");
         new vehicleid = GetPlayerVehicleID(playerid);
-        if (gVehicleNitro[vehicleid]) return SendClientMessage(playerid, COLOR_RED, "Нитро уже установлено.");
-        if (!RemovePlayerCash(playerid, 5000)) return SendClientMessage(playerid, COLOR_RED, "Установка нитро стоит $5,000.");
+        if (gVehicleNitro[vehicleid]) return SendClientMessage(playerid, COLOR_RED, "ГЌГЁГІГ°Г® ГіГ¦ГҐ ГіГ±ГІГ Г­Г®ГўГ«ГҐГ­Г®.");
+        if (!RemovePlayerCash(playerid, 5000)) return SendClientMessage(playerid, COLOR_RED, "Г“Г±ГІГ Г­Г®ГўГЄГ  Г­ГЁГІГ°Г® Г±ГІГ®ГЁГІ $5,000.");
         AddVehicleComponent(vehicleid, 1010);
         gVehicleNitro[vehicleid] = true;
         SaveCharacter(playerid);
-        return SendClientMessage(playerid, COLOR_GREEN, "Нитро x10 установлено за $5,000.");
+        return SendClientMessage(playerid, COLOR_GREEN, "ГЌГЁГІГ°Г® x10 ГіГ±ГІГ Г­Г®ГўГ«ГҐГ­Г® Г§Г  $5,000.");
     }
     if (!strcmp(cmd, "/fuel", true))
     {
-        if (!IsPlayerInAnyVehicle(playerid)) return SendClientMessage(playerid, COLOR_RED, "Сначала сядьте в транспорт.");
+        if (!IsPlayerInAnyVehicle(playerid)) return SendClientMessage(playerid, COLOR_RED, "Г‘Г­Г Г·Г Г«Г  Г±ГїГ¤ГјГІГҐ Гў ГІГ°Г Г­Г±ГЇГ®Г°ГІ.");
         new vehicleid = GetPlayerVehicleID(playerid);
         if (!gVehicleFuelReady[vehicleid]) SetVehicleFuel(vehicleid, 100.0);
-        format(message, sizeof(message), "Топливо: %.0f/100.", gVehicleFuel[vehicleid]);
+        format(message, sizeof(message), "Г’Г®ГЇГ«ГЁГўГ®: %.0f/100.", gVehicleFuel[vehicleid]);
         SendClientMessage(playerid, COLOR_ORANGE, message);
         return 1;
     }
     if (!strcmp(cmd, "/refuel", true))
     {
         if (!IsPlayerInAnyVehicle(playerid) || GetPlayerState(playerid) != PLAYER_STATE_DRIVER)
-            return SendClientMessage(playerid, COLOR_RED, "Заправлять транспорт может только водитель.");
+            return SendClientMessage(playerid, COLOR_RED, "Г‡Г ГЇГ°Г ГўГ«ГїГІГј ГІГ°Г Г­Г±ГЇГ®Г°ГІ Г¬Г®Г¦ГҐГІ ГІГ®Г«ГјГЄГ® ГўГ®Г¤ГЁГІГҐГ«Гј.");
         new vehicleid = GetPlayerVehicleID(playerid);
         if (!gVehicleFuelReady[vehicleid]) SetVehicleFuel(vehicleid, 100.0);
         amount = floatround((100.0 - gVehicleFuel[vehicleid]) * 10.0);
-        if (amount <= 0) return SendClientMessage(playerid, COLOR_GREEN, "Бак уже полный.");
-        if (!RemovePlayerCash(playerid, amount)) return SendClientMessage(playerid, COLOR_RED, "Недостаточно наличных для полной заправки.");
+        if (amount <= 0) return SendClientMessage(playerid, COLOR_GREEN, "ГЃГ ГЄ ГіГ¦ГҐ ГЇГ®Г«Г­Г»Г©.");
+        if (!RemovePlayerCash(playerid, amount)) return SendClientMessage(playerid, COLOR_RED, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® Г­Г Г«ГЁГ·Г­Г»Гµ Г¤Г«Гї ГЇГ®Г«Г­Г®Г© Г§Г ГЇГ°Г ГўГЄГЁ.");
         SetVehicleFuel(vehicleid, 100.0);
         SaveCharacter(playerid);
-        format(message, sizeof(message), "Транспорт заправлен. Списано $%d.", amount);
+        format(message, sizeof(message), "Г’Г°Г Г­Г±ГЇГ®Г°ГІ Г§Г ГЇГ°Г ГўГ«ГҐГ­. Г‘ГЇГЁГ±Г Г­Г® $%d.", amount);
         SendClientMessage(playerid, COLOR_GREEN, message);
         return 1;
     }
@@ -2662,18 +2655,18 @@ public OnPlayerCommandText(playerid, cmdtext[])
     // ------------------------- ECONOMY / INVENTORY -------------------------
     if (!strcmp(cmd, "/stats", true))
     {
-        format(message, sizeof(message), "ID аккаунта: %d | Наличные: $%d | Банк: $%d | Уровень: %d | Опыт: %d/%d", gAccountID[playerid], gCash[playerid], gBank[playerid], gLevel[playerid], gExperience[playerid], gLevel[playerid] * 100);
+        format(message, sizeof(message), "ID Г ГЄГЄГ ГіГ­ГІГ : %d | ГЌГ Г«ГЁГ·Г­Г»ГҐ: $%d | ГЃГ Г­ГЄ: $%d | Г“Г°Г®ГўГҐГ­Гј: %d | ГЋГЇГ»ГІ: %d/%d", gAccountID[playerid], gCash[playerid], gBank[playerid], gLevel[playerid], gExperience[playerid], gLevel[playerid] * 100);
         SendClientMessage(playerid, COLOR_ORANGE, message);
         format(message, sizeof(message), "\xc4\xee\xed\xe0\xf2\x2d\xee\xf7\xea\xe8: %d", gDonate[playerid]);
         SendClientMessage(playerid, COLOR_ORANGE, message);
-        format(message, sizeof(message), "Фракция: %d (ранг %d) | Работа: %d | Админ: %d | Голод: %d | Жажда: %d", gFaction[playerid], gFactionRank[playerid], gJob[playerid], gAdmin[playerid], gHunger[playerid], gThirst[playerid]);
+        format(message, sizeof(message), "Г”Г°Г ГЄГ¶ГЁГї: %d (Г°Г Г­ГЈ %d) | ГђГ ГЎГ®ГІГ : %d | ГЂГ¤Г¬ГЁГ­: %d | ГѓГ®Г«Г®Г¤: %d | Г†Г Г¦Г¤Г : %d", gFaction[playerid], gFactionRank[playerid], gJob[playerid], gAdmin[playerid], gHunger[playerid], gThirst[playerid]);
         SendClientMessage(playerid, COLOR_ORANGE, message);
         return 1;
     }
     if (!strcmp(cmd, "/save", true))
     {
         SaveCharacter(playerid);
-        SendClientMessage(playerid, COLOR_GREEN, "Данные персонажа отправлены на сохранение.");
+        SendClientMessage(playerid, COLOR_GREEN, "Г„Г Г­Г­Г»ГҐ ГЇГҐГ°Г±Г®Г­Г Г¦Г  Г®ГІГЇГ°Г ГўГ«ГҐГ­Г» Г­Г  Г±Г®ГµГ°Г Г­ГҐГ­ГЁГҐ.");
         return 1;
     }
     if (!strcmp(cmd, "/pay", true))
@@ -2681,19 +2674,19 @@ public OnPlayerCommandText(playerid, cmdtext[])
         GetToken(cmdtext, index, arg1, sizeof(arg1));
         GetToken(cmdtext, index, arg2, sizeof(arg2));
         targetid = strval(arg1); amount = strval(arg2);
-        if (!strlen(arg1) || !strlen(arg2) || amount <= 0) return SendUsage(playerid, "Использование: /pay [id] [сумма]");
+        if (!strlen(arg1) || !strlen(arg2) || amount <= 0) return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /pay [id] [Г±ГіГ¬Г¬Г ]");
         if (targetid < 0 || targetid >= MAX_PLAYERS || !IsValidLoggedPlayer(targetid) || targetid == playerid)
-            return SendClientMessage(playerid, COLOR_RED, "Игрок не найден.");
+            return SendClientMessage(playerid, COLOR_RED, "Г€ГЈГ°Г®ГЄ Г­ГҐ Г­Г Г©Г¤ГҐГ­.");
         if (GetPlayerVirtualWorld(targetid) != GetPlayerVirtualWorld(playerid) || GetPlayerInterior(targetid) != GetPlayerInterior(playerid))
-            return SendClientMessage(playerid, COLOR_RED, "Игрок слишком далеко.");
+            return SendClientMessage(playerid, COLOR_RED, "Г€ГЈГ°Г®ГЄ Г±Г«ГЁГёГЄГ®Г¬ Г¤Г Г«ГҐГЄГ®.");
         new Float:px, Float:py, Float:pz;
         GetPlayerPos(playerid, px, py, pz);
-        if (GetPlayerDistanceFromPoint(targetid, px, py, pz) > 3.0) return SendClientMessage(playerid, COLOR_RED, "Игрок слишком далеко.");
-        if (!RemovePlayerCash(playerid, amount)) return SendClientMessage(playerid, COLOR_RED, "Недостаточно наличных.");
-        if (!AddPlayerCash(targetid, amount)) { AddPlayerCash(playerid, amount); return SendClientMessage(playerid, COLOR_RED, "Нельзя передать такую сумму."); }
-        format(message, sizeof(message), "Вы передали игроку %d сумму $%d.", targetid, amount);
+        if (GetPlayerDistanceFromPoint(targetid, px, py, pz) > 3.0) return SendClientMessage(playerid, COLOR_RED, "Г€ГЈГ°Г®ГЄ Г±Г«ГЁГёГЄГ®Г¬ Г¤Г Г«ГҐГЄГ®.");
+        if (!RemovePlayerCash(playerid, amount)) return SendClientMessage(playerid, COLOR_RED, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® Г­Г Г«ГЁГ·Г­Г»Гµ.");
+        if (!AddPlayerCash(targetid, amount)) { AddPlayerCash(playerid, amount); return SendClientMessage(playerid, COLOR_RED, "ГЌГҐГ«ГјГ§Гї ГЇГҐГ°ГҐГ¤Г ГІГј ГІГ ГЄГіГѕ Г±ГіГ¬Г¬Гі."); }
+        format(message, sizeof(message), "Г‚Г» ГЇГҐГ°ГҐГ¤Г Г«ГЁ ГЁГЈГ°Г®ГЄГі %d Г±ГіГ¬Г¬Гі $%d.", targetid, amount);
         SendClientMessage(playerid, COLOR_GREEN, message);
-        format(message, sizeof(message), "%s передал вам $%d.", name, amount);
+        format(message, sizeof(message), "%s ГЇГҐГ°ГҐГ¤Г Г« ГўГ Г¬ $%d.", name, amount);
         SendClientMessage(targetid, COLOR_GREEN, message);
         SaveCharacter(playerid); SaveCharacter(targetid);
         return 1;
@@ -2701,20 +2694,20 @@ public OnPlayerCommandText(playerid, cmdtext[])
     if (!strcmp(cmd, "/deposit", true) || !strcmp(cmd, "/withdraw", true))
     {
         GetToken(cmdtext, index, arg1, sizeof(arg1)); amount = strval(arg1);
-        if (!strlen(arg1) || amount <= 0) return SendUsage(playerid, "Использование: /deposit [сумма] или /withdraw [сумма]");
+        if (!strlen(arg1) || amount <= 0) return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /deposit [Г±ГіГ¬Г¬Г ] ГЁГ«ГЁ /withdraw [Г±ГіГ¬Г¬Г ]");
         if (!strcmp(cmd, "/deposit", true))
         {
-            if (!RemovePlayerCash(playerid, amount)) return SendClientMessage(playerid, COLOR_RED, "Недостаточно наличных.");
-            if (gBank[playerid] > 2000000000 - amount) { AddPlayerCash(playerid, amount); return SendClientMessage(playerid, COLOR_RED, "Превышен лимит счёта."); }
+            if (!RemovePlayerCash(playerid, amount)) return SendClientMessage(playerid, COLOR_RED, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® Г­Г Г«ГЁГ·Г­Г»Гµ.");
+            if (gBank[playerid] > 2000000000 - amount) { AddPlayerCash(playerid, amount); return SendClientMessage(playerid, COLOR_RED, "ГЏГ°ГҐГўГ»ГёГҐГ­ Г«ГЁГ¬ГЁГІ Г±Г·ВёГІГ ."); }
             gBank[playerid] += amount;
-            SendClientMessage(playerid, COLOR_GREEN, "Деньги внесены на банковский счёт.");
+            SendClientMessage(playerid, COLOR_GREEN, "Г„ГҐГ­ГјГЈГЁ ГўГ­ГҐГ±ГҐГ­Г» Г­Г  ГЎГ Г­ГЄГ®ГўГ±ГЄГЁГ© Г±Г·ВёГІ.");
         }
         else
         {
-            if (gBank[playerid] < amount) return SendClientMessage(playerid, COLOR_RED, "Недостаточно средств на счёте.");
-            if (gCash[playerid] > 2000000000 - amount) return SendClientMessage(playerid, COLOR_RED, "Превышен лимит наличных.");
+            if (gBank[playerid] < amount) return SendClientMessage(playerid, COLOR_RED, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® Г±Г°ГҐГ¤Г±ГІГў Г­Г  Г±Г·ВёГІГҐ.");
+            if (gCash[playerid] > 2000000000 - amount) return SendClientMessage(playerid, COLOR_RED, "ГЏГ°ГҐГўГ»ГёГҐГ­ Г«ГЁГ¬ГЁГІ Г­Г Г«ГЁГ·Г­Г»Гµ.");
             gBank[playerid] -= amount; AddPlayerCash(playerid, amount);
-            SendClientMessage(playerid, COLOR_GREEN, "Деньги сняты со счёта.");
+            SendClientMessage(playerid, COLOR_GREEN, "Г„ГҐГ­ГјГЈГЁ Г±Г­ГїГІГ» Г±Г® Г±Г·ВёГІГ .");
         }
         SaveCharacter(playerid);
         return 1;
@@ -2738,16 +2731,16 @@ public OnPlayerCommandText(playerid, cmdtext[])
     {
         GetToken(cmdtext, index, arg1, sizeof(arg1));
         GetToken(cmdtext, index, arg2, sizeof(arg2)); amount = strval(arg2);
-        if (!strlen(arg1) || amount < 1 || amount > 20) return SendUsage(playerid, "Использование: /buyitem [water/food/repairkit] [количество]");
+        if (!strlen(arg1) || amount < 1 || amount > 20) return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /buyitem [water/food/repairkit] [ГЄГ®Г«ГЁГ·ГҐГ±ГІГўГ®]");
         new itemid, price;
         if (!strcmp(arg1, "water", true)) { itemid = ITEM_WATER; price = 50; }
         else if (!strcmp(arg1, "food", true)) { itemid = ITEM_FOOD; price = 100; }
         else if (!strcmp(arg1, "repairkit", true)) { itemid = ITEM_REPAIR_KIT; price = 1000; }
-        else return SendUsage(playerid, "Предметы: water, food, repairkit.");
-        if (amount > 2000000000 / price || !RemovePlayerCash(playerid, price * amount)) return SendClientMessage(playerid, COLOR_RED, "Недостаточно наличных.");
-        if (!AddItem(playerid, itemid, amount)) { AddPlayerCash(playerid, price * amount); return SendClientMessage(playerid, COLOR_RED, "Инвентарь заполнен."); }
+        else return SendUsage(playerid, "ГЏГ°ГҐГ¤Г¬ГҐГІГ»: water, food, repairkit.");
+        if (amount > 2000000000 / price || !RemovePlayerCash(playerid, price * amount)) return SendClientMessage(playerid, COLOR_RED, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® Г­Г Г«ГЁГ·Г­Г»Гµ.");
+        if (!AddItem(playerid, itemid, amount)) { AddPlayerCash(playerid, price * amount); return SendClientMessage(playerid, COLOR_RED, "Г€Г­ГўГҐГ­ГІГ Г°Гј Г§Г ГЇГ®Г«Г­ГҐГ­."); }
         SaveCharacter(playerid);
-        format(message, sizeof(message), "Покупка выполнена. Списано $%d.", price * amount);
+        format(message, sizeof(message), "ГЏГ®ГЄГіГЇГЄГ  ГўГ»ГЇГ®Г«Г­ГҐГ­Г . Г‘ГЇГЁГ±Г Г­Г® $%d.", price * amount);
         SendClientMessage(playerid, COLOR_GREEN, message);
         return 1;
     }
@@ -2758,68 +2751,68 @@ public OnPlayerCommandText(playerid, cmdtext[])
         GetToken(cmdtext, index, arg1, sizeof(arg1));
         if (!strcmp(arg1, "car", true))
         {
-            if (gCarLicense[playerid]) return SendClientMessage(playerid, COLOR_GREEN, "Водительское удостоверение уже есть.");
-            if (!RemovePlayerCash(playerid, 5000)) return SendClientMessage(playerid, COLOR_RED, "Автошкола стоит $5,000.");
+            if (gCarLicense[playerid]) return SendClientMessage(playerid, COLOR_GREEN, "Г‚Г®Г¤ГЁГІГҐГ«ГјГ±ГЄГ®ГҐ ГіГ¤Г®Г±ГІГ®ГўГҐГ°ГҐГ­ГЁГҐ ГіГ¦ГҐ ГҐГ±ГІГј.");
+            if (!RemovePlayerCash(playerid, 5000)) return SendClientMessage(playerid, COLOR_RED, "ГЂГўГІГ®ГёГЄГ®Г«Г  Г±ГІГ®ГЁГІ $5,000.");
             gCarLicense[playerid] = 1; SaveCharacter(playerid);
-            return SendClientMessage(playerid, COLOR_GREEN, "Водительское удостоверение получено.");
+            return SendClientMessage(playerid, COLOR_GREEN, "Г‚Г®Г¤ГЁГІГҐГ«ГјГ±ГЄГ®ГҐ ГіГ¤Г®Г±ГІГ®ГўГҐГ°ГҐГ­ГЁГҐ ГЇГ®Г«ГіГ·ГҐГ­Г®.");
         }
         if (!strcmp(arg1, "weapon", true))
         {
-            if (gWeaponLicense[playerid]) return SendClientMessage(playerid, COLOR_GREEN, "Лицензия на оружие уже есть.");
-            if (!RemovePlayerCash(playerid, 15000)) return SendClientMessage(playerid, COLOR_RED, "Лицензия стоит $15,000.");
+            if (gWeaponLicense[playerid]) return SendClientMessage(playerid, COLOR_GREEN, "Г‹ГЁГ¶ГҐГ­Г§ГЁГї Г­Г  Г®Г°ГіГ¦ГЁГҐ ГіГ¦ГҐ ГҐГ±ГІГј.");
+            if (!RemovePlayerCash(playerid, 15000)) return SendClientMessage(playerid, COLOR_RED, "Г‹ГЁГ¶ГҐГ­Г§ГЁГї Г±ГІГ®ГЁГІ $15,000.");
             gWeaponLicense[playerid] = 1; SaveCharacter(playerid);
-            return SendClientMessage(playerid, COLOR_GREEN, "Лицензия на оружие получена.");
+            return SendClientMessage(playerid, COLOR_GREEN, "Г‹ГЁГ¶ГҐГ­Г§ГЁГї Г­Г  Г®Г°ГіГ¦ГЁГҐ ГЇГ®Г«ГіГ·ГҐГ­Г .");
         }
-        return SendUsage(playerid, "Использование: /license [car/weapon]");
+        return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /license [car/weapon]");
     }
     if (!strcmp(cmd, "/job", true))
     {
         switch (gJob[playerid])
         {
-            case 0: SendClientMessage(playerid, COLOR_ORANGE, "Вы безработный. Доступные работы: farmer, trucker, taxi, mechanic. Выберите /jobset.");
-            case 1: SendClientMessage(playerid, COLOR_ORANGE, "Работа: фермер. Используйте /work для выполнения смены.");
-            case 2: SendClientMessage(playerid, COLOR_ORANGE, "Работа: дальнобойщик. Используйте /work для выполнения смены.");
-            case 3: SendClientMessage(playerid, COLOR_ORANGE, "Работа: таксист. Используйте /work для выполнения смены.");
-            case 4: SendClientMessage(playerid, COLOR_ORANGE, "Работа: механик. Используйте /work для выполнения смены.");
-            default: SendClientMessage(playerid, COLOR_RED, "Неизвестная работа. Обратитесь к администрации.");
+            case 0: SendClientMessage(playerid, COLOR_ORANGE, "Г‚Г» ГЎГҐГ§Г°Г ГЎГ®ГІГ­Г»Г©. Г„Г®Г±ГІГіГЇГ­Г»ГҐ Г°Г ГЎГ®ГІГ»: farmer, trucker, taxi, mechanic. Г‚Г»ГЎГҐГ°ГЁГІГҐ /jobset.");
+            case 1: SendClientMessage(playerid, COLOR_ORANGE, "ГђГ ГЎГ®ГІГ : ГґГҐГ°Г¬ГҐГ°. Г€Г±ГЇГ®Г«ГјГ§ГіГ©ГІГҐ /work Г¤Г«Гї ГўГ»ГЇГ®Г«Г­ГҐГ­ГЁГї Г±Г¬ГҐГ­Г».");
+            case 2: SendClientMessage(playerid, COLOR_ORANGE, "ГђГ ГЎГ®ГІГ : Г¤Г Г«ГјГ­Г®ГЎГ®Г©Г№ГЁГЄ. Г€Г±ГЇГ®Г«ГјГ§ГіГ©ГІГҐ /work Г¤Г«Гї ГўГ»ГЇГ®Г«Г­ГҐГ­ГЁГї Г±Г¬ГҐГ­Г».");
+            case 3: SendClientMessage(playerid, COLOR_ORANGE, "ГђГ ГЎГ®ГІГ : ГІГ ГЄГ±ГЁГ±ГІ. Г€Г±ГЇГ®Г«ГјГ§ГіГ©ГІГҐ /work Г¤Г«Гї ГўГ»ГЇГ®Г«Г­ГҐГ­ГЁГї Г±Г¬ГҐГ­Г».");
+            case 4: SendClientMessage(playerid, COLOR_ORANGE, "ГђГ ГЎГ®ГІГ : Г¬ГҐГµГ Г­ГЁГЄ. Г€Г±ГЇГ®Г«ГјГ§ГіГ©ГІГҐ /work Г¤Г«Гї ГўГ»ГЇГ®Г«Г­ГҐГ­ГЁГї Г±Г¬ГҐГ­Г».");
+            default: SendClientMessage(playerid, COLOR_RED, "ГЌГҐГЁГ§ГўГҐГ±ГІГ­Г Гї Г°Г ГЎГ®ГІГ . ГЋГЎГ°Г ГІГЁГІГҐГ±Гј ГЄ Г Г¤Г¬ГЁГ­ГЁГ±ГІГ°Г Г¶ГЁГЁ.");
         }
         return 1;
     }
     if (!strcmp(cmd, "/jobset", true))
     {
-        if (gJob[playerid] != 0) return SendClientMessage(playerid, COLOR_RED, "Сначала увольтесь через /quitjob.");
+        if (gJob[playerid] != 0) return SendClientMessage(playerid, COLOR_RED, "Г‘Г­Г Г·Г Г«Г  ГіГўГ®Г«ГјГІГҐГ±Гј Г·ГҐГ°ГҐГ§ /quitjob.");
         GetToken(cmdtext, index, arg1, sizeof(arg1));
         if (!strcmp(arg1, "farmer", true)) gJob[playerid] = 1;
         else if (!strcmp(arg1, "trucker", true)) gJob[playerid] = 2;
         else if (!strcmp(arg1, "taxi", true)) gJob[playerid] = 3;
         else if (!strcmp(arg1, "mechanic", true)) gJob[playerid] = 4;
-        else return SendUsage(playerid, "Использование: /jobset [farmer/trucker/taxi/mechanic]");
+        else return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /jobset [farmer/trucker/taxi/mechanic]");
         SaveCharacter(playerid);
-        return SendClientMessage(playerid, COLOR_GREEN, "Вы устроились на работу. Используйте /work.");
+        return SendClientMessage(playerid, COLOR_GREEN, "Г‚Г» ГіГ±ГІГ°Г®ГЁГ«ГЁГ±Гј Г­Г  Г°Г ГЎГ®ГІГі. Г€Г±ГЇГ®Г«ГјГ§ГіГ©ГІГҐ /work.");
     }
     if (!strcmp(cmd, "/quitjob", true))
     {
-        if (gJob[playerid] == 0) return SendClientMessage(playerid, COLOR_RED, "Вы нигде не работаете.");
+        if (gJob[playerid] == 0) return SendClientMessage(playerid, COLOR_RED, "Г‚Г» Г­ГЁГЈГ¤ГҐ Г­ГҐ Г°Г ГЎГ®ГІГ ГҐГІГҐ.");
         gJob[playerid] = 0; SaveCharacter(playerid);
-        return SendClientMessage(playerid, COLOR_GREEN, "Вы уволились.");
+        return SendClientMessage(playerid, COLOR_GREEN, "Г‚Г» ГіГўГ®Г«ГЁГ«ГЁГ±Гј.");
     }
     if (!strcmp(cmd, "/work", true))
     {
-        if (gJob[playerid] == 0) return SendClientMessage(playerid, COLOR_RED, "Сначала устройтесь на работу: /jobset.");
+        if (gJob[playerid] == 0) return SendClientMessage(playerid, COLOR_RED, "Г‘Г­Г Г·Г Г«Г  ГіГ±ГІГ°Г®Г©ГІГҐГ±Гј Г­Г  Г°Г ГЎГ®ГІГі: /jobset.");
         new now = GetTickCount();
-        if (gLastWorkTick[playerid] != 0 && now - gLastWorkTick[playerid] < 60000) return SendClientMessage(playerid, COLOR_RED, "Следующая смена будет доступна через минуту.");
+        if (gLastWorkTick[playerid] != 0 && now - gLastWorkTick[playerid] < 60000) return SendClientMessage(playerid, COLOR_RED, "Г‘Г«ГҐГ¤ГіГѕГ№Г Гї Г±Г¬ГҐГ­Г  ГЎГіГ¤ГҐГІ Г¤Г®Г±ГІГіГЇГ­Г  Г·ГҐГ°ГҐГ§ Г¬ГЁГ­ГіГІГі.");
         gLastWorkTick[playerid] = now;
         new salary = 500 + gJob[playerid] * 150;
-        if (!AddPlayerCash(playerid, salary)) return SendClientMessage(playerid, COLOR_RED, "Достигнут лимит наличных.");
+        if (!AddPlayerCash(playerid, salary)) return SendClientMessage(playerid, COLOR_RED, "Г„Г®Г±ГІГЁГЈГ­ГіГІ Г«ГЁГ¬ГЁГІ Г­Г Г«ГЁГ·Г­Г»Гµ.");
         gExperience[playerid] += 10;
         if (gExperience[playerid] >= gLevel[playerid] * 100)
         {
             gExperience[playerid] -= gLevel[playerid] * 100;
             gLevel[playerid]++;
-            format(message, sizeof(message), "Вы повысили уровень до %d.", gLevel[playerid]);
+            format(message, sizeof(message), "Г‚Г» ГЇГ®ГўГ»Г±ГЁГ«ГЁ ГіГ°Г®ГўГҐГ­Гј Г¤Г® %d.", gLevel[playerid]);
             SendClientMessage(playerid, COLOR_YELLOW, message);
         }
-        format(message, sizeof(message), "Смена завершена. Зарплата: $%d. Получено 10 опыта.", salary);
+        format(message, sizeof(message), "Г‘Г¬ГҐГ­Г  Г§Г ГўГҐГ°ГёГҐГ­Г . Г‡Г Г°ГЇГ«Г ГІГ : $%d. ГЏГ®Г«ГіГ·ГҐГ­Г® 10 Г®ГЇГ»ГІГ .", salary);
         SendClientMessage(playerid, COLOR_GREEN, message);
         SaveCharacter(playerid);
         return 1;
@@ -2828,48 +2821,48 @@ public OnPlayerCommandText(playerid, cmdtext[])
     // ------------------------- FACTIONS ------------------------------------
     if (!strcmp(cmd, "/f", true) || !strcmp(cmd, "/factionchat", true))
     {
-        if (gFaction[playerid] <= 0) return SendClientMessage(playerid, COLOR_RED, "Вы не состоите во фракции.");
+        if (gFaction[playerid] <= 0) return SendClientMessage(playerid, COLOR_RED, "Г‚Г» Г­ГҐ Г±Г®Г±ГІГ®ГЁГІГҐ ГўГ® ГґГ°Г ГЄГ¶ГЁГЁ.");
         GetRemaining(cmdtext, index, args, sizeof(args));
-        if (!strlen(args)) return SendUsage(playerid, "Использование: /f [текст]");
+        if (!strlen(args)) return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /f [ГІГҐГЄГ±ГІ]");
         if (!ChatCooldown(playerid)) return 1;
-        format(message, sizeof(message), "{6CAEFF}[F] %s (ранг %d): %s", name, gFactionRank[playerid], args);
+        format(message, sizeof(message), "{6CAEFF}[F] %s (Г°Г Г­ГЈ %d): %s", name, gFactionRank[playerid], args);
         for (new i = 0; i < MAX_PLAYERS; i++)
             if (IsValidLoggedPlayer(i) && gFaction[i] == gFaction[playerid]) SendClientMessage(i, COLOR_BLUE, message);
         return 1;
     }
     if (!strcmp(cmd, "/finvite", true))
     {
-        if (gFaction[playerid] <= 0 || gFactionRank[playerid] < 5) return SendClientMessage(playerid, COLOR_RED, "Недостаточно прав во фракции.");
+        if (gFaction[playerid] <= 0 || gFactionRank[playerid] < 5) return SendClientMessage(playerid, COLOR_RED, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® ГЇГ°Г Гў ГўГ® ГґГ°Г ГЄГ¶ГЁГЁ.");
         GetToken(cmdtext, index, arg1, sizeof(arg1)); targetid = strval(arg1);
-        if (!strlen(arg1) || targetid < 0 || targetid >= MAX_PLAYERS || !IsValidLoggedPlayer(targetid)) return SendUsage(playerid, "Использование: /finvite [id]");
-        if (gFaction[targetid] != 0) return SendClientMessage(playerid, COLOR_RED, "Игрок уже состоит во фракции.");
+        if (!strlen(arg1) || targetid < 0 || targetid >= MAX_PLAYERS || !IsValidLoggedPlayer(targetid)) return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /finvite [id]");
+        if (gFaction[targetid] != 0) return SendClientMessage(playerid, COLOR_RED, "Г€ГЈГ°Г®ГЄ ГіГ¦ГҐ Г±Г®Г±ГІГ®ГЁГІ ГўГ® ГґГ°Г ГЄГ¶ГЁГЁ.");
         gFaction[targetid] = gFaction[playerid];
         gFactionRank[targetid] = 1;
         mysql_format(g_SQL, query, sizeof(query), "UPDATE `accounts` SET `faction_id`=%d,`faction_rank`=1 WHERE `id`=%d", gFaction[targetid], gAccountID[targetid]);
         mysql_tquery(g_SQL, query);
         SaveCharacter(targetid);
-        SendClientMessage(targetid, COLOR_GREEN, "Вас приняли во фракцию.");
-        return SendClientMessage(playerid, COLOR_GREEN, "Игрок принят во фракцию.");
+        SendClientMessage(targetid, COLOR_GREEN, "Г‚Г Г± ГЇГ°ГЁГ­ГїГ«ГЁ ГўГ® ГґГ°Г ГЄГ¶ГЁГѕ.");
+        return SendClientMessage(playerid, COLOR_GREEN, "Г€ГЈГ°Г®ГЄ ГЇГ°ГЁГ­ГїГІ ГўГ® ГґГ°Г ГЄГ¶ГЁГѕ.");
     }
     if (!strcmp(cmd, "/fleave", true))
     {
-        if (gFaction[playerid] == 0) return SendClientMessage(playerid, COLOR_RED, "Вы не состоите во фракции.");
+        if (gFaction[playerid] == 0) return SendClientMessage(playerid, COLOR_RED, "Г‚Г» Г­ГҐ Г±Г®Г±ГІГ®ГЁГІГҐ ГўГ® ГґГ°Г ГЄГ¶ГЁГЁ.");
         gFaction[playerid] = 0; gFactionRank[playerid] = 0; SaveCharacter(playerid);
-        return SendClientMessage(playerid, COLOR_GREEN, "Вы покинули фракцию.");
+        return SendClientMessage(playerid, COLOR_GREEN, "Г‚Г» ГЇГ®ГЄГЁГ­ГіГ«ГЁ ГґГ°Г ГЄГ¶ГЁГѕ.");
     }
 
     // ------------------------- HOUSES / BUSINESSES -------------------------
     if (!strcmp(cmd, "/buyhouse", true))
     {
         new h = FindNearestHouse(playerid, 3.0);
-        if (h == -1) return SendClientMessage(playerid, COLOR_RED, "Рядом нет дома для покупки.");
-        if (gHouseOwner[h] != 0) return SendClientMessage(playerid, COLOR_RED, "Этот дом уже куплен.");
-        if (!RemovePlayerCash(playerid, gHousePrice[h])) return SendClientMessage(playerid, COLOR_RED, "Недостаточно денег.");
+        if (h == -1) return SendClientMessage(playerid, COLOR_RED, "ГђГїГ¤Г®Г¬ Г­ГҐГІ Г¤Г®Г¬Г  Г¤Г«Гї ГЇГ®ГЄГіГЇГЄГЁ.");
+        if (gHouseOwner[h] != 0) return SendClientMessage(playerid, COLOR_RED, "ГќГІГ®ГІ Г¤Г®Г¬ ГіГ¦ГҐ ГЄГіГЇГ«ГҐГ­.");
+        if (!RemovePlayerCash(playerid, gHousePrice[h])) return SendClientMessage(playerid, COLOR_RED, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® Г¤ГҐГ­ГҐГЈ.");
         gHouseOwner[h] = gAccountID[playerid];
         mysql_format(g_SQL, query, sizeof(query), "UPDATE `houses` SET `owner_id`=%d WHERE `id`=%d AND `owner_id`=0", gAccountID[playerid], gHouseDBID[h]);
         mysql_tquery(g_SQL, query);
         RefreshHouseLabel(h); SaveCharacter(playerid);
-        return SendClientMessage(playerid, COLOR_GREEN, "Дом приобретён. Используйте /house рядом с дверью.");
+        return SendClientMessage(playerid, COLOR_GREEN, "Г„Г®Г¬ ГЇГ°ГЁГ®ГЎГ°ГҐГІВёГ­. Г€Г±ГЇГ®Г«ГјГ§ГіГ©ГІГҐ /house Г°ГїГ¤Г®Г¬ Г± Г¤ГўГҐГ°ГјГѕ.");
     }
     if (!strcmp(cmd, "/house", true))
     {
@@ -2882,53 +2875,53 @@ public OnPlayerCommandText(playerid, cmdtext[])
             SetPlayerPos(playerid, gHouseX[h], gHouseY[h], gHouseZ[h]);
             SetPlayerFacingAngle(playerid, gHouseA[h]);
             gInsideHouse[playerid] = -1;
-            return SendClientMessage(playerid, COLOR_ORANGE, "Вы вышли из дома.");
+            return SendClientMessage(playerid, COLOR_ORANGE, "Г‚Г» ГўГ»ГёГ«ГЁ ГЁГ§ Г¤Г®Г¬Г .");
         }
         new h = FindNearestHouse(playerid, 3.0);
-        if (h == -1) return SendClientMessage(playerid, COLOR_RED, "Подойдите к двери дома.");
+        if (h == -1) return SendClientMessage(playerid, COLOR_RED, "ГЏГ®Г¤Г®Г©Г¤ГЁГІГҐ ГЄ Г¤ГўГҐГ°ГЁ Г¤Г®Г¬Г .");
         if (gHouseLocked[h] && gHouseOwner[h] != gAccountID[playerid] && gAdmin[playerid] < 1)
-            return SendClientMessage(playerid, COLOR_RED, "Дверь заперта.");
-        if (gHouseOwner[h] == 0 && gAdmin[playerid] < 1) return SendClientMessage(playerid, COLOR_RED, "Дом не куплен. Купить: /buyhouse.");
+            return SendClientMessage(playerid, COLOR_RED, "Г„ГўГҐГ°Гј Г§Г ГЇГҐГ°ГІГ .");
+        if (gHouseOwner[h] == 0 && gAdmin[playerid] < 1) return SendClientMessage(playerid, COLOR_RED, "Г„Г®Г¬ Г­ГҐ ГЄГіГЇГ«ГҐГ­. ГЉГіГЇГЁГІГј: /buyhouse.");
         SetPlayerInterior(playerid, gHouseInterior[h]);
         SetPlayerVirtualWorld(playerid, HOUSE_WORLD_BASE + gHouseDBID[h]);
         SetPlayerPos(playerid, gHouseIntX[h], gHouseIntY[h], gHouseIntZ[h]);
         SetPlayerFacingAngle(playerid, gHouseIntA[h]);
         gInsideHouse[playerid] = h;
-        return SendClientMessage(playerid, COLOR_ORANGE, "Вы вошли в дом. Выход: /house.");
+        return SendClientMessage(playerid, COLOR_ORANGE, "Г‚Г» ГўГ®ГёГ«ГЁ Гў Г¤Г®Г¬. Г‚Г»ГµГ®Г¤: /house.");
     }
     if (!strcmp(cmd, "/houselock", true))
     {
         new h = FindNearestHouse(playerid, 3.0);
-        if (h == -1 || gHouseOwner[h] != gAccountID[playerid]) return SendClientMessage(playerid, COLOR_RED, "Вы не владелец этого дома.");
+        if (h == -1 || gHouseOwner[h] != gAccountID[playerid]) return SendClientMessage(playerid, COLOR_RED, "Г‚Г» Г­ГҐ ГўГ«Г Г¤ГҐГ«ГҐГ¶ ГЅГІГ®ГЈГ® Г¤Г®Г¬Г .");
         gHouseLocked[h] = !gHouseLocked[h];
         mysql_format(g_SQL, query, sizeof(query), "UPDATE `houses` SET `locked`=%d WHERE `id`=%d", gHouseLocked[h], gHouseDBID[h]);
         mysql_tquery(g_SQL, query);
-        return SendClientMessage(playerid, COLOR_GREEN, gHouseLocked[h] ? "Дом закрыт." : "Дом открыт.");
+        return SendClientMessage(playerid, COLOR_GREEN, gHouseLocked[h] ? "Г„Г®Г¬ Г§Г ГЄГ°Г»ГІ." : "Г„Г®Г¬ Г®ГІГЄГ°Г»ГІ.");
     }
     if (!strcmp(cmd, "/buybiz", true))
     {
         new b = FindNearestBusiness(playerid, 3.0);
-        if (b == -1) return SendClientMessage(playerid, COLOR_RED, "Рядом нет бизнеса для покупки.");
-        if (gBusinessOwner[b] != 0) return SendClientMessage(playerid, COLOR_RED, "Бизнес уже куплен.");
-        if (!RemovePlayerCash(playerid, gBusinessPrice[b])) return SendClientMessage(playerid, COLOR_RED, "Недостаточно денег.");
+        if (b == -1) return SendClientMessage(playerid, COLOR_RED, "ГђГїГ¤Г®Г¬ Г­ГҐГІ ГЎГЁГ§Г­ГҐГ±Г  Г¤Г«Гї ГЇГ®ГЄГіГЇГЄГЁ.");
+        if (gBusinessOwner[b] != 0) return SendClientMessage(playerid, COLOR_RED, "ГЃГЁГ§Г­ГҐГ± ГіГ¦ГҐ ГЄГіГЇГ«ГҐГ­.");
+        if (!RemovePlayerCash(playerid, gBusinessPrice[b])) return SendClientMessage(playerid, COLOR_RED, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® Г¤ГҐГ­ГҐГЈ.");
         gBusinessOwner[b] = gAccountID[playerid];
         mysql_format(g_SQL, query, sizeof(query), "UPDATE `businesses` SET `owner_id`=%d WHERE `id`=%d AND `owner_id`=0", gAccountID[playerid], gBusinessDBID[b]);
         mysql_tquery(g_SQL, query);
         RefreshBusinessLabel(b); SaveCharacter(playerid);
-        return SendClientMessage(playerid, COLOR_GREEN, "Вы приобрели бизнес.");
+        return SendClientMessage(playerid, COLOR_GREEN, "Г‚Г» ГЇГ°ГЁГ®ГЎГ°ГҐГ«ГЁ ГЎГЁГ§Г­ГҐГ±.");
     }
     if (!strcmp(cmd, "/bizcollect", true))
     {
         new b = FindNearestBusiness(playerid, 3.0);
-        if (b == -1 || gBusinessOwner[b] != gAccountID[playerid]) return SendClientMessage(playerid, COLOR_RED, "Вы не владелец этого бизнеса.");
-        if (gBusinessSafe[b] <= 0) return SendClientMessage(playerid, COLOR_RED, "В кассе пока нет денег.");
+        if (b == -1 || gBusinessOwner[b] != gAccountID[playerid]) return SendClientMessage(playerid, COLOR_RED, "Г‚Г» Г­ГҐ ГўГ«Г Г¤ГҐГ«ГҐГ¶ ГЅГІГ®ГЈГ® ГЎГЁГ§Г­ГҐГ±Г .");
+        if (gBusinessSafe[b] <= 0) return SendClientMessage(playerid, COLOR_RED, "Г‚ ГЄГ Г±Г±ГҐ ГЇГ®ГЄГ  Г­ГҐГІ Г¤ГҐГ­ГҐГЈ.");
         amount = gBusinessSafe[b];
-        if (!AddPlayerCash(playerid, amount)) return SendClientMessage(playerid, COLOR_RED, "Слишком много наличных.");
+        if (!AddPlayerCash(playerid, amount)) return SendClientMessage(playerid, COLOR_RED, "Г‘Г«ГЁГёГЄГ®Г¬ Г¬Г­Г®ГЈГ® Г­Г Г«ГЁГ·Г­Г»Гµ.");
         gBusinessSafe[b] = 0;
         mysql_format(g_SQL, query, sizeof(query), "UPDATE `businesses` SET `safe_money`=0 WHERE `id`=%d", gBusinessDBID[b]);
         mysql_tquery(g_SQL, query);
         RefreshBusinessLabel(b); SaveCharacter(playerid);
-        format(message, sizeof(message), "Вы забрали из кассы $%d.", amount);
+        format(message, sizeof(message), "Г‚Г» Г§Г ГЎГ°Г Г«ГЁ ГЁГ§ ГЄГ Г±Г±Г» $%d.", amount);
         return SendClientMessage(playerid, COLOR_GREEN, message);
     }
 
@@ -2937,36 +2930,36 @@ public OnPlayerCommandText(playerid, cmdtext[])
     {
         GetToken(cmdtext, index, arg1, sizeof(arg1)); targetid = strval(arg1);
         if (!strlen(arg1) || targetid < 0 || targetid >= MAX_PLAYERS || !IsValidLoggedPlayer(targetid) || targetid == playerid)
-            return SendUsage(playerid, "Использование: /hi [id]");
+            return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /hi [id]");
         if (GetPlayerVirtualWorld(targetid) != GetPlayerVirtualWorld(playerid) || GetPlayerInterior(targetid) != GetPlayerInterior(playerid))
-            return SendClientMessage(playerid, COLOR_RED, "Игрок слишком далеко.");
+            return SendClientMessage(playerid, COLOR_RED, "Г€ГЈГ°Г®ГЄ Г±Г«ГЁГёГЄГ®Г¬ Г¤Г Г«ГҐГЄГ®.");
         new Float:px, Float:py, Float:pz; GetPlayerPos(playerid, px, py, pz);
-        if (GetPlayerDistanceFromPoint(targetid, px, py, pz) > 3.0) return SendClientMessage(playerid, COLOR_RED, "Игрок слишком далеко.");
+        if (GetPlayerDistanceFromPoint(targetid, px, py, pz) > 3.0) return SendClientMessage(playerid, COLOR_RED, "Г€ГЈГ°Г®ГЄ Г±Г«ГЁГёГЄГ®Г¬ Г¤Г Г«ГҐГЄГ®.");
         pOfferFrom[targetid] = playerid;
-        format(message, sizeof(message), "%s(%d) предлагает пожать руку. Введите /yes или /noy.", name, playerid);
+        format(message, sizeof(message), "%s(%d) ГЇГ°ГҐГ¤Г«Г ГЈГ ГҐГІ ГЇГ®Г¦Г ГІГј Г°ГіГЄГі. Г‚ГўГҐГ¤ГЁГІГҐ /yes ГЁГ«ГЁ /noy.", name, playerid);
         SendClientMessage(targetid, COLOR_ORANGE, message);
-        return SendClientMessage(playerid, COLOR_GREEN, "Предложение отправлено.");
+        return SendClientMessage(playerid, COLOR_GREEN, "ГЏГ°ГҐГ¤Г«Г®Г¦ГҐГ­ГЁГҐ Г®ГІГЇГ°Г ГўГ«ГҐГ­Г®.");
     }
     if (!strcmp(cmd, "/yes", true) || !strcmp(cmd, "/noy", true))
     {
         targetid = pOfferFrom[playerid];
         if (targetid < 0 || targetid >= MAX_PLAYERS || !IsValidLoggedPlayer(targetid))
-        { pOfferFrom[playerid] = INVALID_PLAYER_ID; return SendClientMessage(playerid, COLOR_RED, "Нет активного предложения."); }
+        { pOfferFrom[playerid] = INVALID_PLAYER_ID; return SendClientMessage(playerid, COLOR_RED, "ГЌГҐГІ Г ГЄГІГЁГўГ­Г®ГЈГ® ГЇГ°ГҐГ¤Г«Г®Г¦ГҐГ­ГЁГї."); }
         pOfferFrom[playerid] = INVALID_PLAYER_ID;
         if (!strcmp(cmd, "/noy", true))
         {
-            SendClientMessage(targetid, COLOR_RED, "Игрок отказался пожать руку.");
-            return SendClientMessage(playerid, COLOR_ORANGE, "Вы отказались.");
+            SendClientMessage(targetid, COLOR_RED, "Г€ГЈГ°Г®ГЄ Г®ГІГЄГ Г§Г Г«Г±Гї ГЇГ®Г¦Г ГІГј Г°ГіГЄГі.");
+            return SendClientMessage(playerid, COLOR_ORANGE, "Г‚Г» Г®ГІГЄГ Г§Г Г«ГЁГ±Гј.");
         }
         new Float:px, Float:py, Float:pz; GetPlayerPos(playerid, px, py, pz);
         if (GetPlayerVirtualWorld(targetid) != GetPlayerVirtualWorld(playerid) || GetPlayerInterior(targetid) != GetPlayerInterior(playerid) || GetPlayerDistanceFromPoint(targetid, px, py, pz) > 3.0)
-            return SendClientMessage(playerid, COLOR_RED, "Игрок слишком далеко.");
+            return SendClientMessage(playerid, COLOR_RED, "Г€ГЈГ°Г®ГЄ Г±Г«ГЁГёГЄГ®Г¬ Г¤Г Г«ГҐГЄГ®.");
         ApplyAnimation(playerid, "GANGS", "prt_gnd_shk", 4.0, 0, 0, 0, 0, 0, 1);
         ApplyAnimation(targetid, "GANGS", "prt_gnd_shk", 4.0, 0, 0, 0, 0, 0, 1);
         GetPlayerName(targetid, targetName, sizeof(targetName));
-        format(message, sizeof(message), "{FF7900}* %s и %s пожали друг другу руки.", targetName, name);
+        format(message, sizeof(message), "{FF7900}* %s ГЁ %s ГЇГ®Г¦Г Г«ГЁ Г¤Г°ГіГЈ Г¤Г°ГіГЈГі Г°ГіГЄГЁ.", targetName, name);
         SendNearbyMessage(playerid, RP_RADIUS, message);
-        SetActionTag(playerid, "Жмёт руку"); SetActionTag(targetid, "Жмёт руку");
+        SetActionTag(playerid, "Г†Г¬ВёГІ Г°ГіГЄГі"); SetActionTag(targetid, "Г†Г¬ВёГІ Г°ГіГЄГі");
         return 1;
     }
 
@@ -2974,23 +2967,23 @@ public OnPlayerCommandText(playerid, cmdtext[])
     if (!strcmp(cmd, "/report", true))
     {
         GetRemaining(cmdtext, index, args, sizeof(args));
-        if (!strlen(args)) return SendUsage(playerid, "Использование: /report [текст]");
-        if (gReportCooldown[playerid] > gettime()) return SendClientMessage(playerid, COLOR_RED, "Подождите перед следующей жалобой.");
-        if (gTotalReports >= MAX_REPORTS) return SendClientMessage(playerid, COLOR_RED, "Очередь жалоб заполнена.");
-        for (new i = 0; i < gTotalReports; i++) if (gReportSender[i] == playerid) return SendClientMessage(playerid, COLOR_RED, "У вас уже есть жалоба в очереди.");
+        if (!strlen(args)) return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /report [ГІГҐГЄГ±ГІ]");
+        if (gReportCooldown[playerid] > gettime()) return SendClientMessage(playerid, COLOR_RED, "ГЏГ®Г¤Г®Г¦Г¤ГЁГІГҐ ГЇГҐГ°ГҐГ¤ Г±Г«ГҐГ¤ГіГѕГ№ГҐГ© Г¦Г Г«Г®ГЎГ®Г©.");
+        if (gTotalReports >= MAX_REPORTS) return SendClientMessage(playerid, COLOR_RED, "ГЋГ·ГҐГ°ГҐГ¤Гј Г¦Г Г«Г®ГЎ Г§Г ГЇГ®Г«Г­ГҐГ­Г .");
+        for (new i = 0; i < gTotalReports; i++) if (gReportSender[i] == playerid) return SendClientMessage(playerid, COLOR_RED, "Г“ ГўГ Г± ГіГ¦ГҐ ГҐГ±ГІГј Г¦Г Г«Г®ГЎГ  Гў Г®Г·ГҐГ°ГҐГ¤ГЁ.");
         gReportSender[gTotalReports] = playerid;
         format(gReportMessage[gTotalReports], 128, "%s", args);
         gTotalReports++;
         gReportCooldown[playerid] = gettime() + 60;
-        SendClientMessage(playerid, COLOR_GREEN, "Жалоба отправлена администрации.");
+        SendClientMessage(playerid, COLOR_GREEN, "Г†Г Г«Г®ГЎГ  Г®ГІГЇГ°Г ГўГ«ГҐГ­Г  Г Г¤Г¬ГЁГ­ГЁГ±ГІГ°Г Г¶ГЁГЁ.");
         format(message, sizeof(message), "[REPORT] %s(%d): %s", name, playerid, args);
         for (new i = 0; i < MAX_PLAYERS; i++) if (IsValidLoggedPlayer(i) && gAdmin[i] >= 1) SendClientMessage(i, COLOR_ORANGE, message);
         return 1;
     }
     if (!strcmp(cmd, "/reports", true))
     {
-        if (gAdmin[playerid] < 1) return SendClientMessage(playerid, COLOR_RED, "Недостаточно прав.");
-        if (gTotalReports == 0) return SendClientMessage(playerid, COLOR_ORANGE, "Очередь жалоб пуста.");
+        if (gAdmin[playerid] < 1) return SendClientMessage(playerid, COLOR_RED, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® ГЇГ°Г Гў.");
+        if (gTotalReports == 0) return SendClientMessage(playerid, COLOR_ORANGE, "ГЋГ·ГҐГ°ГҐГ¤Гј Г¦Г Г«Г®ГЎ ГЇГіГ±ГІГ .");
         for (new i = 0; i < gTotalReports; i++)
         {
             if (gReportSender[i] >= 0 && IsPlayerConnected(gReportSender[i]))
@@ -3006,14 +2999,14 @@ public OnPlayerCommandText(playerid, cmdtext[])
     }
     if (!strcmp(cmd, "/rep", true) || !strcmp(cmd, "/ans", true))
     {
-        if (gAdmin[playerid] < 1) return SendClientMessage(playerid, COLOR_RED, "Недостаточно прав.");
+        if (gAdmin[playerid] < 1) return SendClientMessage(playerid, COLOR_RED, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® ГЇГ°Г Гў.");
         GetRemaining(cmdtext, index, args, sizeof(args));
-        if (!strlen(args)) return SendUsage(playerid, "Использование: /rep [ответ]");
-        if (gTotalReports == 0) return SendClientMessage(playerid, COLOR_RED, "Очередь жалоб пуста.");
+        if (!strlen(args)) return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /rep [Г®ГІГўГҐГІ]");
+        if (gTotalReports == 0) return SendClientMessage(playerid, COLOR_RED, "ГЋГ·ГҐГ°ГҐГ¤Гј Г¦Г Г«Г®ГЎ ГЇГіГ±ГІГ .");
         targetid = gReportSender[0];
         if (targetid >= 0 && IsValidLoggedPlayer(targetid))
         {
-            format(message, sizeof(message), "Администратор %s ответил: %s", name, args);
+            format(message, sizeof(message), "ГЂГ¤Г¬ГЁГ­ГЁГ±ГІГ°Г ГІГ®Г° %s Г®ГІГўГҐГІГЁГ«: %s", name, args);
             SendClientMessage(targetid, COLOR_YELLOW, message);
         }
         for (new i = 0; i < gTotalReports - 1; i++)
@@ -3024,7 +3017,7 @@ public OnPlayerCommandText(playerid, cmdtext[])
         gTotalReports--;
         gReportSender[gTotalReports] = INVALID_PLAYER_ID;
         gReportMessage[gTotalReports][0] = EOS;
-        return SendClientMessage(playerid, COLOR_GREEN, "Жалоба обработана.");
+        return SendClientMessage(playerid, COLOR_GREEN, "Г†Г Г«Г®ГЎГ  Г®ГЎГ°Г ГЎГ®ГІГ Г­Г .");
     }
 
     // ------------------------- ADMINISTRATION ------------------------------
@@ -3053,35 +3046,35 @@ public OnPlayerCommandText(playerid, cmdtext[])
     }
     if (!strcmp(cmd, "/makeadmin", true))
     {
-        if (gAdmin[playerid] < MAX_ADMIN_LEVEL) return SendClientMessage(playerid, COLOR_RED, "Требуется 13-й уровень администратора.");
+        if (gAdmin[playerid] < MAX_ADMIN_LEVEL) return SendClientMessage(playerid, COLOR_RED, "Г’Г°ГҐГЎГіГҐГІГ±Гї 13-Г© ГіГ°Г®ГўГҐГ­Гј Г Г¤Г¬ГЁГ­ГЁГ±ГІГ°Г ГІГ®Г°Г .");
         GetToken(cmdtext, index, arg1, sizeof(arg1)); GetToken(cmdtext, index, arg2, sizeof(arg2));
         targetid = strval(arg1); value = strval(arg2);
         if (!strlen(arg1) || !strlen(arg2) || targetid < 0 || targetid >= MAX_PLAYERS || !IsValidLoggedPlayer(targetid))
-            return SendUsage(playerid, "Использование: /makeadmin [id] [0-13]");
-        if (value < 0 || value > MAX_ADMIN_LEVEL) return SendClientMessage(playerid, COLOR_RED, "Уровень должен быть 0-13.");
+            return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /makeadmin [id] [0-13]");
+        if (value < 0 || value > MAX_ADMIN_LEVEL) return SendClientMessage(playerid, COLOR_RED, "Г“Г°Г®ГўГҐГ­Гј Г¤Г®Г«Г¦ГҐГ­ ГЎГ»ГІГј 0-13.");
         if (targetid == playerid || gAdmin[targetid] >= gAdmin[playerid] || value >= gAdmin[playerid])
-            return SendClientMessage(playerid, COLOR_RED, "Нельзя изменять равного/старшего администратора или выдавать свой уровень.");
+            return SendClientMessage(playerid, COLOR_RED, "ГЌГҐГ«ГјГ§Гї ГЁГ§Г¬ГҐГ­ГїГІГј Г°Г ГўГ­Г®ГЈГ®/Г±ГІГ Г°ГёГҐГЈГ® Г Г¤Г¬ГЁГ­ГЁГ±ГІГ°Г ГІГ®Г°Г  ГЁГ«ГЁ ГўГ»Г¤Г ГўГ ГІГј Г±ГўГ®Г© ГіГ°Г®ГўГҐГ­Гј.");
         gAdmin[targetid] = value;
         mysql_format(g_SQL, query, sizeof(query), "UPDATE `accounts` SET `admin_level`=%d WHERE `id`=%d", value, gAccountID[targetid]);
         mysql_tquery(g_SQL, query);
         SaveCharacter(targetid);
-        format(message, sizeof(message), "Вы установили игроку %d уровень администратора %d.", targetid, value);
+        format(message, sizeof(message), "Г‚Г» ГіГ±ГІГ Г­Г®ГўГЁГ«ГЁ ГЁГЈГ°Г®ГЄГі %d ГіГ°Г®ГўГҐГ­Гј Г Г¤Г¬ГЁГ­ГЁГ±ГІГ°Г ГІГ®Г°Г  %d.", targetid, value);
         SendClientMessage(playerid, COLOR_GREEN, message);
-        format(message, sizeof(message), "Администратор %s изменил ваш уровень до %d.", name, value);
+        format(message, sizeof(message), "ГЂГ¤Г¬ГЁГ­ГЁГ±ГІГ°Г ГІГ®Г° %s ГЁГ§Г¬ГҐГ­ГЁГ« ГўГ Гё ГіГ°Г®ГўГҐГ­Гј Г¤Г® %d.", name, value);
         return SendClientMessage(targetid, COLOR_YELLOW, message);
     }
     if (!strcmp(cmd, "/kick", true) || !strcmp(cmd, "/ban", true))
     {
-        if (gAdmin[playerid] < 1) return SendClientMessage(playerid, COLOR_RED, "Недостаточно прав.");
+        if (gAdmin[playerid] < 1) return SendClientMessage(playerid, COLOR_RED, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® ГЇГ°Г Гў.");
         GetToken(cmdtext, index, arg1, sizeof(arg1));
         targetid = strval(arg1);
-        if (!strlen(arg1) || targetid < 0 || targetid >= MAX_PLAYERS || !IsValidLoggedPlayer(targetid)) return SendUsage(playerid, "Использование: /kick [id] [причина] или /ban [id] [минуты] [причина]");
-        if (gAdmin[targetid] >= gAdmin[playerid]) return SendClientMessage(playerid, COLOR_RED, "Нельзя наказать администратора равного или старшего уровня.");
+        if (!strlen(arg1) || targetid < 0 || targetid >= MAX_PLAYERS || !IsValidLoggedPlayer(targetid)) return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /kick [id] [ГЇГ°ГЁГ·ГЁГ­Г ] ГЁГ«ГЁ /ban [id] [Г¬ГЁГ­ГіГІГ»] [ГЇГ°ГЁГ·ГЁГ­Г ]");
+        if (gAdmin[targetid] >= gAdmin[playerid]) return SendClientMessage(playerid, COLOR_RED, "ГЌГҐГ«ГјГ§Гї Г­Г ГЄГ Г§Г ГІГј Г Г¤Г¬ГЁГ­ГЁГ±ГІГ°Г ГІГ®Г°Г  Г°Г ГўГ­Г®ГЈГ® ГЁГ«ГЁ Г±ГІГ Г°ГёГҐГЈГ® ГіГ°Г®ГўГ­Гї.");
         if (!strcmp(cmd, "/kick", true))
         {
             GetRemaining(cmdtext, index, args, sizeof(args));
-            if (!strlen(args)) format(args, sizeof(args), "Без указания причины");
-            format(message, sizeof(message), "Администратор %s исключил вас. Причина: %s", name, args);
+            if (!strlen(args)) format(args, sizeof(args), "ГЃГҐГ§ ГіГЄГ Г§Г Г­ГЁГї ГЇГ°ГЁГ·ГЁГ­Г»");
+            format(message, sizeof(message), "ГЂГ¤Г¬ГЁГ­ГЁГ±ГІГ°Г ГІГ®Г° %s ГЁГ±ГЄГ«ГѕГ·ГЁГ« ГўГ Г±. ГЏГ°ГЁГ·ГЁГ­Г : %s", name, args);
             SendClientMessage(targetid, COLOR_RED, message);
             format(message, sizeof(message), "[ADMIN] %s kicked %d. Reason: %s", name, targetid, args);
             SendClientMessageToAll(COLOR_ORANGE, message);
@@ -3093,11 +3086,11 @@ public OnPlayerCommandText(playerid, cmdtext[])
         GetRemaining(cmdtext, index, args, sizeof(args));
         if (amount < 1) amount = 60;
         if (amount > 525600) amount = 525600;
-        if (!strlen(args)) format(args, sizeof(args), "Без указания причины");
+        if (!strlen(args)) format(args, sizeof(args), "ГЃГҐГ§ ГіГЄГ Г§Г Г­ГЁГї ГЇГ°ГЁГ·ГЁГ­Г»");
         gBannedUntil[targetid] = gettime() + amount * 60;
         mysql_format(g_SQL, query, sizeof(query), "UPDATE `accounts` SET `banned_until`=%d,`ban_reason`='%e' WHERE `id`=%d", gBannedUntil[targetid], args, gAccountID[targetid]);
         mysql_tquery(g_SQL, query);
-        format(message, sizeof(message), "Вы заблокированы на %d минут. Причина: %s", amount, args);
+        format(message, sizeof(message), "Г‚Г» Г§Г ГЎГ«Г®ГЄГЁГ°Г®ГўГ Г­Г» Г­Г  %d Г¬ГЁГ­ГіГІ. ГЏГ°ГЁГ·ГЁГ­Г : %s", amount, args);
         SendClientMessage(targetid, COLOR_RED, message);
         format(message, sizeof(message), "[ADMIN] %s banned %d for %d minutes. %s", name, targetid, amount, args);
         SendClientMessageToAll(COLOR_ORANGE, message);
@@ -3106,10 +3099,10 @@ public OnPlayerCommandText(playerid, cmdtext[])
     }
     if (!strcmp(cmd, "/mute", true) || !strcmp(cmd, "/unmute", true))
     {
-        if (gAdmin[playerid] < 1) return SendClientMessage(playerid, COLOR_RED, "Недостаточно прав.");
+        if (gAdmin[playerid] < 1) return SendClientMessage(playerid, COLOR_RED, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® ГЇГ°Г Гў.");
         GetToken(cmdtext, index, arg1, sizeof(arg1)); targetid = strval(arg1);
-        if (!strlen(arg1) || targetid < 0 || targetid >= MAX_PLAYERS || !IsValidLoggedPlayer(targetid)) return SendUsage(playerid, "Использование: /mute [id] [минуты] или /unmute [id]");
-        if (gAdmin[targetid] >= gAdmin[playerid]) return SendClientMessage(playerid, COLOR_RED, "Нельзя наказать администратора равного или старшего уровня.");
+        if (!strlen(arg1) || targetid < 0 || targetid >= MAX_PLAYERS || !IsValidLoggedPlayer(targetid)) return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /mute [id] [Г¬ГЁГ­ГіГІГ»] ГЁГ«ГЁ /unmute [id]");
+        if (gAdmin[targetid] >= gAdmin[playerid]) return SendClientMessage(playerid, COLOR_RED, "ГЌГҐГ«ГјГ§Гї Г­Г ГЄГ Г§Г ГІГј Г Г¤Г¬ГЁГ­ГЁГ±ГІГ°Г ГІГ®Г°Г  Г°Г ГўГ­Г®ГЈГ® ГЁГ«ГЁ Г±ГІГ Г°ГёГҐГЈГ® ГіГ°Г®ГўГ­Гї.");
         if (!strcmp(cmd, "/unmute", true)) gMutedUntil[targetid] = 0;
         else
         {
@@ -3120,79 +3113,79 @@ public OnPlayerCommandText(playerid, cmdtext[])
         }
         mysql_format(g_SQL, query, sizeof(query), "UPDATE `accounts` SET `muted_until`=%d WHERE `id`=%d", gMutedUntil[targetid], gAccountID[targetid]);
         mysql_tquery(g_SQL, query);
-        return SendClientMessage(targetid, COLOR_ORANGE, gMutedUntil[targetid] ? "Вы получили блокировку чата." : "Блокировка чата снята.");
+        return SendClientMessage(targetid, COLOR_ORANGE, gMutedUntil[targetid] ? "Г‚Г» ГЇГ®Г«ГіГ·ГЁГ«ГЁ ГЎГ«Г®ГЄГЁГ°Г®ГўГЄГі Г·Г ГІГ ." : "ГЃГ«Г®ГЄГЁГ°Г®ГўГЄГ  Г·Г ГІГ  Г±Г­ГїГІГ .");
     }
     if (!strcmp(cmd, "/setcash", true))
     {
-        if (gAdmin[playerid] < 5) return SendClientMessage(playerid, COLOR_RED, "Требуется 5-й уровень администратора.");
+        if (gAdmin[playerid] < 5) return SendClientMessage(playerid, COLOR_RED, "Г’Г°ГҐГЎГіГҐГІГ±Гї 5-Г© ГіГ°Г®ГўГҐГ­Гј Г Г¤Г¬ГЁГ­ГЁГ±ГІГ°Г ГІГ®Г°Г .");
         GetToken(cmdtext, index, arg1, sizeof(arg1)); GetToken(cmdtext, index, arg2, sizeof(arg2));
         targetid = strval(arg1); amount = strval(arg2);
         if (!strlen(arg1) || !strlen(arg2) || targetid < 0 || targetid >= MAX_PLAYERS || !IsValidLoggedPlayer(targetid) || amount < 0)
-            return SendUsage(playerid, "Использование: /setcash [id] [сумма]");
+            return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /setcash [id] [Г±ГіГ¬Г¬Г ]");
         SetPlayerCash(targetid, amount); SaveCharacter(targetid);
-        return SendClientMessage(playerid, COLOR_GREEN, "Баланс игрока изменён.");
+        return SendClientMessage(playerid, COLOR_GREEN, "ГЃГ Г«Г Г­Г± ГЁГЈГ°Г®ГЄГ  ГЁГ§Г¬ГҐГ­ВёГ­.");
     }
     if (!strcmp(cmd, "/setskin", true))
     {
-        if (gAdmin[playerid] < 1) return SendClientMessage(playerid, COLOR_RED, "Недостаточно прав.");
+        if (gAdmin[playerid] < 1) return SendClientMessage(playerid, COLOR_RED, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® ГЇГ°Г Гў.");
         GetToken(cmdtext, index, arg1, sizeof(arg1)); GetToken(cmdtext, index, arg2, sizeof(arg2));
         targetid = strval(arg1); value = strval(arg2);
         if (!strlen(arg1) || !strlen(arg2) || targetid < 0 || targetid >= MAX_PLAYERS || !IsValidLoggedPlayer(targetid) || value < 0 || value > 311 || value == 74)
-            return SendUsage(playerid, "Использование: /setskin [id] [0-311]");
+            return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /setskin [id] [0-311]");
         gSkin[targetid] = value; SetPlayerSkin(targetid, value); SaveCharacter(targetid);
-        return SendClientMessage(playerid, COLOR_GREEN, "Скин изменён.");
+        return SendClientMessage(playerid, COLOR_GREEN, "Г‘ГЄГЁГ­ ГЁГ§Г¬ГҐГ­ВёГ­.");
     }
     if (!strcmp(cmd, "/givegun", true))
     {
-        if (gAdmin[playerid] < 1) return SendClientMessage(playerid, COLOR_RED, "Недостаточно прав.");
+        if (gAdmin[playerid] < 1) return SendClientMessage(playerid, COLOR_RED, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® ГЇГ°Г Гў.");
         GetToken(cmdtext, index, arg1, sizeof(arg1)); GetToken(cmdtext, index, arg2, sizeof(arg2)); GetToken(cmdtext, index, arg3, sizeof(arg3));
         targetid = strval(arg1); value = strval(arg2); amount = strval(arg3);
         if (!strlen(arg1) || !strlen(arg2) || targetid < 0 || targetid >= MAX_PLAYERS || !IsValidLoggedPlayer(targetid) || value < 1 || value > 46)
-            return SendUsage(playerid, "Использование: /givegun [id] [оружие] [патроны]");
+            return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /givegun [id] [Г®Г°ГіГ¦ГЁГҐ] [ГЇГ ГІГ°Г®Г­Г»]");
         if (amount < 1) amount = 100;
         if (amount > 10000) amount = 10000;
         GivePlayerWeapon(targetid, value, amount);
-        return SendClientMessage(playerid, COLOR_GREEN, "Оружие выдано.");
+        return SendClientMessage(playerid, COLOR_GREEN, "ГЋГ°ГіГ¦ГЁГҐ ГўГ»Г¤Г Г­Г®.");
     }
     if (!strcmp(cmd, "/veh", true))
     {
-        if (gAdmin[playerid] < 1) return SendClientMessage(playerid, COLOR_RED, "Недостаточно прав.");
+        if (gAdmin[playerid] < 1) return SendClientMessage(playerid, COLOR_RED, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® ГЇГ°Г Гў.");
         GetToken(cmdtext, index, arg1, sizeof(arg1)); GetToken(cmdtext, index, arg2, sizeof(arg2)); GetToken(cmdtext, index, arg3, sizeof(arg3));
         value = strval(arg1); new color1 = strlen(arg2) ? strval(arg2) : 1; new color2 = strlen(arg3) ? strval(arg3) : 1;
         if (value < 400 || value > 611 || color1 < 0 || color1 > 255 || color2 < 0 || color2 > 255)
-            return SendUsage(playerid, "Использование: /veh [model 400-611] [цвет1] [цвет2]");
+            return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /veh [model 400-611] [Г¶ГўГҐГІ1] [Г¶ГўГҐГІ2]");
         new Float:x, Float:y, Float:z, Float:a; GetPlayerPos(playerid, x, y, z); GetPlayerFacingAngle(playerid, a);
         if (gLastAdminVehicle[playerid] != INVALID_VEHICLE_ID) DestroyAdminVehicle(gLastAdminVehicle[playerid]);
         gLastAdminVehicle[playerid] = CreateVehicle(value, x + 2.0 * floatsin(-a, degrees), y + 2.0 * floatcos(-a, degrees), z + 1.0, a, color1, color2, -1);
-        if (gLastAdminVehicle[playerid] == INVALID_VEHICLE_ID) return SendClientMessage(playerid, COLOR_RED, "Не удалось создать транспорт.");
+        if (gLastAdminVehicle[playerid] == INVALID_VEHICLE_ID) return SendClientMessage(playerid, COLOR_RED, "ГЌГҐ ГіГ¤Г Г«Г®Г±Гј Г±Г®Г§Г¤Г ГІГј ГІГ°Г Г­Г±ГЇГ®Г°ГІ.");
         LinkVehicleToInterior(gLastAdminVehicle[playerid], GetPlayerInterior(playerid));
         SetVehicleVirtualWorld(gLastAdminVehicle[playerid], GetPlayerVirtualWorld(playerid));
         GenerateAdminVehiclePlate(gLastAdminVehicle[playerid]);
         PutPlayerInVehicle(playerid, gLastAdminVehicle[playerid], 0);
-        return SendClientMessage(playerid, COLOR_GREEN, "Транспорт создан.");
+        return SendClientMessage(playerid, COLOR_GREEN, "Г’Г°Г Г­Г±ГЇГ®Г°ГІ Г±Г®Г§Г¤Г Г­.");
     }
     if (!strcmp(cmd, "/ascoot", true))
     {
-        if (gAdmin[playerid] < 1) return SendClientMessage(playerid, COLOR_RED, "Недостаточно прав.");
+        if (gAdmin[playerid] < 1) return SendClientMessage(playerid, COLOR_RED, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® ГЇГ°Г Гў.");
         GetToken(cmdtext, index, arg1, sizeof(arg1)); targetid = strval(arg1);
-        if (!strlen(arg1) || targetid < 0 || targetid >= MAX_PLAYERS || !IsValidLoggedPlayer(targetid)) return SendUsage(playerid, "Использование: /ascoot [id]");
+        if (!strlen(arg1) || targetid < 0 || targetid >= MAX_PLAYERS || !IsValidLoggedPlayer(targetid)) return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /ascoot [id]");
         new Float:x, Float:y, Float:z, Float:a; GetPlayerPos(targetid, x, y, z); GetPlayerFacingAngle(targetid, a);
         if (gScooterTimer[playerid] != 0) KillTimer(gScooterTimer[playerid]);
         if (gAdminScooter[playerid] != INVALID_VEHICLE_ID) DestroyAdminVehicle(gAdminScooter[playerid]);
         gAdminScooter[playerid] = CreateVehicle(462, x + 1.5, y + 1.5, z + 0.5, a, 1, 1, -1);
-        if (gAdminScooter[playerid] == INVALID_VEHICLE_ID) return SendClientMessage(playerid, COLOR_RED, "Лимит транспорта достигнут.");
+        if (gAdminScooter[playerid] == INVALID_VEHICLE_ID) return SendClientMessage(playerid, COLOR_RED, "Г‹ГЁГ¬ГЁГІ ГІГ°Г Г­Г±ГЇГ®Г°ГІГ  Г¤Г®Г±ГІГЁГЈГ­ГіГІ.");
         LinkVehicleToInterior(gAdminScooter[playerid], GetPlayerInterior(targetid));
         SetVehicleVirtualWorld(gAdminScooter[playerid], GetPlayerVirtualWorld(targetid));
         GenerateAdminVehiclePlate(gAdminScooter[playerid]);
         PutPlayerInVehicle(targetid, gAdminScooter[playerid], 0);
-        return SendClientMessage(playerid, COLOR_GREEN, "Временный скутер выдан.");
+        return SendClientMessage(playerid, COLOR_GREEN, "Г‚Г°ГҐГ¬ГҐГ­Г­Г»Г© Г±ГЄГіГІГҐГ° ГўГ»Г¤Г Г­.");
     }
     if (!strcmp(cmd, "/sp", true) || !strcmp(cmd, "/re", true))
     {
-        if (gAdmin[playerid] < 1) return SendClientMessage(playerid, COLOR_RED, "Недостаточно прав.");
+        if (gAdmin[playerid] < 1) return SendClientMessage(playerid, COLOR_RED, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® ГЇГ°Г Гў.");
         GetToken(cmdtext, index, arg1, sizeof(arg1)); targetid = strval(arg1);
         if (!strlen(arg1) || targetid < 0 || targetid >= MAX_PLAYERS || !IsValidLoggedPlayer(targetid) || targetid == playerid)
-            return SendUsage(playerid, "Использование: /sp [id]");
+            return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /sp [id]");
         if (!gSpectating[playerid])
         {
             GetPlayerPos(playerid, gAdminOldX[playerid], gAdminOldY[playerid], gAdminOldZ[playerid]);
@@ -3204,23 +3197,23 @@ public OnPlayerCommandText(playerid, cmdtext[])
         else PlayerSpectatePlayer(playerid, targetid);
         SetPlayerInterior(playerid, GetPlayerInterior(targetid)); SetPlayerVirtualWorld(playerid, GetPlayerVirtualWorld(targetid));
         gSpectating[playerid] = true; gSpectateID[playerid] = targetid;
-        return SendClientMessage(playerid, COLOR_ORANGE, "Режим наблюдения включён. /spoff — выйти.");
+        return SendClientMessage(playerid, COLOR_ORANGE, "ГђГҐГ¦ГЁГ¬ Г­Г ГЎГ«ГѕГ¤ГҐГ­ГЁГї ГўГЄГ«ГѕГ·ВёГ­. /spoff В— ГўГ»Г©ГІГЁ.");
     }
     if (!strcmp(cmd, "/spoff", true) || !strcmp(cmd, "/reoff", true))
     {
-        if (gAdmin[playerid] < 1 || !gSpectating[playerid]) return SendClientMessage(playerid, COLOR_RED, "Вы не ведёте наблюдение.");
+        if (gAdmin[playerid] < 1 || !gSpectating[playerid]) return SendClientMessage(playerid, COLOR_RED, "Г‚Г» Г­ГҐ ГўГҐГ¤ВёГІГҐ Г­Г ГЎГ«ГѕГ¤ГҐГ­ГЁГҐ.");
         gSpectating[playerid] = false; gSpectateID[playerid] = INVALID_PLAYER_ID;
         TogglePlayerSpectating(playerid, false);
         SetSpawnInfo(playerid, 0, gSkin[playerid], gAdminOldX[playerid], gAdminOldY[playerid], gAdminOldZ[playerid], gAdminOldA[playerid], 0, 0, 0, 0, 0, 0);
         SpawnPlayer(playerid); SetPlayerInterior(playerid, gAdminOldInt[playerid]); SetPlayerVirtualWorld(playerid, gAdminOldVW[playerid]);
-        return SendClientMessage(playerid, COLOR_ORANGE, "Наблюдение завершено.");
+        return SendClientMessage(playerid, COLOR_ORANGE, "ГЌГ ГЎГ«ГѕГ¤ГҐГ­ГЁГҐ Г§Г ГўГҐГ°ГёГҐГ­Г®.");
     }
     if (!strcmp(cmd, "/goto", true) || !strcmp(cmd, "/gethere", true))
     {
-        if (gAdmin[playerid] < 1) return SendClientMessage(playerid, COLOR_RED, "Недостаточно прав.");
+        if (gAdmin[playerid] < 1) return SendClientMessage(playerid, COLOR_RED, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® ГЇГ°Г Гў.");
         GetToken(cmdtext, index, arg1, sizeof(arg1)); targetid = strval(arg1);
         if (!strlen(arg1) || targetid < 0 || targetid >= MAX_PLAYERS || !IsValidLoggedPlayer(targetid) || targetid == playerid)
-            return SendUsage(playerid, "Использование: /goto [id] или /gethere [id]");
+            return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /goto [id] ГЁГ«ГЁ /gethere [id]");
         new Float:x, Float:y, Float:z;
         if (!strcmp(cmd, "/goto", true))
         {
@@ -3239,16 +3232,16 @@ public OnPlayerCommandText(playerid, cmdtext[])
     if (!strcmp(cmd, "/help", true) || !strcmp(cmd, "/commands", true))
     {
         SendClientMessage(playerid, COLOR_ORANGE, "RP: /me /do /try /b /w /s /low /hi /yes /noy /report");
-        SendClientMessage(playerid, COLOR_ORANGE, "Экономика: /stats /pay /deposit /withdraw /inventory /use /buyitem /license");
-        SendClientMessage(playerid, COLOR_ORANGE, "Работа/фракция: /job /jobset /quitjob /work /f /finvite /fleave");
-        SendClientMessage(playerid, COLOR_ORANGE, "Недвижимость: /buyhouse /house /houselock /buybiz /bizcollect");
-        SendClientMessage(playerid, COLOR_ORANGE, "Транспорт: /buycar /car /carpark /carsell /radio /bradio /turn /engine /lights /lock /nitro /fuel /refuel");
+        SendClientMessage(playerid, COLOR_ORANGE, "ГќГЄГ®Г­Г®Г¬ГЁГЄГ : /stats /pay /deposit /withdraw /inventory /use /buyitem /license");
+        SendClientMessage(playerid, COLOR_ORANGE, "ГђГ ГЎГ®ГІГ /ГґГ°Г ГЄГ¶ГЁГї: /job /jobset /quitjob /work /f /finvite /fleave");
+        SendClientMessage(playerid, COLOR_ORANGE, "ГЌГҐГ¤ГўГЁГ¦ГЁГ¬Г®Г±ГІГј: /buyhouse /house /houselock /buybiz /bizcollect");
+        SendClientMessage(playerid, COLOR_ORANGE, "Г’Г°Г Г­Г±ГЇГ®Г°ГІ: /buycar /car /carpark /carsell /radio /bradio /turn /engine /lights /lock /nitro /fuel /refuel");
         SendClientMessage(playerid, COLOR_ORANGE, "\xc4\xee\xed\xe0\xf2\x3a\x20\x2f\x64\x6f\x6e\x61\x74\x65\x20\x97\x20\xef\xee\xea\xf3\xef\xea\xe0\x20\xed\xee\xec\xe5\xf0\xe0\x20\xed\xe0\x20\xeb\xe8\xf7\xed\xfb\xe9\x20\xe0\xe2\xf2\xee\xec\xee\xe1\xe8\xeb\xfc");
-        if (gAdmin[playerid] > 0) SendClientMessage(playerid, COLOR_RED, "Админ: /reports /rep /kick /ban /mute /unmute /setcash /setskin /veh /sp /spoff /goto /gethere /makeadmin /givedonate");
+        if (gAdmin[playerid] > 0) SendClientMessage(playerid, COLOR_RED, "ГЂГ¤Г¬ГЁГ­: /reports /rep /kick /ban /mute /unmute /setcash /setskin /veh /sp /spoff /goto /gethere /makeadmin /givedonate");
         if (gAdmin[playerid] > 0) SendClientMessage(playerid, COLOR_RED, "Admin: /pos [location name] - save coordinates to positions.txt");
         return 1;
     }
-    format(message, sizeof(message), "Неизвестная команда: %s. Используйте /help.", cmd);
+    format(message, sizeof(message), "ГЌГҐГЁГ§ГўГҐГ±ГІГ­Г Гї ГЄГ®Г¬Г Г­Г¤Г : %s. Г€Г±ГЇГ®Г«ГјГ§ГіГ©ГІГҐ /help.", cmd);
     SendClientMessage(playerid, COLOR_RED, message);
     return 1;
 }
@@ -3258,7 +3251,7 @@ public OnPlayerText(playerid, text[])
     if (!IsValidLoggedPlayer(playerid)) return 0;
     if (gMutedUntil[playerid] > gettime())
     {
-        SendClientMessage(playerid, COLOR_RED, "Ваш чат заблокирован администрацией.");
+        SendClientMessage(playerid, COLOR_RED, "Г‚Г Гё Г·Г ГІ Г§Г ГЎГ«Г®ГЄГЁГ°Г®ГўГ Г­ Г Г¤Г¬ГЁГ­ГЁГ±ГІГ°Г Г¶ГЁГҐГ©.");
         return 0;
     }
     if (!ChatCooldown(playerid)) return 0;

@@ -48,17 +48,17 @@ stock BR_WorldTypeName(typeid, output[], outputSize)
 {
     switch (typeid)
     {
-        case BR_WORLD_TYPE_ATM: format(output, outputSize, "БАНКОМАТ");
-        case BR_WORLD_TYPE_GAS: format(output, outputSize, "АЗС");
-        case BR_WORLD_TYPE_REPAIR: format(output, outputSize, "СТО");
-        case BR_WORLD_TYPE_HOSPITAL: format(output, outputSize, "БОЛЬНИЦА");
-        case BR_WORLD_TYPE_DMV: format(output, outputSize, "АВТОШКОЛА");
-        case BR_WORLD_TYPE_SHOP: format(output, outputSize, "МАГАЗИН");
-        case BR_WORLD_TYPE_POLICE: format(output, outputSize, "ПОЛИЦИЯ");
-        case BR_WORLD_TYPE_WORKBENCH: format(output, outputSize, "МАСТЕРСКАЯ");
-        case BR_WORLD_TYPE_FISHING: format(output, outputSize, "РЫБАЛКА");
-        case BR_WORLD_TYPE_FISH_MARKET: format(output, outputSize, "РЫБНЫЙ РЫНОК");
-        default: format(output, outputSize, "НЕИЗВЕСТНО");
+        case BR_WORLD_TYPE_ATM: format(output, outputSize, "ГЃГЂГЌГЉГЋГЊГЂГ’");
+        case BR_WORLD_TYPE_GAS: format(output, outputSize, "ГЂГ‡Г‘");
+        case BR_WORLD_TYPE_REPAIR: format(output, outputSize, "Г‘Г’ГЋ");
+        case BR_WORLD_TYPE_HOSPITAL: format(output, outputSize, "ГЃГЋГ‹ГњГЌГ€Г–ГЂ");
+        case BR_WORLD_TYPE_DMV: format(output, outputSize, "ГЂГ‚Г’ГЋГГЉГЋГ‹ГЂ");
+        case BR_WORLD_TYPE_SHOP: format(output, outputSize, "ГЊГЂГѓГЂГ‡Г€ГЌ");
+        case BR_WORLD_TYPE_POLICE: format(output, outputSize, "ГЏГЋГ‹Г€Г–Г€Гџ");
+        case BR_WORLD_TYPE_WORKBENCH: format(output, outputSize, "ГЊГЂГ‘Г’Г…ГђГ‘ГЉГЂГџ");
+        case BR_WORLD_TYPE_FISHING: format(output, outputSize, "ГђГ›ГЃГЂГ‹ГЉГЂ");
+        case BR_WORLD_TYPE_FISH_MARKET: format(output, outputSize, "ГђГ›ГЃГЌГ›Г‰ ГђГ›ГЌГЋГЉ");
+        default: format(output, outputSize, "ГЌГ…Г€Г‡Г‚Г…Г‘Г’ГЌГЋ");
     }
     return 1;
 }
@@ -146,18 +146,18 @@ stock BR_WorldFindNearest(playerid, typeid, Float:range)
 stock BR_WorldSetPoint(playerid, typeid, const name[])
 {
     if (!IsValidLoggedPlayer(playerid) || gAdmin[playerid] < 1)
-        return BR_UINotify(playerid, "Требуется администратор 1-го уровня.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Г’Г°ГҐГЎГіГҐГІГ±Гї Г Г¤Г¬ГЁГ­ГЁГ±ГІГ°Г ГІГ®Г° 1-ГЈГ® ГіГ°Г®ГўГ­Гї.", BR_UI_COLOR_RED);
     if (typeid < BR_WORLD_TYPE_ATM || typeid > BR_WORLD_TYPE_FISH_MARKET || !strlen(name))
-        return BR_UINotify(playerid, "Тип точки 1-10 и непустое название обязательны.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Г’ГЁГЇ ГІГ®Г·ГЄГЁ 1-10 ГЁ Г­ГҐГЇГіГ±ГІГ®ГҐ Г­Г Г§ГўГ Г­ГЁГҐ Г®ГЎГїГ§Г ГІГҐГ«ГјГ­Г».", BR_UI_COLOR_RED);
     if (strlen(name) >= BR_WORLD_NAME_LENGTH)
-        return BR_UINotify(playerid, "Слишком длинное название точки.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Г‘Г«ГЁГёГЄГ®Г¬ Г¤Г«ГЁГ­Г­Г®ГҐ Г­Г Г§ГўГ Г­ГЁГҐ ГІГ®Г·ГЄГЁ.", BR_UI_COLOR_RED);
     new Float:x, Float:y, Float:z, query[384];
     GetPlayerPos(playerid, x, y, z);
     mysql_format(g_SQL, query, sizeof(query),
         "INSERT INTO `br_world_points` (`kind`,`name`,`x`,`y`,`z`,`interior`,`virtual_world`,`active`) VALUES (%d,'%e',%f,%f,%f,%d,%d,1)",
         typeid, name, x, y, z, GetPlayerInterior(playerid), GetPlayerVirtualWorld(playerid));
     mysql_tquery(g_SQL, query);
-    BR_UINotify(playerid, "Точка отправлена в MySQL. Выполните /worldreload после обновления.", BR_UI_COLOR_GREEN);
+    BR_UINotify(playerid, "Г’Г®Г·ГЄГ  Г®ГІГЇГ°Г ГўГ«ГҐГ­Г  Гў MySQL. Г‚Г»ГЇГ®Г«Г­ГЁГІГҐ /worldreload ГЇГ®Г±Г«ГҐ Г®ГЎГ­Г®ГўГ«ГҐГ­ГЁГї.", BR_UI_COLOR_GREEN);
     return 1;
 }
 
@@ -168,7 +168,7 @@ stock BR_WorldDeletePoint(playerid, pointDBID)
     new query[160];
     mysql_format(g_SQL, query, sizeof(query), "UPDATE `br_world_points` SET `active`=0 WHERE `id`=%d", pointDBID);
     mysql_tquery(g_SQL, query);
-    BR_UINotify(playerid, "Точка отключена в базе. Обновите список через /worldreload.", BR_UI_COLOR_GREEN);
+    BR_UINotify(playerid, "Г’Г®Г·ГЄГ  Г®ГІГЄГ«ГѕГ·ГҐГ­Г  Гў ГЎГ Г§ГҐ. ГЋГЎГ­Г®ГўГЁГІГҐ Г±ГЇГЁГ±Г®ГЄ Г·ГҐГ°ГҐГ§ /worldreload.", BR_UI_COLOR_GREEN);
     return 1;
 }
 
@@ -184,42 +184,42 @@ stock BR_WorldList(playerid)
             gBRWorldDBID[i], typeName, gBRWorldName[i], gBRWorldInterior[i], gBRWorldVW[i]);
         if (strlen(body) + strlen(line) < sizeof(body)) strcat(body, line, sizeof(body));
     }
-    if (!strlen(body)) format(body, sizeof(body), "На карте пока не настроено ни одной сервисной точки.");
-    ShowPlayerDialog(playerid, 5800, DIALOG_STYLE_MSGBOX, "BLINK MAP  /  ТОЧКИ СЕРВИСА", body, "Закрыть", "");
+    if (!strlen(body)) format(body, sizeof(body), "ГЌГ  ГЄГ Г°ГІГҐ ГЇГ®ГЄГ  Г­ГҐ Г­Г Г±ГІГ°Г®ГҐГ­Г® Г­ГЁ Г®Г¤Г­Г®Г© Г±ГҐГ°ГўГЁГ±Г­Г®Г© ГІГ®Г·ГЄГЁ.");
+    ShowPlayerDialog(playerid, 5800, DIALOG_STYLE_MSGBOX, "BLINK MAP  /  Г’ГЋГ—ГЉГ€ Г‘Г…ГђГ‚Г€Г‘ГЂ", body, "Г‡Г ГЄГ°Г»ГІГј", "");
     return 1;
 }
 
 stock BR_WorldUseATM(playerid)
 {
     new point = BR_WorldFindNearest(playerid, BR_WORLD_TYPE_ATM, BR_WORLD_ATM_RANGE);
-    if (point == -1) return BR_UINotify(playerid, "Рядом нет банкомата.", BR_UI_COLOR_RED);
+    if (point == -1) return BR_UINotify(playerid, "ГђГїГ¤Г®Г¬ Г­ГҐГІ ГЎГ Г­ГЄГ®Г¬Г ГІГ .", BR_UI_COLOR_RED);
     return BR_BankRequest(playerid, 1);
 }
 
 stock BR_WorldRefuel(playerid, amount)
 {
     new point = BR_WorldFindNearest(playerid, BR_WORLD_TYPE_GAS, BR_WORLD_SERVICE_RANGE);
-    if (point == -1) return BR_UINotify(playerid, "Подъедьте ближе к колонке АЗС.", BR_UI_COLOR_RED);
+    if (point == -1) return BR_UINotify(playerid, "ГЏГ®Г¤ГєГҐГ¤ГјГІГҐ ГЎГ«ГЁГ¦ГҐ ГЄ ГЄГ®Г«Г®Г­ГЄГҐ ГЂГ‡Г‘.", BR_UI_COLOR_RED);
     if (GetPlayerState(playerid) != PLAYER_STATE_DRIVER || !IsPlayerInAnyVehicle(playerid))
-        return BR_UINotify(playerid, "Заправка доступна водителю автомобиля.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Г‡Г ГЇГ°Г ГўГЄГ  Г¤Г®Г±ГІГіГЇГ­Г  ГўГ®Г¤ГЁГІГҐГ«Гѕ Г ГўГІГ®Г¬Г®ГЎГЁГ«Гї.", BR_UI_COLOR_RED);
     new vehicleid = GetPlayerVehicleID(playerid);
     if (vehicleid <= 0 || vehicleid >= MAX_VEHICLES) return 0;
-    if (amount < 1 || amount > 100) return BR_UINotify(playerid, "Укажите от 1 до 100 литров.", BR_UI_COLOR_RED);
+    if (amount < 1 || amount > 100) return BR_UINotify(playerid, "Г“ГЄГ Г¦ГЁГІГҐ Г®ГІ 1 Г¤Г® 100 Г«ГЁГІГ°Г®Гў.", BR_UI_COLOR_RED);
     if (!gVehicleFuelReady[vehicleid]) SetVehicleFuel(vehicleid, 100.0);
     new Float:missing = 100.0 - gVehicleFuel[vehicleid];
-    if (missing < 0.5) return BR_UINotify(playerid, "Бак уже заполнен.", BR_UI_COLOR_GOLD);
+    if (missing < 0.5) return BR_UINotify(playerid, "ГЃГ ГЄ ГіГ¦ГҐ Г§Г ГЇГ®Г«Г­ГҐГ­.", BR_UI_COLOR_GOLD);
     new litres = amount;
     if (float(litres) > missing) litres = floatround(missing, floatround_floor);
     if (litres < 1) litres = 1;
     new cost = litres * BR_WORLD_FUEL_PRICE;
     if (GetPlayerMoney(playerid) < cost)
-        return BR_UINotify(playerid, "Недостаточно наличных для заправки.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® Г­Г Г«ГЁГ·Г­Г»Гµ Г¤Г«Гї Г§Г ГЇГ°Г ГўГЄГЁ.", BR_UI_COLOR_RED);
     if (!RemovePlayerCash(playerid, cost)) return 0;
     gVehicleFuel[vehicleid] += float(litres);
     if (gVehicleFuel[vehicleid] > 100.0) gVehicleFuel[vehicleid] = 100.0;
     SaveCharacter(playerid);
     new message[96];
-    format(message, sizeof(message), "Заправлено %d л. Стоимость: $%d. Топливо: %.0f%%.", litres, cost, gVehicleFuel[vehicleid]);
+    format(message, sizeof(message), "Г‡Г ГЇГ°Г ГўГ«ГҐГ­Г® %d Г«. Г‘ГІГ®ГЁГ¬Г®Г±ГІГј: $%d. Г’Г®ГЇГ«ГЁГўГ®: %.0f%%.", litres, cost, gVehicleFuel[vehicleid]);
     BR_UINotify(playerid, message, BR_UI_COLOR_GREEN);
     BR_QuestProgress(playerid, BR_QUEST_EVENT_DRIVE, 1);
     return 1;
@@ -228,63 +228,63 @@ stock BR_WorldRefuel(playerid, amount)
 stock BR_WorldRepair(playerid)
 {
     new point = BR_WorldFindNearest(playerid, BR_WORLD_TYPE_REPAIR, BR_WORLD_SERVICE_RANGE);
-    if (point == -1) return BR_UINotify(playerid, "Подъедьте к СТО.", BR_UI_COLOR_RED);
+    if (point == -1) return BR_UINotify(playerid, "ГЏГ®Г¤ГєГҐГ¤ГјГІГҐ ГЄ Г‘Г’ГЋ.", BR_UI_COLOR_RED);
     if (GetPlayerState(playerid) != PLAYER_STATE_DRIVER || !IsPlayerInAnyVehicle(playerid))
-        return BR_UINotify(playerid, "На ремонт нужно поставить автомобиль.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "ГЌГ  Г°ГҐГ¬Г®Г­ГІ Г­ГіГ¦Г­Г® ГЇГ®Г±ГІГ ГўГЁГІГј Г ГўГІГ®Г¬Г®ГЎГЁГ«Гј.", BR_UI_COLOR_RED);
     new vehicleid = GetPlayerVehicleID(playerid), Float:health;
     GetVehicleHealth(vehicleid, health);
-    if (health >= 995.0) return BR_UINotify(playerid, "Автомобиль не нуждается в ремонте.", BR_UI_COLOR_GOLD);
-    if (!BR_GarageHasKey(playerid, vehicleid)) return BR_UINotify(playerid, "У вас нет ключей от автомобиля.", BR_UI_COLOR_RED);
+    if (health >= 995.0) return BR_UINotify(playerid, "ГЂГўГІГ®Г¬Г®ГЎГЁГ«Гј Г­ГҐ Г­ГіГ¦Г¤Г ГҐГІГ±Гї Гў Г°ГҐГ¬Г®Г­ГІГҐ.", BR_UI_COLOR_GOLD);
+    if (!BR_GarageHasKey(playerid, vehicleid)) return BR_UINotify(playerid, "Г“ ГўГ Г± Г­ГҐГІ ГЄГ«ГѕГ·ГҐГ© Г®ГІ Г ГўГІГ®Г¬Г®ГЎГЁГ«Гї.", BR_UI_COLOR_RED);
     if (!RemovePlayerCash(playerid, BR_WORLD_REPAIR_PRICE))
-        return BR_UINotify(playerid, "Ремонт стоит $650. Недостаточно денег.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "ГђГҐГ¬Г®Г­ГІ Г±ГІГ®ГЁГІ $650. ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® Г¤ГҐГ­ГҐГЈ.", BR_UI_COLOR_RED);
     RepairVehicle(vehicleid);
     SetVehicleHealth(vehicleid, 1000.0);
     SaveCharacter(playerid);
-    BR_UINotify(playerid, "Автомобиль отремонтирован. Списано $650.", BR_UI_COLOR_GREEN);
+    BR_UINotify(playerid, "ГЂГўГІГ®Г¬Г®ГЎГЁГ«Гј Г®ГІГ°ГҐГ¬Г®Г­ГІГЁГ°Г®ГўГ Г­. Г‘ГЇГЁГ±Г Г­Г® $650.", BR_UI_COLOR_GREEN);
     return 1;
 }
 
 stock BR_WorldHeal(playerid)
 {
     new point = BR_WorldFindNearest(playerid, BR_WORLD_TYPE_HOSPITAL, BR_WORLD_SERVICE_RANGE);
-    if (point == -1) return BR_UINotify(playerid, "Обратитесь в медицинское учреждение.", BR_UI_COLOR_RED);
+    if (point == -1) return BR_UINotify(playerid, "ГЋГЎГ°Г ГІГЁГІГҐГ±Гј Гў Г¬ГҐГ¤ГЁГ¶ГЁГ­Г±ГЄГ®ГҐ ГіГ·Г°ГҐГ¦Г¤ГҐГ­ГЁГҐ.", BR_UI_COLOR_RED);
     new Float:health;
     GetPlayerHealth(playerid, health);
-    if (health >= 99.0) return BR_UINotify(playerid, "Медицинская помощь не требуется.", BR_UI_COLOR_GOLD);
+    if (health >= 99.0) return BR_UINotify(playerid, "ГЊГҐГ¤ГЁГ¶ГЁГ­Г±ГЄГ Гї ГЇГ®Г¬Г®Г№Гј Г­ГҐ ГІГ°ГҐГЎГіГҐГІГ±Гї.", BR_UI_COLOR_GOLD);
     if (!RemovePlayerCash(playerid, BR_WORLD_HEAL_PRICE))
-        return BR_UINotify(playerid, "Осмотр и лечение стоят $350.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "ГЋГ±Г¬Г®ГІГ° ГЁ Г«ГҐГ·ГҐГ­ГЁГҐ Г±ГІГ®ГїГІ $350.", BR_UI_COLOR_RED);
     SetPlayerHealth(playerid, 100.0);
     SetPlayerArmour(playerid, 0.0);
     SaveCharacter(playerid);
-    BR_UINotify(playerid, "Вы прошли лечение. Списано $350.", BR_UI_COLOR_GREEN);
+    BR_UINotify(playerid, "Г‚Г» ГЇГ°Г®ГёГ«ГЁ Г«ГҐГ·ГҐГ­ГЁГҐ. Г‘ГЇГЁГ±Г Г­Г® $350.", BR_UI_COLOR_GREEN);
     return 1;
 }
 
 stock BR_WorldBuyLicense(playerid, bool:weapon)
 {
     new point = BR_WorldFindNearest(playerid, BR_WORLD_TYPE_DMV, BR_WORLD_SERVICE_RANGE);
-    if (point == -1) return BR_UINotify(playerid, "Для получения лицензии посетите автошколу.", BR_UI_COLOR_RED);
+    if (point == -1) return BR_UINotify(playerid, "Г„Г«Гї ГЇГ®Г«ГіГ·ГҐГ­ГЁГї Г«ГЁГ¶ГҐГ­Г§ГЁГЁ ГЇГ®Г±ГҐГІГЁГІГҐ Г ГўГІГ®ГёГЄГ®Г«Гі.", BR_UI_COLOR_RED);
     if (weapon)
     {
-        if (gWeaponLicense[playerid]) return BR_UINotify(playerid, "Лицензия на оружие уже есть.", BR_UI_COLOR_GOLD);
-        if (!RemovePlayerCash(playerid, BR_WORLD_WEAPON_LICENSE)) return BR_UINotify(playerid, "Лицензия стоит $18 000.", BR_UI_COLOR_RED);
+        if (gWeaponLicense[playerid]) return BR_UINotify(playerid, "Г‹ГЁГ¶ГҐГ­Г§ГЁГї Г­Г  Г®Г°ГіГ¦ГЁГҐ ГіГ¦ГҐ ГҐГ±ГІГј.", BR_UI_COLOR_GOLD);
+        if (!RemovePlayerCash(playerid, BR_WORLD_WEAPON_LICENSE)) return BR_UINotify(playerid, "Г‹ГЁГ¶ГҐГ­Г§ГЁГї Г±ГІГ®ГЁГІ $18 000.", BR_UI_COLOR_RED);
         gWeaponLicense[playerid] = 1;
     }
     else
     {
-        if (gCarLicense[playerid]) return BR_UINotify(playerid, "Водительское удостоверение уже есть.", BR_UI_COLOR_GOLD);
-        if (!RemovePlayerCash(playerid, BR_WORLD_CAR_LICENSE)) return BR_UINotify(playerid, "Обучение и экзамен стоят $12 000.", BR_UI_COLOR_RED);
+        if (gCarLicense[playerid]) return BR_UINotify(playerid, "Г‚Г®Г¤ГЁГІГҐГ«ГјГ±ГЄГ®ГҐ ГіГ¤Г®Г±ГІГ®ГўГҐГ°ГҐГ­ГЁГҐ ГіГ¦ГҐ ГҐГ±ГІГј.", BR_UI_COLOR_GOLD);
+        if (!RemovePlayerCash(playerid, BR_WORLD_CAR_LICENSE)) return BR_UINotify(playerid, "ГЋГЎГіГ·ГҐГ­ГЁГҐ ГЁ ГЅГЄГ§Г Г¬ГҐГ­ Г±ГІГ®ГїГІ $12 000.", BR_UI_COLOR_RED);
         gCarLicense[playerid] = 1;
     }
     SaveCharacter(playerid);
     BR_UIRefreshIdentity(playerid);
-    return BR_UINotify(playerid, weapon ? "Лицензия на оружие выдана." : "Водительское удостоверение выдано.", BR_UI_COLOR_GREEN);
+    return BR_UINotify(playerid, weapon ? "Г‹ГЁГ¶ГҐГ­Г§ГЁГї Г­Г  Г®Г°ГіГ¦ГЁГҐ ГўГ»Г¤Г Г­Г ." : "Г‚Г®Г¤ГЁГІГҐГ«ГјГ±ГЄГ®ГҐ ГіГ¤Г®Г±ГІГ®ГўГҐГ°ГҐГ­ГЁГҐ ГўГ»Г¤Г Г­Г®.", BR_UI_COLOR_GREEN);
 }
 
 stock BR_WorldOpenShop(playerid)
 {
     new point = BR_WorldFindNearest(playerid, BR_WORLD_TYPE_SHOP, BR_WORLD_SERVICE_RANGE);
-    if (point == -1) return BR_UINotify(playerid, "Рядом нет продуктового магазина.", BR_UI_COLOR_RED);
+    if (point == -1) return BR_UINotify(playerid, "ГђГїГ¤Г®Г¬ Г­ГҐГІ ГЇГ°Г®Г¤ГіГЄГІГ®ГўГ®ГЈГ® Г¬Г ГЈГ Г§ГЁГ­Г .", BR_UI_COLOR_RED);
     return BR_ShopOpen(playerid);
 }
 
@@ -297,26 +297,26 @@ stock BR_WorldCommand(playerid, const cmd[], const args[])
         GetToken(args, index, typeToken, sizeof(typeToken));
         GetRemaining(args, index, name, sizeof(name));
         if (!strlen(typeToken) || !strlen(name))
-            return SendClientMessage(playerid, COLOR_ORANGE, "/brpointset [1-10] [название точки]"), 1;
+            return SendClientMessage(playerid, COLOR_ORANGE, "/brpointset [1-10] [Г­Г Г§ГўГ Г­ГЁГҐ ГІГ®Г·ГЄГЁ]"), 1;
         return BR_WorldSetPoint(playerid, strval(typeToken), name);
     }
     if (!strcmp(cmd, "/brpointdel", true))
     {
         new index, idToken[16]; index = 0; GetToken(args, index, idToken, sizeof(idToken));
-        if (!strlen(idToken)) return SendClientMessage(playerid, COLOR_ORANGE, "/brpointdel [ID из /brpoints]"), 1;
+        if (!strlen(idToken)) return SendClientMessage(playerid, COLOR_ORANGE, "/brpointdel [ID ГЁГ§ /brpoints]"), 1;
         return BR_WorldDeletePoint(playerid, strval(idToken));
     }
     if (!strcmp(cmd, "/brpoints", true)) return BR_WorldList(playerid);
     if (!strcmp(cmd, "/worldreload", true))
     {
-        if (gAdmin[playerid] < 1) return BR_UINotify(playerid, "Недостаточно прав.", BR_UI_COLOR_RED);
+        if (gAdmin[playerid] < 1) return BR_UINotify(playerid, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® ГЇГ°Г Гў.", BR_UI_COLOR_RED);
         return BR_WorldInit();
     }
     if (!strcmp(cmd, "/atm", true)) return BR_WorldUseATM(playerid);
     if (!strcmp(cmd, "/refuel", true))
     {
         new index, amountToken[16]; index = 0; GetToken(args, index, amountToken, sizeof(amountToken));
-        if (!strlen(amountToken)) return SendClientMessage(playerid, COLOR_ORANGE, "Использование: /refuel [литры 1-100]"), 1;
+        if (!strlen(amountToken)) return SendClientMessage(playerid, COLOR_ORANGE, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /refuel [Г«ГЁГІГ°Г» 1-100]"), 1;
         return BR_WorldRefuel(playerid, strval(amountToken));
     }
     if (!strcmp(cmd, "/mechanic", true)) return BR_WorldRepair(playerid);
@@ -340,4 +340,3 @@ stock BR_WorldExit()
     return 1;
 }
 
-#endif

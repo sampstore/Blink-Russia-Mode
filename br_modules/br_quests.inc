@@ -154,10 +154,10 @@ stock BR_QuestName(questid, output[], outputSize)
 {
     switch (questid)
     {
-        case 0: format(output, outputSize, "Выполнить 3 рабочих маршрута");
-        case 1: format(output, outputSize, "Совершить 2 банковские операции");
-        case 2: format(output, outputSize, "Проехать 5 километров");
-        default: format(output, outputSize, "Неизвестное задание");
+        case 0: format(output, outputSize, "Г‚Г»ГЇГ®Г«Г­ГЁГІГј 3 Г°Г ГЎГ®Г·ГЁГµ Г¬Г Г°ГёГ°ГіГІГ ");
+        case 1: format(output, outputSize, "Г‘Г®ГўГҐГ°ГёГЁГІГј 2 ГЎГ Г­ГЄГ®ГўГ±ГЄГЁГҐ Г®ГЇГҐГ°Г Г¶ГЁГЁ");
+        case 2: format(output, outputSize, "ГЏГ°Г®ГҐГµГ ГІГј 5 ГЄГЁГ«Г®Г¬ГҐГІГ°Г®Гў");
+        default: format(output, outputSize, "ГЌГҐГЁГ§ГўГҐГ±ГІГ­Г®ГҐ Г§Г Г¤Г Г­ГЁГҐ");
     }
     return 1;
 }
@@ -187,7 +187,7 @@ stock BR_QuestProgress(playerid, eventid, amount)
     {
         new name[64], message[128];
         BR_QuestName(questid, name, sizeof(name));
-        format(message, sizeof(message), "Ежедневное задание выполнено: %s. Награда доступна в /quests.", name);
+        format(message, sizeof(message), "Г…Г¦ГҐГ¤Г­ГҐГўГ­Г®ГҐ Г§Г Г¤Г Г­ГЁГҐ ГўГ»ГЇГ®Г«Г­ГҐГ­Г®: %s. ГЌГ ГЈГ°Г Г¤Г  Г¤Г®Г±ГІГіГЇГ­Г  Гў /quests.", name);
         BR_UINotify(playerid, message, BR_UI_COLOR_GREEN);
         BR_AchievementUnlock(playerid, 1 + questid);
     }
@@ -197,23 +197,23 @@ stock BR_QuestProgress(playerid, eventid, amount)
 stock BR_QuestShow(playerid)
 {
     if (!IsValidLoggedPlayer(playerid)) return 0;
-    if (!gBRQuestReady[playerid]) return BR_UINotify(playerid, "Задания загружаются. Повторите через секунду.", BR_UI_COLOR_GOLD), 0;
+    if (!gBRQuestReady[playerid]) return BR_UINotify(playerid, "Г‡Г Г¤Г Г­ГЁГї Г§Г ГЈГ°ГіГ¦Г ГѕГІГ±Гї. ГЏГ®ГўГІГ®Г°ГЁГІГҐ Г·ГҐГ°ГҐГ§ Г±ГҐГЄГіГ­Г¤Гі.", BR_UI_COLOR_GOLD), 0;
     new body[768], line[192], questName[64];
     body[0] = EOS;
     for (new i = 0; i < BR_QUEST_COUNT; i++)
     {
         BR_QuestName(i, questName, sizeof(questName));
-        format(line, sizeof(line), "%d. %s\n   Прогресс: %d/%d | Награда: $%d | %s\n\n",
+        format(line, sizeof(line), "%d. %s\n   ГЏГ°Г®ГЈГ°ГҐГ±Г±: %d/%d | ГЌГ ГЈГ°Г Г¤Г : $%d | %s\n\n",
             i + 1, questName, gBRQuestProgress[playerid][i], gBRQuestTarget[playerid][i],
-            gBRQuestReward[playerid][i], gBRQuestClaimed[playerid][i] ? "ПОЛУЧЕНО" :
-            (gBRQuestProgress[playerid][i] >= gBRQuestTarget[playerid][i] ? "ГОТОВО" : "В ПРОЦЕССЕ"));
+            gBRQuestReward[playerid][i], gBRQuestClaimed[playerid][i] ? "ГЏГЋГ‹Г“Г—Г…ГЌГЋ" :
+            (gBRQuestProgress[playerid][i] >= gBRQuestTarget[playerid][i] ? "ГѓГЋГ’ГЋГ‚ГЋ" : "Г‚ ГЏГђГЋГ–Г…Г‘Г‘Г…"));
         strcat(body, line, sizeof(body));
     }
-    format(line, sizeof(line), "Ежедневный бонус: %s\n",
-        gBRDailyRewardClaimed[playerid] ? "УЖЕ ПОЛУЧЕН" : "ДОСТУПЕН: /dailyclaim");
+    format(line, sizeof(line), "Г…Г¦ГҐГ¤Г­ГҐГўГ­Г»Г© ГЎГ®Г­ГіГ±: %s\n",
+        gBRDailyRewardClaimed[playerid] ? "Г“Г†Г… ГЏГЋГ‹Г“Г—Г…ГЌ" : "Г„ГЋГ‘Г’Г“ГЏГ…ГЌ: /dailyclaim");
     strcat(body, line, sizeof(body));
     ShowPlayerDialog(playerid, BR_QUEST_DAILY_DIALOG, DIALOG_STYLE_MSGBOX,
-        "BLINK  /  ЕЖЕДНЕВНЫЕ ЗАДАНИЯ", body, "Закрыть", "");
+        "BLINK  /  Г…Г†Г…Г„ГЌГ…Г‚ГЌГ›Г… Г‡ГЂГ„ГЂГЌГ€Гџ", body, "Г‡Г ГЄГ°Г»ГІГј", "");
     return 1;
 }
 
@@ -221,46 +221,46 @@ stock BR_QuestClaim(playerid, questid)
 {
     if (!IsValidLoggedPlayer(playerid) || questid < 0 || questid >= BR_QUEST_COUNT) return 0;
     if (!gBRQuestReady[playerid] || gBRQuestProgress[playerid][questid] < gBRQuestTarget[playerid][questid])
-        return BR_UINotify(playerid, "Задание ещё не выполнено.", BR_UI_COLOR_RED), 0;
-    if (gBRQuestClaimed[playerid][questid]) return BR_UINotify(playerid, "Награда уже получена.", BR_UI_COLOR_GOLD), 0;
+        return BR_UINotify(playerid, "Г‡Г Г¤Г Г­ГЁГҐ ГҐГ№Вё Г­ГҐ ГўГ»ГЇГ®Г«Г­ГҐГ­Г®.", BR_UI_COLOR_RED), 0;
+    if (gBRQuestClaimed[playerid][questid]) return BR_UINotify(playerid, "ГЌГ ГЈГ°Г Г¤Г  ГіГ¦ГҐ ГЇГ®Г«ГіГ·ГҐГ­Г .", BR_UI_COLOR_GOLD), 0;
     gBRQuestClaimed[playerid][questid] = 1;
     AddPlayerCash(playerid, gBRQuestReward[playerid][questid]);
     gExperience[playerid] += 25;
     SaveCharacter(playerid);
     BR_QuestSave(playerid);
     BR_AchievementUnlock(playerid, 8 + questid);
-    return BR_UINotify(playerid, "Награда за задание получена.", BR_UI_COLOR_GREEN);
+    return BR_UINotify(playerid, "ГЌГ ГЈГ°Г Г¤Г  Г§Г  Г§Г Г¤Г Г­ГЁГҐ ГЇГ®Г«ГіГ·ГҐГ­Г .", BR_UI_COLOR_GREEN);
 }
 
 stock BR_DailyClaim(playerid)
 {
     if (!IsValidLoggedPlayer(playerid) || !gBRQuestReady[playerid]) return 0;
-    if (gBRDailyRewardClaimed[playerid]) return BR_UINotify(playerid, "Ежедневный бонус уже получен сегодня.", BR_UI_COLOR_GOLD), 0;
+    if (gBRDailyRewardClaimed[playerid]) return BR_UINotify(playerid, "Г…Г¦ГҐГ¤Г­ГҐГўГ­Г»Г© ГЎГ®Г­ГіГ± ГіГ¦ГҐ ГЇГ®Г«ГіГ·ГҐГ­ Г±ГҐГЈГ®Г¤Г­Гї.", BR_UI_COLOR_GOLD), 0;
     gBRDailyRewardClaimed[playerid] = 1;
     AddPlayerCash(playerid, 1000 + gLevel[playerid] * 100);
     gExperience[playerid] += 20;
     SaveCharacter(playerid);
     BR_QuestSave(playerid);
     BR_AchievementUnlock(playerid, 4);
-    return BR_UINotify(playerid, "Ежедневный бонус получен: деньги и опыт зачислены.", BR_UI_COLOR_GREEN);
+    return BR_UINotify(playerid, "Г…Г¦ГҐГ¤Г­ГҐГўГ­Г»Г© ГЎГ®Г­ГіГ± ГЇГ®Г«ГіГ·ГҐГ­: Г¤ГҐГ­ГјГЈГЁ ГЁ Г®ГЇГ»ГІ Г§Г Г·ГЁГ±Г«ГҐГ­Г».", BR_UI_COLOR_GREEN);
 }
 
 stock BR_AchievementName(achievementid, output[], outputSize)
 {
     switch (achievementid)
     {
-        case 1: format(output, outputSize, "Первый рабочий день");
-        case 2: format(output, outputSize, "Активный житель");
-        case 3: format(output, outputSize, "Любитель дорог");
-        case 4: format(output, outputSize, "Ежедневный посетитель");
-        case 5: format(output, outputSize, "Первый миллион");
-        case 6: format(output, outputSize, "Первый автомобиль");
-        case 7: format(output, outputSize, "Первое жильё");
-        case 8: format(output, outputSize, "Участник городской жизни");
-        case 9: format(output, outputSize, "Профессионал доставки");
-        case 10: format(output, outputSize, "Дальняя дорога");
-        case 11: format(output, outputSize, "Банковский клиент");
-        default: format(output, outputSize, "Скрытая награда");
+        case 1: format(output, outputSize, "ГЏГҐГ°ГўГ»Г© Г°Г ГЎГ®Г·ГЁГ© Г¤ГҐГ­Гј");
+        case 2: format(output, outputSize, "ГЂГЄГІГЁГўГ­Г»Г© Г¦ГЁГІГҐГ«Гј");
+        case 3: format(output, outputSize, "Г‹ГѕГЎГЁГІГҐГ«Гј Г¤Г®Г°Г®ГЈ");
+        case 4: format(output, outputSize, "Г…Г¦ГҐГ¤Г­ГҐГўГ­Г»Г© ГЇГ®Г±ГҐГІГЁГІГҐГ«Гј");
+        case 5: format(output, outputSize, "ГЏГҐГ°ГўГ»Г© Г¬ГЁГ«Г«ГЁГ®Г­");
+        case 6: format(output, outputSize, "ГЏГҐГ°ГўГ»Г© Г ГўГІГ®Г¬Г®ГЎГЁГ«Гј");
+        case 7: format(output, outputSize, "ГЏГҐГ°ГўГ®ГҐ Г¦ГЁГ«ГјВё");
+        case 8: format(output, outputSize, "Г“Г·Г Г±ГІГ­ГЁГЄ ГЈГ®Г°Г®Г¤Г±ГЄГ®Г© Г¦ГЁГ§Г­ГЁ");
+        case 9: format(output, outputSize, "ГЏГ°Г®ГґГҐГ±Г±ГЁГ®Г­Г Г« Г¤Г®Г±ГІГ ГўГЄГЁ");
+        case 10: format(output, outputSize, "Г„Г Г«ГјГ­ГїГї Г¤Г®Г°Г®ГЈГ ");
+        case 11: format(output, outputSize, "ГЃГ Г­ГЄГ®ГўГ±ГЄГЁГ© ГЄГ«ГЁГҐГ­ГІ");
+        default: format(output, outputSize, "Г‘ГЄГ°Г»ГІГ Гї Г­Г ГЈГ°Г Г¤Г ");
     }
     return 1;
 }
@@ -277,7 +277,7 @@ stock BR_AchievementUnlock(playerid, achievementid)
         gAccountID[playerid], achievementid);
     mysql_tquery(g_SQL, query);
     BR_AchievementName(achievementid, name, sizeof(name));
-    format(message, sizeof(message), "Достижение получено: %s.", name);
+    format(message, sizeof(message), "Г„Г®Г±ГІГЁГ¦ГҐГ­ГЁГҐ ГЇГ®Г«ГіГ·ГҐГ­Г®: %s.", name);
     BR_UINotify(playerid, message, BR_UI_COLOR_GOLD);
     return 1;
 }
@@ -295,14 +295,14 @@ stock BR_AchievementShow(playerid)
         strcat(body, line, sizeof(body));
         shown++;
     }
-    if (!shown) format(body, sizeof(body), "Пока нет полученных достижений. Выполняйте задания и развивайте персонажа.");
+    if (!shown) format(body, sizeof(body), "ГЏГ®ГЄГ  Г­ГҐГІ ГЇГ®Г«ГіГ·ГҐГ­Г­Г»Гµ Г¤Г®Г±ГІГЁГ¦ГҐГ­ГЁГ©. Г‚Г»ГЇГ®Г«Г­ГїГ©ГІГҐ Г§Г Г¤Г Г­ГЁГї ГЁ Г°Г Г§ГўГЁГўГ Г©ГІГҐ ГЇГҐГ°Г±Г®Г­Г Г¦Г .");
     else
     {
-        format(line, sizeof(line), "\nВсего достижений: %d", shown);
+        format(line, sizeof(line), "\nГ‚Г±ГҐГЈГ® Г¤Г®Г±ГІГЁГ¦ГҐГ­ГЁГ©: %d", shown);
         strcat(body, line, sizeof(body));
     }
     ShowPlayerDialog(playerid, BR_ACHIEVEMENT_DIALOG, DIALOG_STYLE_MSGBOX,
-        "BLINK  /  ДОСТИЖЕНИЯ", body, "Закрыть", "");
+        "BLINK  /  Г„ГЋГ‘Г’Г€Г†Г…ГЌГ€Гџ", body, "Г‡Г ГЄГ°Г»ГІГј", "");
     return 1;
 }
 
@@ -317,11 +317,10 @@ stock BR_QuestCommand(playerid, const cmd[], const args[])
         index = 0; GetToken(args, index, token, sizeof(token));
         new questid = strval(token) - 1;
         if (!strlen(token) || questid < 0 || questid >= BR_QUEST_COUNT)
-            return SendUsage(playerid, "Использование: /questclaim [1-3]"), 1;
+            return SendUsage(playerid, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /questclaim [1-3]"), 1;
         return BR_QuestClaim(playerid, questid), 1;
     }
     if (!strcmp(cmd, "/achievements", true) || !strcmp(cmd, "/ach", true)) return BR_AchievementShow(playerid), 1;
     return 0;
 }
 
-#endif

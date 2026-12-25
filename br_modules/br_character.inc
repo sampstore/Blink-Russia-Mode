@@ -55,7 +55,7 @@ public BR_OnCharacterLoaded(playerid, sessionToken)
     if (gBRCharacterAge[playerid] < BR_CHARACTER_MIN_AGE || gBRCharacterAge[playerid] > BR_CHARACTER_MAX_AGE)
         gBRCharacterAge[playerid] = 18;
     if (gBRCharacterGender[playerid] < 0 || gBRCharacterGender[playerid] > 2) gBRCharacterGender[playerid] = 0;
-    if (!strlen(gBRCharacterHome[playerid])) format(gBRCharacterHome[playerid], sizeof(gBRCharacterHome[]), "Не указано");
+    if (!strlen(gBRCharacterHome[playerid])) format(gBRCharacterHome[playerid], sizeof(gBRCharacterHome[]), "ГЌГҐ ГіГЄГ Г§Г Г­Г®");
     gBRCharacterProfileReady[playerid] = true;
     BR_UIRefreshIdentity(playerid);
     return 1;
@@ -76,9 +76,9 @@ stock BR_CharacterGenderName(gender, output[], outputSize)
 {
     switch (gender)
     {
-        case 1: format(output, outputSize, "Мужской");
-        case 2: format(output, outputSize, "Женский");
-        default: format(output, outputSize, "Не указан");
+        case 1: format(output, outputSize, "ГЊГіГ¦Г±ГЄГ®Г©");
+        case 2: format(output, outputSize, "Г†ГҐГ­Г±ГЄГЁГ©");
+        default: format(output, outputSize, "ГЌГҐ ГіГЄГ Г§Г Г­");
     }
     return 1;
 }
@@ -88,22 +88,22 @@ stock BR_CharacterShowDocument(playerid, targetid)
     if (!IsValidLoggedPlayer(playerid) || !IsValidLoggedPlayer(targetid) || playerid == targetid) return 0;
     if (GetPlayerInterior(playerid) != GetPlayerInterior(targetid) ||
         GetPlayerVirtualWorld(playerid) != GetPlayerVirtualWorld(targetid))
-        return BR_UINotify(playerid, "Игрок находится в другом мире или интерьере.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Г€ГЈГ°Г®ГЄ Г­Г ГµГ®Г¤ГЁГІГ±Гї Гў Г¤Г°ГіГЈГ®Г¬ Г¬ГЁГ°ГҐ ГЁГ«ГЁ ГЁГ­ГІГҐГ°ГјГҐГ°ГҐ.", BR_UI_COLOR_RED);
     new Float:x, Float:y, Float:z;
     GetPlayerPos(playerid, x, y, z);
     if (GetPlayerDistanceFromPoint(targetid, x, y, z) > 4.0)
-        return BR_UINotify(playerid, "Игрок слишком далеко.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Г€ГЈГ°Г®ГЄ Г±Г«ГЁГёГЄГ®Г¬ Г¤Г Г«ГҐГЄГ®.", BR_UI_COLOR_RED);
     new owner[MAX_PLAYER_NAME], genderName[24], body[512], title[96];
     GetPlayerName(playerid, owner, sizeof(owner));
     BR_CharacterGenderName(gBRCharacterGender[playerid], genderName, sizeof(genderName));
-    format(title, sizeof(title), "ГОСУДАРСТВЕННЫЙ ДОКУМЕНТ  /  ID %d", gAccountID[playerid]);
+    format(title, sizeof(title), "ГѓГЋГ‘Г“Г„ГЂГђГ‘Г’Г‚Г…ГЌГЌГ›Г‰ Г„ГЋГЉГ“ГЊГ…ГЌГ’  /  ID %d", gAccountID[playerid]);
     format(body, sizeof(body),
-        "ФИО: %s\nВозраст: %d\nПол: %s\nМесто регистрации: %s\nУровень: %d\nФракция: %d / ранг %d\nВодительское удостоверение: %s\nЛицензия на оружие: %s\n\nДокумент выдан системой Blink Russia.",
+        "Г”Г€ГЋ: %s\nГ‚Г®Г§Г°Г Г±ГІ: %d\nГЏГ®Г«: %s\nГЊГҐГ±ГІГ® Г°ГҐГЈГЁГ±ГІГ°Г Г¶ГЁГЁ: %s\nГ“Г°Г®ГўГҐГ­Гј: %d\nГ”Г°Г ГЄГ¶ГЁГї: %d / Г°Г Г­ГЈ %d\nГ‚Г®Г¤ГЁГІГҐГ«ГјГ±ГЄГ®ГҐ ГіГ¤Г®Г±ГІГ®ГўГҐГ°ГҐГ­ГЁГҐ: %s\nГ‹ГЁГ¶ГҐГ­Г§ГЁГї Г­Г  Г®Г°ГіГ¦ГЁГҐ: %s\n\nГ„Г®ГЄГіГ¬ГҐГ­ГІ ГўГ»Г¤Г Г­ Г±ГЁГ±ГІГҐГ¬Г®Г© Blink Russia.",
         owner, gBRCharacterAge[playerid], genderName, gBRCharacterHome[playerid], gLevel[playerid],
-        gFaction[playerid], gFactionRank[playerid], gCarLicense[playerid] ? "Есть" : "Нет",
-        gWeaponLicense[playerid] ? "Есть" : "Нет");
-    ShowPlayerDialog(targetid, 5903, DIALOG_STYLE_MSGBOX, title, body, "Закрыть", "");
-    BR_UINotify(playerid, "Вы предъявили документ.", BR_UI_COLOR_GREEN);
+        gFaction[playerid], gFactionRank[playerid], gCarLicense[playerid] ? "Г…Г±ГІГј" : "ГЌГҐГІ",
+        gWeaponLicense[playerid] ? "Г…Г±ГІГј" : "ГЌГҐГІ");
+    ShowPlayerDialog(targetid, 5903, DIALOG_STYLE_MSGBOX, title, body, "Г‡Г ГЄГ°Г»ГІГј", "");
+    BR_UINotify(playerid, "Г‚Г» ГЇГ°ГҐГ¤ГєГїГўГЁГ«ГЁ Г¤Г®ГЄГіГ¬ГҐГ­ГІ.", BR_UI_COLOR_GREEN);
     return 1;
 }
 
@@ -112,12 +112,12 @@ stock BR_CharacterShowSelf(playerid)
     if (!IsValidLoggedPlayer(playerid)) return 0;
     new genderName[24], title[96], body[512];
     BR_CharacterGenderName(gBRCharacterGender[playerid], genderName, sizeof(genderName));
-    format(title, sizeof(title), "BLINK ID  /  ЛИЧНЫЙ ДОКУМЕНТ #%d", gAccountID[playerid]);
+    format(title, sizeof(title), "BLINK ID  /  Г‹Г€Г—ГЌГ›Г‰ Г„ГЋГЉГ“ГЊГ…ГЌГ’ #%d", gAccountID[playerid]);
     format(body, sizeof(body),
-        "Возраст: %d\nПол: %s\nРегистрация: %s\nУровень: %d\nОпыт: %d / 100\nНаличные: $%d\nБанк: $%d\nДонат: %d\nФракция: %d / ранг %d\nПрофессия: %d\n\nКоманды: /showid [id], /license, /character",
+        "Г‚Г®Г§Г°Г Г±ГІ: %d\nГЏГ®Г«: %s\nГђГҐГЈГЁГ±ГІГ°Г Г¶ГЁГї: %s\nГ“Г°Г®ГўГҐГ­Гј: %d\nГЋГЇГ»ГІ: %d / 100\nГЌГ Г«ГЁГ·Г­Г»ГҐ: $%d\nГЃГ Г­ГЄ: $%d\nГ„Г®Г­Г ГІ: %d\nГ”Г°Г ГЄГ¶ГЁГї: %d / Г°Г Г­ГЈ %d\nГЏГ°Г®ГґГҐГ±Г±ГЁГї: %d\n\nГЉГ®Г¬Г Г­Г¤Г»: /showid [id], /license, /character",
         gBRCharacterAge[playerid], genderName, gBRCharacterHome[playerid], gLevel[playerid], gExperience[playerid],
         GetPlayerMoney(playerid), gBank[playerid], gDonate[playerid], gFaction[playerid], gFactionRank[playerid], gJob[playerid]);
-    ShowPlayerDialog(playerid, 5903, DIALOG_STYLE_MSGBOX, title, body, "Закрыть", "");
+    ShowPlayerDialog(playerid, 5903, DIALOG_STYLE_MSGBOX, title, body, "Г‡Г ГЄГ°Г»ГІГј", "");
     BR_UIRefreshIdentity(playerid);
     return 1;
 }
@@ -125,36 +125,36 @@ stock BR_CharacterShowSelf(playerid)
 stock BR_CharacterEditAge(playerid, age)
 {
     if (!IsValidLoggedPlayer(playerid) || age < BR_CHARACTER_MIN_AGE || age > BR_CHARACTER_MAX_AGE)
-        return BR_UINotify(playerid, "Возраст должен быть от 16 до 90 лет.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Г‚Г®Г§Г°Г Г±ГІ Г¤Г®Г«Г¦ГҐГ­ ГЎГ»ГІГј Г®ГІ 16 Г¤Г® 90 Г«ГҐГІ.", BR_UI_COLOR_RED);
     if (gBRCharacterAge[playerid] != 18 && GetPlayerMoney(playerid) < BR_CHARACTER_EDIT_COST)
-        return BR_UINotify(playerid, "Изменение данных стоит $2 500.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Г€Г§Г¬ГҐГ­ГҐГ­ГЁГҐ Г¤Г Г­Г­Г»Гµ Г±ГІГ®ГЁГІ $2 500.", BR_UI_COLOR_RED);
     if (gBRCharacterAge[playerid] != 18) RemovePlayerCash(playerid, BR_CHARACTER_EDIT_COST);
     gBRCharacterAge[playerid] = age;
     BR_CharacterPersist(playerid);
     BR_UIRefreshIdentity(playerid);
-    return BR_UINotify(playerid, "Возраст персонажа обновлён.", BR_UI_COLOR_GREEN);
+    return BR_UINotify(playerid, "Г‚Г®Г§Г°Г Г±ГІ ГЇГҐГ°Г±Г®Г­Г Г¦Г  Г®ГЎГ­Г®ГўГ«ВёГ­.", BR_UI_COLOR_GREEN);
 }
 
 stock BR_CharacterEditGender(playerid, gender)
 {
     if (!IsValidLoggedPlayer(playerid) || gender < 1 || gender > 2) return 0;
     if (gBRCharacterGender[playerid] != 0 && GetPlayerMoney(playerid) < BR_CHARACTER_EDIT_COST)
-        return BR_UINotify(playerid, "Изменение данных стоит $2 500.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Г€Г§Г¬ГҐГ­ГҐГ­ГЁГҐ Г¤Г Г­Г­Г»Гµ Г±ГІГ®ГЁГІ $2 500.", BR_UI_COLOR_RED);
     if (gBRCharacterGender[playerid] != 0) RemovePlayerCash(playerid, BR_CHARACTER_EDIT_COST);
     gBRCharacterGender[playerid] = gender;
     BR_CharacterPersist(playerid);
     BR_UIRefreshIdentity(playerid);
-    return BR_UINotify(playerid, "Пол персонажа обновлён.", BR_UI_COLOR_GREEN);
+    return BR_UINotify(playerid, "ГЏГ®Г« ГЇГҐГ°Г±Г®Г­Г Г¦Г  Г®ГЎГ­Г®ГўГ«ВёГ­.", BR_UI_COLOR_GREEN);
 }
 
 stock BR_CharacterSetHome(playerid, const home[])
 {
     if (!IsValidLoggedPlayer(playerid) || !strlen(home) || strlen(home) >= sizeof(gBRCharacterHome[])) return 0;
-    if (strfind(home, "'", true) != -1) return BR_UINotify(playerid, "Недопустимый символ в названии.", BR_UI_COLOR_RED);
+    if (strfind(home, "'", true) != -1) return BR_UINotify(playerid, "ГЌГҐГ¤Г®ГЇГіГ±ГІГЁГ¬Г»Г© Г±ГЁГ¬ГўГ®Г« Гў Г­Г Г§ГўГ Г­ГЁГЁ.", BR_UI_COLOR_RED);
     format(gBRCharacterHome[playerid], sizeof(gBRCharacterHome[]), "%s", home);
     BR_CharacterPersist(playerid);
     BR_UIRefreshIdentity(playerid);
-    return BR_UINotify(playerid, "Место регистрации обновлено.", BR_UI_COLOR_GREEN);
+    return BR_UINotify(playerid, "ГЊГҐГ±ГІГ® Г°ГҐГЈГЁГ±ГІГ°Г Г¶ГЁГЁ Г®ГЎГ­Г®ГўГ«ГҐГ­Г®.", BR_UI_COLOR_GREEN);
 }
 
 stock BR_CharacterCommand(playerid, const cmd[], const args[])
@@ -165,7 +165,7 @@ stock BR_CharacterCommand(playerid, const cmd[], const args[])
     if (!strcmp(cmd, "/showid", true))
     {
         new index, idToken[16]; index = 0; GetToken(args, index, idToken, sizeof(idToken));
-        if (!strlen(idToken)) return SendClientMessage(playerid, COLOR_ORANGE, "Использование: /showid [id игрока рядом]."), 1;
+        if (!strlen(idToken)) return SendClientMessage(playerid, COLOR_ORANGE, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /showid [id ГЁГЈГ°Г®ГЄГ  Г°ГїГ¤Г®Г¬]."), 1;
         new targetid = strval(idToken);
         if (targetid < 0 || targetid >= MAX_PLAYERS) return 1;
         return BR_CharacterShowDocument(playerid, targetid);
@@ -173,26 +173,26 @@ stock BR_CharacterCommand(playerid, const cmd[], const args[])
     if (!strcmp(cmd, "/license", true) || !strcmp(cmd, "/licenses", true))
     {
         new message[128];
-        format(message, sizeof(message), "Водительские права: %s | Лицензия на оружие: %s",
-            gCarLicense[playerid] ? "есть" : "нет", gWeaponLicense[playerid] ? "есть" : "нет");
+        format(message, sizeof(message), "Г‚Г®Г¤ГЁГІГҐГ«ГјГ±ГЄГЁГҐ ГЇГ°Г ГўГ : %s | Г‹ГЁГ¶ГҐГ­Г§ГЁГї Г­Г  Г®Г°ГіГ¦ГЁГҐ: %s",
+            gCarLicense[playerid] ? "ГҐГ±ГІГј" : "Г­ГҐГІ", gWeaponLicense[playerid] ? "ГҐГ±ГІГј" : "Г­ГҐГІ");
         return BR_UINotify(playerid, message, BR_UI_COLOR_TEXT), 1;
     }
     if (!strcmp(cmd, "/setage", true))
     {
         new index, value[16]; index = 0; GetToken(args, index, value, sizeof(value));
-        if (!strlen(value)) return SendClientMessage(playerid, COLOR_ORANGE, "Использование: /setage [16-90]."), 1;
+        if (!strlen(value)) return SendClientMessage(playerid, COLOR_ORANGE, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /setage [16-90]."), 1;
         return BR_CharacterEditAge(playerid, strval(value));
     }
     if (!strcmp(cmd, "/setgender", true))
     {
         new index, value[16]; index = 0; GetToken(args, index, value, sizeof(value));
-        if (!strlen(value)) return SendClientMessage(playerid, COLOR_ORANGE, "Использование: /setgender [1 - мужской, 2 - женский]."), 1;
+        if (!strlen(value)) return SendClientMessage(playerid, COLOR_ORANGE, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /setgender [1 - Г¬ГіГ¦Г±ГЄГ®Г©, 2 - Г¦ГҐГ­Г±ГЄГЁГ©]."), 1;
         return BR_CharacterEditGender(playerid, strval(value));
     }
     if (!strcmp(cmd, "/hometown", true))
     {
         new home[48]; GetRemaining(args, 0, home, sizeof(home));
-        if (!strlen(home)) return SendClientMessage(playerid, COLOR_ORANGE, "Использование: /hometown [город регистрации]."), 1;
+        if (!strlen(home)) return SendClientMessage(playerid, COLOR_ORANGE, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /hometown [ГЈГ®Г°Г®Г¤ Г°ГҐГЈГЁГ±ГІГ°Г Г¶ГЁГЁ]."), 1;
         return BR_CharacterSetHome(playerid, home);
     }
     return 0;
@@ -201,4 +201,3 @@ stock BR_CharacterCommand(playerid, const cmd[], const args[])
 stock BR_CharacterOnConnect(playerid) { return BR_CharacterReset(playerid); }
 stock BR_CharacterOnLogin(playerid) { return BR_CharacterLoad(playerid); }
 
-#endif

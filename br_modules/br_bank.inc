@@ -52,26 +52,26 @@ stock BR_BankRequest(playerid, action)
 {
     if (!IsValidLoggedPlayer(playerid)) return 0;
     if (gBRBankBusy[playerid])
-        return BR_UINotify(playerid, "Дождитесь завершения предыдущей операции.", BR_UI_COLOR_GOLD);
+        return BR_UINotify(playerid, "Г„Г®Г¦Г¤ГЁГІГҐГ±Гј Г§Г ГўГҐГ°ГёГҐГ­ГЁГї ГЇГ°ГҐГ¤Г»Г¤ГіГ№ГҐГ© Г®ГЇГҐГ°Г Г¶ГЁГЁ.", BR_UI_COLOR_GOLD);
     gBRBankAction[playerid] = action;
     gBRBankTarget[playerid] = INVALID_PLAYER_ID;
 
     if (action == 1)
     {
         ShowPlayerDialog(playerid, BR_DLG_BANK_AMOUNT, DIALOG_STYLE_INPUT,
-            "BLINK BANK  /  ПОПОЛНЕНИЕ", "Введите сумму наличных для внесения на счёт:", "Внести", "Назад");
+            "BLINK BANK  /  ГЏГЋГЏГЋГ‹ГЌГ…ГЌГ€Г…", "Г‚ГўГҐГ¤ГЁГІГҐ Г±ГіГ¬Г¬Гі Г­Г Г«ГЁГ·Г­Г»Гµ Г¤Г«Гї ГўГ­ГҐГ±ГҐГ­ГЁГї Г­Г  Г±Г·ВёГІ:", "Г‚Г­ГҐГ±ГІГЁ", "ГЌГ Г§Г Г¤");
         return 1;
     }
     if (action == 2)
     {
         ShowPlayerDialog(playerid, BR_DLG_BANK_AMOUNT, DIALOG_STYLE_INPUT,
-            "BLINK BANK  /  СНЯТИЕ", "Введите сумму для снятия со счёта:", "Снять", "Назад");
+            "BLINK BANK  /  Г‘ГЌГџГ’Г€Г…", "Г‚ГўГҐГ¤ГЁГІГҐ Г±ГіГ¬Г¬Гі Г¤Г«Гї Г±Г­ГїГІГЁГї Г±Г® Г±Г·ВёГІГ :", "Г‘Г­ГїГІГј", "ГЌГ Г§Г Г¤");
         return 1;
     }
     if (action == 3)
     {
         ShowPlayerDialog(playerid, BR_DLG_BANK_TARGET, DIALOG_STYLE_INPUT,
-            "BLINK BANK  /  ПЕРЕВОД", "Введите ID получателя, который сейчас находится на сервере:", "Далее", "Назад");
+            "BLINK BANK  /  ГЏГ…ГђГ…Г‚ГЋГ„", "Г‚ГўГҐГ¤ГЁГІГҐ ID ГЇГ®Г«ГіГ·Г ГІГҐГ«Гї, ГЄГ®ГІГ®Г°Г»Г© Г±ГҐГ©Г·Г Г± Г­Г ГµГ®Г¤ГЁГІГ±Гї Г­Г  Г±ГҐГ°ГўГҐГ°ГҐ:", "Г„Г Г«ГҐГҐ", "ГЌГ Г§Г Г¤");
         return 1;
     }
     return 0;
@@ -81,16 +81,16 @@ stock BR_BankDeposit(playerid, amount)
 {
     if (!IsValidLoggedPlayer(playerid) || amount <= 0) return 0;
     if (GetPlayerMoney(playerid) < amount)
-        return BR_UINotify(playerid, "Недостаточно наличных для пополнения.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® Г­Г Г«ГЁГ·Г­Г»Гµ Г¤Г«Гї ГЇГ®ГЇГ®Г«Г­ГҐГ­ГЁГї.", BR_UI_COLOR_RED);
     if (gBank[playerid] > 2000000000 - amount)
-        return BR_UINotify(playerid, "На счёте достигнут лимит хранения.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "ГЌГ  Г±Г·ВёГІГҐ Г¤Г®Г±ГІГЁГЈГ­ГіГІ Г«ГЁГ¬ГЁГІ ГµГ°Г Г­ГҐГ­ГЁГї.", BR_UI_COLOR_RED);
     if (!RemovePlayerCash(playerid, amount)) return 0;
     gBank[playerid] += amount;
     BR_BankPersist(playerid);
     BR_BankLog(playerid, 1, amount, 0);
     BR_UIRefreshBank(playerid);
     BR_UIRefreshHUD(playerid);
-    BR_UINotify(playerid, "Средства внесены на банковский счёт.", BR_UI_COLOR_GREEN);
+    BR_UINotify(playerid, "Г‘Г°ГҐГ¤Г±ГІГўГ  ГўГ­ГҐГ±ГҐГ­Г» Г­Г  ГЎГ Г­ГЄГ®ГўГ±ГЄГЁГ© Г±Г·ВёГІ.", BR_UI_COLOR_GREEN);
     return 1;
 }
 
@@ -98,16 +98,16 @@ stock BR_BankWithdraw(playerid, amount)
 {
     if (!IsValidLoggedPlayer(playerid) || amount <= 0) return 0;
     if (gBank[playerid] < amount)
-        return BR_UINotify(playerid, "Недостаточно средств на банковском счёте.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® Г±Г°ГҐГ¤Г±ГІГў Г­Г  ГЎГ Г­ГЄГ®ГўГ±ГЄГ®Г¬ Г±Г·ВёГІГҐ.", BR_UI_COLOR_RED);
     if (GetPlayerMoney(playerid) > 2000000000 - amount)
-        return BR_UINotify(playerid, "Превышен лимит наличных.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "ГЏГ°ГҐГўГ»ГёГҐГ­ Г«ГЁГ¬ГЁГІ Г­Г Г«ГЁГ·Г­Г»Гµ.", BR_UI_COLOR_RED);
     gBank[playerid] -= amount;
     AddPlayerCash(playerid, amount);
     BR_BankPersist(playerid);
     BR_BankLog(playerid, 2, amount, 0);
     BR_UIRefreshBank(playerid);
     BR_UIRefreshHUD(playerid);
-    BR_UINotify(playerid, "Средства выданы наличными.", BR_UI_COLOR_GREEN);
+    BR_UINotify(playerid, "Г‘Г°ГҐГ¤Г±ГІГўГ  ГўГ»Г¤Г Г­Г» Г­Г Г«ГЁГ·Г­Г»Г¬ГЁ.", BR_UI_COLOR_GREEN);
     return 1;
 }
 
@@ -115,13 +115,13 @@ stock BR_BankTransfer(playerid, targetid, amount)
 {
     if (!IsValidLoggedPlayer(playerid) || !IsValidLoggedPlayer(targetid) || amount <= 0) return 0;
     if (playerid == targetid)
-        return BR_UINotify(playerid, "Нельзя переводить деньги самому себе.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "ГЌГҐГ«ГјГ§Гї ГЇГҐГ°ГҐГўГ®Г¤ГЁГІГј Г¤ГҐГ­ГјГЈГЁ Г±Г Г¬Г®Г¬Гі Г±ГҐГЎГҐ.", BR_UI_COLOR_RED);
     if (gBank[playerid] < amount)
-        return BR_UINotify(playerid, "Недостаточно средств на банковском счёте.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® Г±Г°ГҐГ¤Г±ГІГў Г­Г  ГЎГ Г­ГЄГ®ГўГ±ГЄГ®Г¬ Г±Г·ВёГІГҐ.", BR_UI_COLOR_RED);
     if (gBank[targetid] > 2000000000 - amount)
-        return BR_UINotify(playerid, "У получателя превышен лимит счёта.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Г“ ГЇГ®Г«ГіГ·Г ГІГҐГ«Гї ГЇГ°ГҐГўГ»ГёГҐГ­ Г«ГЁГ¬ГЁГІ Г±Г·ВёГІГ .", BR_UI_COLOR_RED);
     if (g_SQL == MYSQL_INVALID_HANDLE)
-        return BR_UINotify(playerid, "Банковская система временно недоступна.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "ГЃГ Г­ГЄГ®ГўГ±ГЄГ Гї Г±ГЁГ±ГІГҐГ¬Г  ГўГ°ГҐГ¬ГҐГ­Г­Г® Г­ГҐГ¤Г®Г±ГІГіГЇГ­Г .", BR_UI_COLOR_RED);
 
     new query[384];
     mysql_format(g_SQL, query, sizeof(query),
@@ -141,9 +141,9 @@ stock BR_BankTransfer(playerid, targetid, amount)
     new senderName[MAX_PLAYER_NAME], targetName[MAX_PLAYER_NAME], message[144];
     GetPlayerName(playerid, senderName, sizeof(senderName));
     GetPlayerName(targetid, targetName, sizeof(targetName));
-    format(message, sizeof(message), "Поступил перевод $%d от %s.", amount, senderName);
+    format(message, sizeof(message), "ГЏГ®Г±ГІГіГЇГЁГ« ГЇГҐГ°ГҐГўГ®Г¤ $%d Г®ГІ %s.", amount, senderName);
     BR_UINotify(targetid, message, BR_UI_COLOR_GREEN);
-    format(message, sizeof(message), "Перевод $%d игроку %s выполнен.", amount, targetName);
+    format(message, sizeof(message), "ГЏГҐГ°ГҐГўГ®Г¤ $%d ГЁГЈГ°Г®ГЄГі %s ГўГ»ГЇГ®Г«Г­ГҐГ­.", amount, targetName);
     BR_UINotify(playerid, message, BR_UI_COLOR_GREEN);
     return 1;
 }
@@ -166,7 +166,7 @@ public BR_OnBankHistoryLoaded(playerid, sessionToken)
     cache_get_row_count(rows);
     if (rows <= 0)
         return ShowPlayerDialog(playerid, BR_DLG_BANK_AMOUNT + 10, DIALOG_STYLE_MSGBOX,
-            "BLINK BANK  /  ИСТОРИЯ", "Операций пока нет.", "Закрыть", ""), 1;
+            "BLINK BANK  /  Г€Г‘Г’ГЋГђГ€Гџ", "ГЋГЇГҐГ°Г Г¶ГЁГ© ГЇГ®ГЄГ  Г­ГҐГІ.", "Г‡Г ГЄГ°Г»ГІГј", ""), 1;
     body[0] = EOS;
     for (new row = 0; row < rows; row++)
     {
@@ -176,15 +176,15 @@ public BR_OnBankHistoryLoaded(playerid, sessionToken)
         cache_get_value_name(row, "stamp", stamp, sizeof(stamp));
         switch (action)
         {
-            case 1: format(line, sizeof(line), "[%s] Пополнение: +$%d\n", stamp, amount);
-            case 2: format(line, sizeof(line), "[%s] Снятие: -$%d\n", stamp, amount);
-            case 3: format(line, sizeof(line), "[%s] Перевод: -$%d (ID %d)\n", stamp, amount, target);
-            default: format(line, sizeof(line), "[%s] Операция: $%d\n", stamp, amount);
+            case 1: format(line, sizeof(line), "[%s] ГЏГ®ГЇГ®Г«Г­ГҐГ­ГЁГҐ: +$%d\n", stamp, amount);
+            case 2: format(line, sizeof(line), "[%s] Г‘Г­ГїГІГЁГҐ: -$%d\n", stamp, amount);
+            case 3: format(line, sizeof(line), "[%s] ГЏГҐГ°ГҐГўГ®Г¤: -$%d (ID %d)\n", stamp, amount, target);
+            default: format(line, sizeof(line), "[%s] ГЋГЇГҐГ°Г Г¶ГЁГї: $%d\n", stamp, amount);
         }
         strcat(body, line, sizeof(body));
     }
     ShowPlayerDialog(playerid, BR_DLG_BANK_AMOUNT + 10, DIALOG_STYLE_MSGBOX,
-        "BLINK BANK  /  ПОСЛЕДНИЕ ОПЕРАЦИИ", body, "Закрыть", "");
+        "BLINK BANK  /  ГЏГЋГ‘Г‹Г…Г„ГЌГ€Г… ГЋГЏГ…ГђГЂГ–Г€Г€", body, "Г‡Г ГЄГ°Г»ГІГј", "");
     return 1;
 }
 
@@ -207,7 +207,7 @@ stock BR_BankDialogResponse(playerid, dialogid, response, inputtext[])
     {
         if (!BR_ParseAmount(inputtext, amount))
         {
-            BR_UINotify(playerid, "Введите корректную сумму цифрами.", BR_UI_COLOR_RED);
+            BR_UINotify(playerid, "Г‚ГўГҐГ¤ГЁГІГҐ ГЄГ®Г°Г°ГҐГЄГІГ­ГіГѕ Г±ГіГ¬Г¬Гі Г¶ГЁГґГ°Г Г¬ГЁ.", BR_UI_COLOR_RED);
             return BR_BankRequest(playerid, gBRBankAction[playerid]), 1;
         }
         if (gBRBankAction[playerid] == 1) BR_BankDeposit(playerid, amount);
@@ -219,26 +219,26 @@ stock BR_BankDialogResponse(playerid, dialogid, response, inputtext[])
         new targetid = strval(inputtext);
         if (strlen(inputtext) < 1 || targetid < 0 || targetid >= MAX_PLAYERS || !IsValidLoggedPlayer(targetid) || targetid == playerid)
         {
-            BR_UINotify(playerid, "Получатель не найден или указан неверный ID.", BR_UI_COLOR_RED);
+            BR_UINotify(playerid, "ГЏГ®Г«ГіГ·Г ГІГҐГ«Гј Г­ГҐ Г­Г Г©Г¤ГҐГ­ ГЁГ«ГЁ ГіГЄГ Г§Г Г­ Г­ГҐГўГҐГ°Г­Г»Г© ID.", BR_UI_COLOR_RED);
             return BR_BankRequest(playerid, 3), 1;
         }
         gBRBankTarget[playerid] = targetid;
         ShowPlayerDialog(playerid, BR_DLG_BANK_TRANSFER, DIALOG_STYLE_INPUT,
-            "BLINK BANK  /  СУММА ПЕРЕВОДА", "Введите сумму перевода:", "Отправить", "Назад");
+            "BLINK BANK  /  Г‘Г“ГЊГЊГЂ ГЏГ…ГђГ…Г‚ГЋГ„ГЂ", "Г‚ГўГҐГ¤ГЁГІГҐ Г±ГіГ¬Г¬Гі ГЇГҐГ°ГҐГўГ®Г¤Г :", "ГЋГІГЇГ°Г ГўГЁГІГј", "ГЌГ Г§Г Г¤");
         return 1;
     }
     if (dialogid == BR_DLG_BANK_TRANSFER)
     {
         if (!BR_ParseAmount(inputtext, amount))
         {
-            BR_UINotify(playerid, "Введите корректную сумму цифрами.", BR_UI_COLOR_RED);
+            BR_UINotify(playerid, "Г‚ГўГҐГ¤ГЁГІГҐ ГЄГ®Г°Г°ГҐГЄГІГ­ГіГѕ Г±ГіГ¬Г¬Гі Г¶ГЁГґГ°Г Г¬ГЁ.", BR_UI_COLOR_RED);
             ShowPlayerDialog(playerid, BR_DLG_BANK_TRANSFER, DIALOG_STYLE_INPUT,
-                "BLINK BANK  /  СУММА ПЕРЕВОДА", "Введите сумму перевода:", "Отправить", "Назад");
+                "BLINK BANK  /  Г‘Г“ГЊГЊГЂ ГЏГ…ГђГ…Г‚ГЋГ„ГЂ", "Г‚ГўГҐГ¤ГЁГІГҐ Г±ГіГ¬Г¬Гі ГЇГҐГ°ГҐГўГ®Г¤Г :", "ГЋГІГЇГ°Г ГўГЁГІГј", "ГЌГ Г§Г Г¤");
             return 1;
         }
         new targetid = gBRBankTarget[playerid];
         if (targetid < 0 || targetid >= MAX_PLAYERS || !IsValidLoggedPlayer(targetid))
-            return BR_UINotify(playerid, "Получатель вышел с сервера.", BR_UI_COLOR_RED), 1;
+            return BR_UINotify(playerid, "ГЏГ®Г«ГіГ·Г ГІГҐГ«Гј ГўГ»ГёГҐГ« Г± Г±ГҐГ°ГўГҐГ°Г .", BR_UI_COLOR_RED), 1;
         BR_BankTransfer(playerid, targetid, amount);
         gBRBankTarget[playerid] = INVALID_PLAYER_ID;
         gBRBankAction[playerid] = 0;
@@ -256,4 +256,3 @@ stock BR_BankInitPlayer(playerid)
     return 1;
 }
 
-#endif

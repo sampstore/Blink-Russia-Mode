@@ -37,16 +37,16 @@ public BR_OnBusinessStockLoaded()
     cache_get_row_count(rows);
     for (new row = 0; row < rows; row++)
     {
-        new dbid, itemid, stock, price, index = -1;
+        new dbid, itemid, stock_amount, price, index = -1;
         cache_get_value_name_int(row, "business_id", dbid);
         cache_get_value_name_int(row, "item_id", itemid);
-        cache_get_value_name_int(row, "stock", stock);
+        cache_get_value_name_int(row, "stock", stock_amount);
         cache_get_value_name_int(row, "price", price);
         if (itemid < 1 || itemid >= BR_BUSINESS_ITEM_MAX) continue;
         for (new b = 0; b < gBusinessCount; b++)
             if (gBusinessDBID[b] == dbid) { index = b; break; }
         if (index == -1) continue;
-        gBRBusinessStock[index][itemid] = stock;
+        gBRBusinessStock[index][itemid] = stock_amount;
         gBRBusinessItemPrice[index][itemid] = price;
     }
     gBRBusinessDataReady = true;
@@ -80,8 +80,8 @@ stock BR_BusinessShowCatalog(playerid)
 {
     if (!IsValidLoggedPlayer(playerid)) return 0;
     new index = BR_BusinessNearest(playerid);
-    if (index == -1) return BR_UINotify(playerid, "Вы должны находиться рядом с магазином.", BR_UI_COLOR_RED);
-    if (!gBRBusinessDataReady) return BR_UINotify(playerid, "Каталог магазина ещё загружается.", BR_UI_COLOR_GOLD);
+    if (index == -1) return BR_UINotify(playerid, "Г‚Г» Г¤Г®Г«Г¦Г­Г» Г­Г ГµГ®Г¤ГЁГІГјГ±Гї Г°ГїГ¤Г®Г¬ Г± Г¬Г ГЈГ Г§ГЁГ­Г®Г¬.", BR_UI_COLOR_RED);
+    if (!gBRBusinessDataReady) return BR_UINotify(playerid, "ГЉГ ГІГ Г«Г®ГЈ Г¬Г ГЈГ Г§ГЁГ­Г  ГҐГ№Вё Г§Г ГЈГ°ГіГ¦Г ГҐГІГ±Гї.", BR_UI_COLOR_GOLD);
     new body[1800], line[112], itemName[40], price;
     body[0] = EOS;
     for (new itemid = 1; itemid < BR_BUSINESS_ITEM_MAX; itemid++)
@@ -90,10 +90,10 @@ stock BR_BusinessShowCatalog(playerid)
         GetItemName(itemid, itemName, sizeof(itemName));
         price = gBRBusinessItemPrice[index][itemid];
         if (price <= 0) price = BR_ItemCatalogPrice(itemid);
-        format(line, sizeof(line), "ID %d | %s | Цена $%d | Остаток %d\n", itemid, itemName, price, gBRBusinessStock[index][itemid]);
+        format(line, sizeof(line), "ID %d | %s | Г–ГҐГ­Г  $%d | ГЋГ±ГІГ ГІГ®ГЄ %d\n", itemid, itemName, price, gBRBusinessStock[index][itemid]);
         if (strlen(body) + strlen(line) < sizeof(body)) strcat(body, line, sizeof(body));
     }
-    ShowPlayerDialog(playerid, 6200, DIALOG_STYLE_MSGBOX, "BLINK MARKET  /  АССОРТИМЕНТ", body, "Закрыть", "");
+    ShowPlayerDialog(playerid, 6200, DIALOG_STYLE_MSGBOX, "BLINK MARKET  /  ГЂГ‘Г‘ГЋГђГ’Г€ГЊГ…ГЌГ’", body, "Г‡Г ГЄГ°Г»ГІГј", "");
     return 1;
 }
 
@@ -101,21 +101,21 @@ stock BR_BusinessRestock(playerid, itemid, amount)
 {
     new index = BR_BusinessNearest(playerid);
     if (index == -1 || !BR_BusinessIsOwner(playerid, index))
-        return BR_UINotify(playerid, "Пополнять склад может только владелец бизнеса.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "ГЏГ®ГЇГ®Г«Г­ГїГІГј Г±ГЄГ«Г Г¤ Г¬Г®Г¦ГҐГІ ГІГ®Г«ГјГЄГ® ГўГ«Г Г¤ГҐГ«ГҐГ¶ ГЎГЁГ§Г­ГҐГ±Г .", BR_UI_COLOR_RED);
     if (itemid < 1 || itemid >= BR_BUSINESS_ITEM_MAX || itemid > ITEM_DOCUMENT_FOLDER || amount < 1 || amount > 1000)
-        return BR_UINotify(playerid, "Проверьте ID предмета и количество (1-1000).", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "ГЏГ°Г®ГўГҐГ°ГјГІГҐ ID ГЇГ°ГҐГ¤Г¬ГҐГІГ  ГЁ ГЄГ®Г«ГЁГ·ГҐГ±ГІГўГ® (1-1000).", BR_UI_COLOR_RED);
     if (gBRBusinessStock[index][itemid] > 99999 - amount)
-        return BR_UINotify(playerid, "На складе достигнут лимит хранения.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "ГЌГ  Г±ГЄГ«Г Г¤ГҐ Г¤Г®Г±ГІГЁГЈГ­ГіГІ Г«ГЁГ¬ГЁГІ ГµГ°Г Г­ГҐГ­ГЁГї.", BR_UI_COLOR_RED);
     new cost = amount * BR_BUSINESS_RESTOCK_PRICE;
     if (!RemovePlayerCash(playerid, cost))
-        return BR_UINotify(playerid, "Закупка товара стоит $15 за единицу.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Г‡Г ГЄГіГЇГЄГ  ГІГ®ГўГ Г°Г  Г±ГІГ®ГЁГІ $15 Г§Г  ГҐГ¤ГЁГ­ГЁГ¶Гі.", BR_UI_COLOR_RED);
     gBRBusinessStock[index][itemid] += amount;
     if (gBRBusinessItemPrice[index][itemid] <= 0)
         gBRBusinessItemPrice[index][itemid] = BR_ItemCatalogPrice(itemid) * 2;
     BR_BusinessSaveProduct(index, itemid);
     SaveCharacter(playerid);
     new message[96];
-    format(message, sizeof(message), "На склад добавлено %d единиц. Закупка: $%d.", amount, cost);
+    format(message, sizeof(message), "ГЌГ  Г±ГЄГ«Г Г¤ Г¤Г®ГЎГ ГўГ«ГҐГ­Г® %d ГҐГ¤ГЁГ­ГЁГ¶. Г‡Г ГЄГіГЇГЄГ : $%d.", amount, cost);
     BR_UINotify(playerid, message, BR_UI_COLOR_GREEN);
     return 1;
 }
@@ -124,36 +124,36 @@ stock BR_BusinessSetPrice(playerid, itemid, price)
 {
     new index = BR_BusinessNearest(playerid);
     if (index == -1 || !BR_BusinessIsOwner(playerid, index))
-        return BR_UINotify(playerid, "Управлять ценами может только владелец бизнеса.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Г“ГЇГ°Г ГўГ«ГїГІГј Г¶ГҐГ­Г Г¬ГЁ Г¬Г®Г¦ГҐГІ ГІГ®Г«ГјГЄГ® ГўГ«Г Г¤ГҐГ«ГҐГ¶ ГЎГЁГ§Г­ГҐГ±Г .", BR_UI_COLOR_RED);
     if (itemid < 1 || itemid >= BR_BUSINESS_ITEM_MAX || itemid > ITEM_DOCUMENT_FOLDER || price < 1 || price > 100000)
-        return BR_UINotify(playerid, "Цена должна быть от $1 до $100 000.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Г–ГҐГ­Г  Г¤Г®Г«Г¦Г­Г  ГЎГ»ГІГј Г®ГІ $1 Г¤Г® $100 000.", BR_UI_COLOR_RED);
     gBRBusinessItemPrice[index][itemid] = price;
     BR_BusinessSaveProduct(index, itemid);
-    return BR_UINotify(playerid, "Розничная цена сохранена.", BR_UI_COLOR_GREEN), 1;
+    return BR_UINotify(playerid, "ГђГ®Г§Г­ГЁГ·Г­Г Гї Г¶ГҐГ­Г  Г±Г®ГµГ°Г Г­ГҐГ­Г .", BR_UI_COLOR_GREEN), 1;
 }
 
 stock BR_BusinessBuyItem(playerid, itemid, amount)
 {
     new index = BR_BusinessNearest(playerid);
-    if (index == -1) return BR_UINotify(playerid, "Подойдите к прилавку магазина.", BR_UI_COLOR_RED);
-    if (!gBRBusinessDataReady) return BR_UINotify(playerid, "Магазин ещё загружает ассортимент.", BR_UI_COLOR_GOLD);
+    if (index == -1) return BR_UINotify(playerid, "ГЏГ®Г¤Г®Г©Г¤ГЁГІГҐ ГЄ ГЇГ°ГЁГ«Г ГўГЄГі Г¬Г ГЈГ Г§ГЁГ­Г .", BR_UI_COLOR_RED);
+    if (!gBRBusinessDataReady) return BR_UINotify(playerid, "ГЊГ ГЈГ Г§ГЁГ­ ГҐГ№Вё Г§Г ГЈГ°ГіГ¦Г ГҐГІ Г Г±Г±Г®Г°ГІГЁГ¬ГҐГ­ГІ.", BR_UI_COLOR_GOLD);
     if (itemid < 1 || itemid >= BR_BUSINESS_ITEM_MAX || itemid > ITEM_DOCUMENT_FOLDER || amount < 1 || amount > 50)
-        return BR_UINotify(playerid, "Некорректный товар или количество.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "ГЌГҐГЄГ®Г°Г°ГҐГЄГІГ­Г»Г© ГІГ®ГўГ Г° ГЁГ«ГЁ ГЄГ®Г«ГЁГ·ГҐГ±ГІГўГ®.", BR_UI_COLOR_RED);
     if (gBusinessOwner[index] == gAccountID[playerid])
-        return BR_UINotify(playerid, "Владелец не может покупать товары у самого себя.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Г‚Г«Г Г¤ГҐГ«ГҐГ¶ Г­ГҐ Г¬Г®Г¦ГҐГІ ГЇГ®ГЄГіГЇГ ГІГј ГІГ®ГўГ Г°Г» Гі Г±Г Г¬Г®ГЈГ® Г±ГҐГЎГї.", BR_UI_COLOR_RED);
     if (gBRBusinessStock[index][itemid] < amount)
-        return BR_UINotify(playerid, "В магазине недостаточно товара.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Г‚ Г¬Г ГЈГ Г§ГЁГ­ГҐ Г­ГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® ГІГ®ГўГ Г°Г .", BR_UI_COLOR_RED);
     new price = gBRBusinessItemPrice[index][itemid];
     if (price <= 0) price = BR_ItemCatalogPrice(itemid);
     if (price <= 0 || amount > 1000000000 / price)
-        return BR_UINotify(playerid, "Ошибка расчёта стоимости.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "ГЋГёГЁГЎГЄГ  Г°Г Г±Г·ВёГІГ  Г±ГІГ®ГЁГ¬Г®Г±ГІГЁ.", BR_UI_COLOR_RED);
     new cost = price * amount;
-    if (GetPlayerMoney(playerid) < cost) return BR_UINotify(playerid, "Недостаточно наличных.", BR_UI_COLOR_RED);
-    if (!AddItem(playerid, itemid, amount)) return BR_UINotify(playerid, "Не хватает места в инвентаре.", BR_UI_COLOR_RED);
+    if (GetPlayerMoney(playerid) < cost) return BR_UINotify(playerid, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® Г­Г Г«ГЁГ·Г­Г»Гµ.", BR_UI_COLOR_RED);
+    if (!AddItem(playerid, itemid, amount)) return BR_UINotify(playerid, "ГЌГҐ ГµГўГ ГІГ ГҐГІ Г¬ГҐГ±ГІГ  Гў ГЁГ­ГўГҐГ­ГІГ Г°ГҐ.", BR_UI_COLOR_RED);
     if (!RemovePlayerCash(playerid, cost))
     {
         RemoveItem(playerid, itemid, amount);
-        return BR_UINotify(playerid, "Оплата не прошла. Товар возвращён.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "ГЋГЇГ«Г ГІГ  Г­ГҐ ГЇГ°Г®ГёГ«Г . Г’Г®ГўГ Г° ГўГ®Г§ГўГ°Г Г№ВёГ­.", BR_UI_COLOR_RED);
     }
     gBRBusinessStock[index][itemid] -= amount;
     new fee = cost / 10;
@@ -167,7 +167,7 @@ stock BR_BusinessBuyItem(playerid, itemid, amount)
     BR_QuestProgress(playerid, BR_QUEST_EVENT_SHOP, amount);
     new itemName[40], message[128];
     GetItemName(itemid, itemName, sizeof(itemName));
-    format(message, sizeof(message), "Покупка: %s x%d. Списано $%d.", itemName, amount, cost);
+    format(message, sizeof(message), "ГЏГ®ГЄГіГЇГЄГ : %s x%d. Г‘ГЇГЁГ±Г Г­Г® $%d.", itemName, amount, cost);
     BR_UINotify(playerid, message, BR_UI_COLOR_GREEN);
     BR_UIRefreshHUD(playerid);
     return 1;
@@ -183,7 +183,7 @@ stock BR_BusinessCommand(playerid, const cmd[], const args[])
         GetToken(args, index, itemToken, sizeof(itemToken));
         GetToken(args, index, amountToken, sizeof(amountToken));
         if (!strlen(itemToken) || !strlen(amountToken))
-            return SendClientMessage(playerid, COLOR_ORANGE, "Использование: /bizrestock /bizprice /bizbuy [item_id] [amount или цена]."), 1;
+            return SendClientMessage(playerid, COLOR_ORANGE, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /bizrestock /bizprice /bizbuy [item_id] [amount ГЁГ«ГЁ Г¶ГҐГ­Г ]."), 1;
         new itemid = strval(itemToken), value = strval(amountToken);
         if (!strcmp(cmd, "/bizrestock", true)) return BR_BusinessRestock(playerid, itemid, value);
         if (!strcmp(cmd, "/bizprice", true)) return BR_BusinessSetPrice(playerid, itemid, value);

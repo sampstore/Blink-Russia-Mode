@@ -51,11 +51,11 @@ stock bool:BR_MarketTextValid(const text[])
 stock BR_MarketPost(playerid, const text[])
 {
     if (!IsValidLoggedPlayer(playerid) || !BR_MarketTextValid(text))
-        return BR_UINotify(playerid, "Объявление должно содержать 8-120 символов.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "ГЋГЎГєГїГўГ«ГҐГ­ГЁГҐ Г¤Г®Г«Г¦Г­Г® Г±Г®Г¤ГҐГ°Г¦Г ГІГј 8-120 Г±ГЁГ¬ГўГ®Г«Г®Гў.", BR_UI_COLOR_RED);
     if (gBRMarketLastPost[playerid] != 0 && gettime() - gBRMarketLastPost[playerid] < BR_MARKET_COOLDOWN)
-        return BR_UINotify(playerid, "Новое объявление можно разместить раз в 10 минут.", BR_UI_COLOR_GOLD);
+        return BR_UINotify(playerid, "ГЌГ®ГўГ®ГҐ Г®ГЎГєГїГўГ«ГҐГ­ГЁГҐ Г¬Г®Г¦Г­Г® Г°Г Г§Г¬ГҐГ±ГІГЁГІГј Г°Г Г§ Гў 10 Г¬ГЁГ­ГіГІ.", BR_UI_COLOR_GOLD);
     if (GetPlayerMoney(playerid) < BR_MARKET_AD_COST)
-        return BR_UINotify(playerid, "Размещение объявления стоит $100.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "ГђГ Г§Г¬ГҐГ№ГҐГ­ГЁГҐ Г®ГЎГєГїГўГ«ГҐГ­ГЁГї Г±ГІГ®ГЁГІ $100.", BR_UI_COLOR_RED);
     if (!RemovePlayerCash(playerid, BR_MARKET_AD_COST)) return 0;
     new name[MAX_PLAYER_NAME], query[512];
     GetPlayerName(playerid, name, sizeof(name));
@@ -65,7 +65,7 @@ stock BR_MarketPost(playerid, const text[])
     mysql_tquery(g_SQL, query, "BR_OnMarketPostCreated", "ii", playerid, gSessionToken[playerid]);
     gBRMarketLastPost[playerid] = gettime();
     SaveCharacter(playerid);
-    BR_UINotify(playerid, "Объявление отправлено на городскую доску. Срок публикации — 24 часа.", BR_UI_COLOR_GREEN);
+    BR_UINotify(playerid, "ГЋГЎГєГїГўГ«ГҐГ­ГЁГҐ Г®ГІГЇГ°Г ГўГ«ГҐГ­Г® Г­Г  ГЈГ®Г°Г®Г¤Г±ГЄГіГѕ Г¤Г®Г±ГЄГі. Г‘Г°Г®ГЄ ГЇГіГЎГ«ГЁГЄГ Г¶ГЁГЁ вЂ” 24 Г·Г Г±Г .", BR_UI_COLOR_GREEN);
     return 1;
 }
 
@@ -99,12 +99,12 @@ public BR_OnMarketListLoaded(playerid, sessionToken)
         cache_get_value_name_int(row, "seller_account_id", gBRMarketCacheSeller[playerid][index]);
         cache_get_value_name(row, "seller_name", gBRMarketCacheName[playerid][index], MAX_PLAYER_NAME);
         cache_get_value_name(row, "message", gBRMarketCacheText[playerid][index], 128);
-        format(line, sizeof(line), "%d. %s — %s\n", index + 1, gBRMarketCacheName[playerid][index], gBRMarketCacheText[playerid][index]);
+        format(line, sizeof(line), "%d. %s вЂ” %s\n", index + 1, gBRMarketCacheName[playerid][index], gBRMarketCacheText[playerid][index]);
         if (strlen(body) + strlen(line) < sizeof(body)) strcat(body, line, sizeof(body));
     }
-    if (!strlen(body)) format(body, sizeof(body), "Активных объявлений пока нет.");
+    if (!strlen(body)) format(body, sizeof(body), "ГЂГЄГІГЁГўГ­Г»Гµ Г®ГЎГєГїГўГ«ГҐГ­ГЁГ© ГЇГ®ГЄГ  Г­ГҐГІ.");
     ShowPlayerDialog(playerid, BR_MARKET_DIALOG_LIST, DIALOG_STYLE_LIST,
-        "BLINK MARKET  /  ГОРОДСКАЯ ДОСКА", body, "Открыть", "Закрыть");
+        "BLINK MARKET  /  ГѓГЋГђГЋГ„Г‘ГЉГЂГџ Г„ГЋГ‘ГЉГЂ", body, "ГЋГІГЄГ°Г»ГІГј", "Г‡Г ГЄГ°Г»ГІГј");
     return 1;
 }
 
@@ -117,15 +117,15 @@ stock BR_MarketContact(playerid, cacheIndex)
         if (IsValidLoggedPlayer(i) && gAccountID[i] == accountid) { targetid = i; break; }
     }
     if (targetid == INVALID_PLAYER_ID)
-        return BR_UINotify(playerid, "Автор объявления сейчас не в сети.", BR_UI_COLOR_GOLD);
+        return BR_UINotify(playerid, "ГЂГўГІГ®Г° Г®ГЎГєГїГўГ«ГҐГ­ГЁГї Г±ГҐГ©Г·Г Г± Г­ГҐ Гў Г±ГҐГІГЁ.", BR_UI_COLOR_GOLD);
     if (targetid == playerid)
-        return BR_UINotify(playerid, "Это ваше объявление.", BR_UI_COLOR_GOLD);
+        return BR_UINotify(playerid, "ГќГІГ® ГўГ ГёГҐ Г®ГЎГєГїГўГ«ГҐГ­ГЁГҐ.", BR_UI_COLOR_GOLD);
     new message[128], name[MAX_PLAYER_NAME];
     GetPlayerName(playerid, name, sizeof(name));
-    format(message, sizeof(message), "Автор объявления %s получил запрос связи от %s. ID: %d.",
+    format(message, sizeof(message), "ГЂГўГІГ®Г° Г®ГЎГєГїГўГ«ГҐГ­ГЁГї %s ГЇГ®Г«ГіГ·ГЁГ« Г§Г ГЇГ°Г®Г± Г±ГўГїГ§ГЁ Г®ГІ %s. ID: %d.",
         gBRMarketCacheName[playerid][cacheIndex], name, playerid);
     BR_UINotify(targetid, message, BR_UI_COLOR_GOLD);
-    format(message, sizeof(message), "Автор объявления: %s (%d). Можете связаться через /sms %d [текст].",
+    format(message, sizeof(message), "ГЂГўГІГ®Г° Г®ГЎГєГїГўГ«ГҐГ­ГЁГї: %s (%d). ГЊГ®Г¦ГҐГІГҐ Г±ГўГїГ§Г ГІГјГ±Гї Г·ГҐГ°ГҐГ§ /sms %d [ГІГҐГЄГ±ГІ].",
         gBRMarketCacheName[playerid][cacheIndex], targetid, targetid);
     return BR_UINotify(playerid, message, BR_UI_COLOR_GREEN), 1;
 }
@@ -138,7 +138,7 @@ stock BR_MarketRemove(playerid, adID)
         "UPDATE `br_market_ads` SET `active`=0 WHERE `id`=%d AND `seller_account_id`=%d",
         adID, gAccountID[playerid]);
     mysql_tquery(g_SQL, query);
-    return BR_UINotify(playerid, "Запрос на снятие объявления отправлен.", BR_UI_COLOR_GREEN), 1;
+    return BR_UINotify(playerid, "Г‡Г ГЇГ°Г®Г± Г­Г  Г±Г­ГїГІГЁГҐ Г®ГЎГєГїГўГ«ГҐГ­ГЁГї Г®ГІГЇГ°Г ГўГ«ГҐГ­.", BR_UI_COLOR_GREEN), 1;
 }
 
 stock BR_MarketDialogResponse(playerid, dialogid, response, listitem)
@@ -156,13 +156,13 @@ stock BR_MarketCommand(playerid, const cmd[], const args[])
     if (!strcmp(cmd, "/ad", true) || !strcmp(cmd, "/marketpost", true))
     {
         new text[128]; GetRemaining(args, 0, text, sizeof(text));
-        if (!strlen(text)) return SendClientMessage(playerid, COLOR_ORANGE, "Использование: /ad [текст объявления 8-120 символов]."), 1;
+        if (!strlen(text)) return SendClientMessage(playerid, COLOR_ORANGE, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /ad [ГІГҐГЄГ±ГІ Г®ГЎГєГїГўГ«ГҐГ­ГЁГї 8-120 Г±ГЁГ¬ГўГ®Г«Г®Гў]."), 1;
         return BR_MarketPost(playerid, text);
     }
     if (!strcmp(cmd, "/marketremove", true))
     {
         new index, idToken[16]; index = 0; GetToken(args, index, idToken, sizeof(idToken));
-        if (!strlen(idToken)) return SendClientMessage(playerid, COLOR_ORANGE, "Использование: /marketremove [ID объявления]."), 1;
+        if (!strlen(idToken)) return SendClientMessage(playerid, COLOR_ORANGE, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /marketremove [ID Г®ГЎГєГїГўГ«ГҐГ­ГЁГї]."), 1;
         return BR_MarketRemove(playerid, strval(idToken));
     }
     return 0;
@@ -171,4 +171,3 @@ stock BR_MarketCommand(playerid, const cmd[], const args[])
 stock BR_MarketOnConnect(playerid) { return BR_MarketReset(playerid); }
 stock BR_MarketOnDisconnect(playerid) { return BR_MarketReset(playerid); }
 
-#endif

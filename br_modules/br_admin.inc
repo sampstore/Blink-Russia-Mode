@@ -26,7 +26,7 @@ stock BR_AdminRequire(playerid, minlevel)
 {
     if (!IsValidLoggedPlayer(playerid) || gAdmin[playerid] < minlevel)
     {
-        SendClientMessage(playerid, COLOR_RED, "Недостаточно прав администратора.");
+        SendClientMessage(playerid, COLOR_RED, "ГЌГҐГ¤Г®Г±ГІГ ГІГ®Г·Г­Г® ГЇГ°Г Гў Г Г¤Г¬ГЁГ­ГЁГ±ГІГ°Г ГІГ®Г°Г .");
         return 0;
     }
     return 1;
@@ -37,7 +37,7 @@ stock BR_AdminShowReports(playerid)
     if (!BR_AdminRequire(playerid, 1)) return 0;
     if (gTotalReports <= 0)
         return ShowPlayerDialog(playerid, BR_ADMIN_DIALOG_REPORTS, DIALOG_STYLE_MSGBOX,
-            "BLINK ADMIN  /  РЕПОРТЫ", "Очередь жалоб пуста.", "Закрыть", ""), 1;
+            "BLINK ADMIN  /  ГђГ…ГЏГЋГђГ’Г›", "ГЋГ·ГҐГ°ГҐГ¤Гј Г¦Г Г«Г®ГЎ ГЇГіГ±ГІГ .", "Г‡Г ГЄГ°Г»ГІГј", ""), 1;
     new body[1024], line[160], name[MAX_PLAYER_NAME];
     body[0] = EOS;
     for (new i = 0; i < gTotalReports; i++)
@@ -50,7 +50,7 @@ stock BR_AdminShowReports(playerid)
         if (strlen(body) + strlen(line) < sizeof(body)) strcat(body, line, sizeof(body));
     }
     ShowPlayerDialog(playerid, BR_ADMIN_DIALOG_REPORTS, DIALOG_STYLE_MSGBOX,
-        "BLINK ADMIN  /  ОЧЕРЕДЬ ЖАЛОБ", body, "Закрыть", "");
+        "BLINK ADMIN  /  ГЋГ—Г…ГђГ…Г„Гњ Г†ГЂГ‹ГЋГЃ", body, "Г‡Г ГЄГ°Г»ГІГј", "");
     return 1;
 }
 
@@ -61,15 +61,15 @@ stock BR_AdminAskTarget(playerid, action)
     new title[64], prompt[192];
     switch (action)
     {
-        case 2: { format(title, sizeof(title), "TELEPORT"); format(prompt, sizeof(prompt), "Введите ID игрока, к которому нужно переместиться:"); }
-        case 3: { format(title, sizeof(title), "GET PLAYER"); format(prompt, sizeof(prompt), "Введите ID игрока, которого нужно переместить к вам:"); }
-        case 4: { format(title, sizeof(title), "KICK"); format(prompt, sizeof(prompt), "Введите ID игрока для кика:"); }
-        case 5: { format(title, sizeof(title), "MUTE"); format(prompt, sizeof(prompt), "Введите ID игрока для мута на 10 минут:"); }
-        case 6: { format(title, sizeof(title), "BAN"); format(prompt, sizeof(prompt), "Введите ID игрока для блокировки на 7 дней:"); }
-        case 7: { format(title, sizeof(title), "SPAWN VEHICLE"); format(prompt, sizeof(prompt), "Введите модель транспорта GTA/CRMP (400-611):"); }
+        case 2: { format(title, sizeof(title), "TELEPORT"); format(prompt, sizeof(prompt), "Г‚ГўГҐГ¤ГЁГІГҐ ID ГЁГЈГ°Г®ГЄГ , ГЄ ГЄГ®ГІГ®Г°Г®Г¬Гі Г­ГіГ¦Г­Г® ГЇГҐГ°ГҐГ¬ГҐГ±ГІГЁГІГјГ±Гї:"); }
+        case 3: { format(title, sizeof(title), "GET PLAYER"); format(prompt, sizeof(prompt), "Г‚ГўГҐГ¤ГЁГІГҐ ID ГЁГЈГ°Г®ГЄГ , ГЄГ®ГІГ®Г°Г®ГЈГ® Г­ГіГ¦Г­Г® ГЇГҐГ°ГҐГ¬ГҐГ±ГІГЁГІГј ГЄ ГўГ Г¬:"); }
+        case 4: { format(title, sizeof(title), "KICK"); format(prompt, sizeof(prompt), "Г‚ГўГҐГ¤ГЁГІГҐ ID ГЁГЈГ°Г®ГЄГ  Г¤Г«Гї ГЄГЁГЄГ :"); }
+        case 5: { format(title, sizeof(title), "MUTE"); format(prompt, sizeof(prompt), "Г‚ГўГҐГ¤ГЁГІГҐ ID ГЁГЈГ°Г®ГЄГ  Г¤Г«Гї Г¬ГіГІГ  Г­Г  10 Г¬ГЁГ­ГіГІ:"); }
+        case 6: { format(title, sizeof(title), "BAN"); format(prompt, sizeof(prompt), "Г‚ГўГҐГ¤ГЁГІГҐ ID ГЁГЈГ°Г®ГЄГ  Г¤Г«Гї ГЎГ«Г®ГЄГЁГ°Г®ГўГЄГЁ Г­Г  7 Г¤Г­ГҐГ©:"); }
+        case 7: { format(title, sizeof(title), "SPAWN VEHICLE"); format(prompt, sizeof(prompt), "Г‚ГўГҐГ¤ГЁГІГҐ Г¬Г®Г¤ГҐГ«Гј ГІГ°Г Г­Г±ГЇГ®Г°ГІГ  GTA/CRMP (400-611):"); }
         default: return 0;
     }
-    ShowPlayerDialog(playerid, BR_ADMIN_DIALOG_INPUT, DIALOG_STYLE_INPUT, title, prompt, "Выполнить", "Назад");
+    ShowPlayerDialog(playerid, BR_ADMIN_DIALOG_INPUT, DIALOG_STYLE_INPUT, title, prompt, "Г‚Г»ГЇГ®Г«Г­ГЁГІГј", "ГЌГ Г§Г Г¤");
     return 1;
 }
 
@@ -78,26 +78,26 @@ stock BR_AdminPerform(playerid, action, value)
     if (!BR_AdminRequire(playerid, 1)) return 0;
     if (action == 7)
     {
-        if (value < 400 || value > 611) return BR_UINotify(playerid, "Модель должна быть в диапазоне 400-611.", BR_UI_COLOR_RED);
+        if (value < 400 || value > 611) return BR_UINotify(playerid, "ГЊГ®Г¤ГҐГ«Гј Г¤Г®Г«Г¦Г­Г  ГЎГ»ГІГј Гў Г¤ГЁГ ГЇГ Г§Г®Г­ГҐ 400-611.", BR_UI_COLOR_RED);
         new Float:x, Float:y, Float:z, Float:a;
         GetPlayerPos(playerid, x, y, z);
         GetPlayerFacingAngle(playerid, a);
         new vehicleid = CreateVehicle(value, x + 2.0 * floatsin(-a, degrees), y + 2.0 * floatcos(-a, degrees), z + 0.5, a, 1, 1, -1);
-        if (vehicleid == INVALID_VEHICLE_ID) return BR_UINotify(playerid, "Не удалось создать транспорт.", BR_UI_COLOR_RED);
+        if (vehicleid == INVALID_VEHICLE_ID) return BR_UINotify(playerid, "ГЌГҐ ГіГ¤Г Г«Г®Г±Гј Г±Г®Г§Г¤Г ГІГј ГІГ°Г Г­Г±ГЇГ®Г°ГІ.", BR_UI_COLOR_RED);
         LinkVehicleToInterior(vehicleid, GetPlayerInterior(playerid));
         SetVehicleVirtualWorld(vehicleid, GetPlayerVirtualWorld(playerid));
         GenerateAdminVehiclePlate(vehicleid);
         gLastAdminVehicle[playerid] = vehicleid;
         new details[64]; format(details, sizeof(details), "Spawned model %d, vehicle %d", value, vehicleid);
         BR_AdminLog(playerid, INVALID_PLAYER_ID, "vehicle_spawn", details);
-        return BR_UINotify(playerid, "Административный транспорт создан.", BR_UI_COLOR_GREEN);
+        return BR_UINotify(playerid, "ГЂГ¤Г¬ГЁГ­ГЁГ±ГІГ°Г ГІГЁГўГ­Г»Г© ГІГ°Г Г­Г±ГЇГ®Г°ГІ Г±Г®Г§Г¤Г Г­.", BR_UI_COLOR_GREEN);
     }
 
     new targetid = value;
     if (targetid < 0 || targetid >= MAX_PLAYERS || !IsValidLoggedPlayer(targetid))
-        return BR_UINotify(playerid, "Игрок не найден.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "Г€ГЈГ°Г®ГЄ Г­ГҐ Г­Г Г©Г¤ГҐГ­.", BR_UI_COLOR_RED);
     if (targetid == playerid)
-        return BR_UINotify(playerid, "Нельзя применить это действие к себе.", BR_UI_COLOR_RED);
+        return BR_UINotify(playerid, "ГЌГҐГ«ГјГ§Гї ГЇГ°ГЁГ¬ГҐГ­ГЁГІГј ГЅГІГ® Г¤ГҐГ©Г±ГІГўГЁГҐ ГЄ Г±ГҐГЎГҐ.", BR_UI_COLOR_RED);
     new actorName[MAX_PLAYER_NAME], targetName[MAX_PLAYER_NAME], message[160], details[96];
     GetPlayerName(playerid, actorName, sizeof(actorName));
     GetPlayerName(targetid, targetName, sizeof(targetName));
@@ -113,7 +113,7 @@ stock BR_AdminPerform(playerid, action, value)
             SetPlayerPos(playerid, x + 1.0, y, z);
             format(details, sizeof(details), "goto playerid=%d", targetid);
             BR_AdminLog(playerid, targetid, "goto", details);
-            return BR_UINotify(playerid, "Вы переместились к игроку.", BR_UI_COLOR_GREEN);
+            return BR_UINotify(playerid, "Г‚Г» ГЇГҐГ°ГҐГ¬ГҐГ±ГІГЁГ«ГЁГ±Гј ГЄ ГЁГЈГ°Г®ГЄГі.", BR_UI_COLOR_GREEN);
         }
         case 3:
         {
@@ -124,16 +124,16 @@ stock BR_AdminPerform(playerid, action, value)
             SetPlayerPos(targetid, x + 1.0, y, z);
             format(details, sizeof(details), "gethere playerid=%d", targetid);
             BR_AdminLog(playerid, targetid, "gethere", details);
-            return BR_UINotify(playerid, "Игрок перемещён к вам.", BR_UI_COLOR_GREEN);
+            return BR_UINotify(playerid, "Г€ГЈГ°Г®ГЄ ГЇГҐГ°ГҐГ¬ГҐГ№ВёГ­ ГЄ ГўГ Г¬.", BR_UI_COLOR_GREEN);
         }
         case 4:
         {
             format(details, sizeof(details), "kick by %s", actorName);
             BR_AdminLog(playerid, targetid, "kick", details);
-            format(message, sizeof(message), "Администратор %s исключил вас с сервера.", actorName);
+            format(message, sizeof(message), "ГЂГ¤Г¬ГЁГ­ГЁГ±ГІГ°Г ГІГ®Г° %s ГЁГ±ГЄГ«ГѕГ·ГЁГ« ГўГ Г± Г± Г±ГҐГ°ГўГҐГ°Г .", actorName);
             SendClientMessage(targetid, COLOR_RED, message);
             SetTimerEx("DelayedKick", 500, false, "i", targetid);
-            return BR_UINotify(playerid, "Игрок будет отключён.", BR_UI_COLOR_GREEN);
+            return BR_UINotify(playerid, "Г€ГЈГ°Г®ГЄ ГЎГіГ¤ГҐГІ Г®ГІГЄГ«ГѕГ·ВёГ­.", BR_UI_COLOR_GREEN);
         }
         case 5:
         {
@@ -143,7 +143,7 @@ stock BR_AdminPerform(playerid, action, value)
             mysql_tquery(g_SQL, query);
             format(details, sizeof(details), "mute 600 seconds by %s", actorName);
             BR_AdminLog(playerid, targetid, "mute", details);
-            return BR_UINotify(targetid, "Администратор выдал вам мут на 10 минут.", BR_UI_COLOR_RED), BR_UINotify(playerid, "Мут выдан на 10 минут.", BR_UI_COLOR_GREEN), 1;
+            return BR_UINotify(targetid, "ГЂГ¤Г¬ГЁГ­ГЁГ±ГІГ°Г ГІГ®Г° ГўГ»Г¤Г Г« ГўГ Г¬ Г¬ГіГІ Г­Г  10 Г¬ГЁГ­ГіГІ.", BR_UI_COLOR_RED), BR_UINotify(playerid, "ГЊГіГІ ГўГ»Г¤Г Г­ Г­Г  10 Г¬ГЁГ­ГіГІ.", BR_UI_COLOR_GREEN), 1;
         }
         case 6:
         {
@@ -153,9 +153,9 @@ stock BR_AdminPerform(playerid, action, value)
             mysql_tquery(g_SQL, query);
             format(details, sizeof(details), "ban 7 days by %s", actorName);
             BR_AdminLog(playerid, targetid, "ban", details);
-            SendClientMessage(targetid, COLOR_RED, "Вы заблокированы на 7 дней.");
+            SendClientMessage(targetid, COLOR_RED, "Г‚Г» Г§Г ГЎГ«Г®ГЄГЁГ°Г®ГўГ Г­Г» Г­Г  7 Г¤Г­ГҐГ©.");
             SetTimerEx("DelayedKick", 500, false, "i", targetid);
-            return BR_UINotify(playerid, "Игрок заблокирован на 7 дней.", BR_UI_COLOR_GREEN);
+            return BR_UINotify(playerid, "Г€ГЈГ°Г®ГЄ Г§Г ГЎГ«Г®ГЄГЁГ°Г®ГўГ Г­ Г­Г  7 Г¤Г­ГҐГ©.", BR_UI_COLOR_GREEN);
         }
     }
     return 0;
@@ -186,7 +186,7 @@ stock BR_AdminDialogResponse(playerid, dialogid, response, inputtext[])
     new value = strval(inputtext);
     if (strlen(inputtext) < 1)
     {
-        BR_UINotify(playerid, "Введите числовое значение.", BR_UI_COLOR_RED);
+        BR_UINotify(playerid, "Г‚ГўГҐГ¤ГЁГІГҐ Г·ГЁГ±Г«Г®ГўГ®ГҐ Г§Г­Г Г·ГҐГ­ГЁГҐ.", BR_UI_COLOR_RED);
         return BR_AdminAskTarget(playerid, gBRAdminPending[playerid]), 1;
     }
     new action = gBRAdminPending[playerid];
@@ -200,26 +200,26 @@ stock BR_AdminCommand(playerid, const cmd[], const args[])
     if (!IsValidLoggedPlayer(playerid)) return 0;
     if (!strcmp(cmd, "/adminduty", true))
     {
-        if (gAdmin[playerid] < 1) return SendClientMessage(playerid, COLOR_RED, "Вы не администратор."), 1;
+        if (gAdmin[playerid] < 1) return SendClientMessage(playerid, COLOR_RED, "Г‚Г» Г­ГҐ Г Г¤Г¬ГЁГ­ГЁГ±ГІГ°Г ГІГ®Г°."), 1;
         new message[96], name[MAX_PLAYER_NAME];
         GetPlayerName(playerid, name, sizeof(name));
         if (gBRAdminPending[playerid] == -1)
         {
             gBRAdminPending[playerid] = 0;
-            format(message, sizeof(message), "Администратор %s покинул режим дежурства.", name);
+            format(message, sizeof(message), "ГЂГ¤Г¬ГЁГ­ГЁГ±ГІГ°Г ГІГ®Г° %s ГЇГ®ГЄГЁГ­ГіГ« Г°ГҐГ¦ГЁГ¬ Г¤ГҐГ¦ГіГ°Г±ГІГўГ .", name);
         }
         else
         {
             gBRAdminPending[playerid] = -1;
-            format(message, sizeof(message), "Администратор %s заступил на дежурство.", name);
+            format(message, sizeof(message), "ГЂГ¤Г¬ГЁГ­ГЁГ±ГІГ°Г ГІГ®Г° %s Г§Г Г±ГІГіГЇГЁГ« Г­Г  Г¤ГҐГ¦ГіГ°Г±ГІГўГ®.", name);
         }
         SendClientMessageToAll(COLOR_ORANGE, message);
         return 1;
     }
     if (!strcmp(cmd, "/ann", true) || !strcmp(cmd, "/announce", true))
     {
-        if (gAdmin[playerid] < 5) return SendClientMessage(playerid, COLOR_RED, "Требуется 5-й уровень администратора."), 1;
-        if (!strlen(args)) return SendClientMessage(playerid, COLOR_ORANGE, "Использование: /ann [текст]"), 1;
+        if (gAdmin[playerid] < 5) return SendClientMessage(playerid, COLOR_RED, "Г’Г°ГҐГЎГіГҐГІГ±Гї 5-Г© ГіГ°Г®ГўГҐГ­Гј Г Г¤Г¬ГЁГ­ГЁГ±ГІГ°Г ГІГ®Г°Г ."), 1;
+        if (!strlen(args)) return SendClientMessage(playerid, COLOR_ORANGE, "Г€Г±ГЇГ®Г«ГјГ§Г®ГўГ Г­ГЁГҐ: /ann [ГІГҐГЄГ±ГІ]"), 1;
         new name[MAX_PLAYER_NAME], message[192];
         GetPlayerName(playerid, name, sizeof(name));
         format(message, sizeof(message), "{E32645}[BLINK NEWS] {FFFFFF}%s: %s", name, args);
@@ -229,7 +229,7 @@ stock BR_AdminCommand(playerid, const cmd[], const args[])
     }
     if (!strcmp(cmd, "/adminlog", true))
     {
-        if (gAdmin[playerid] < 10) return SendClientMessage(playerid, COLOR_RED, "Требуется 10-й уровень администратора."), 1;
+        if (gAdmin[playerid] < 10) return SendClientMessage(playerid, COLOR_RED, "Г’Г°ГҐГЎГіГҐГІГ±Гї 10-Г© ГіГ°Г®ГўГҐГ­Гј Г Г¤Г¬ГЁГ­ГЁГ±ГІГ°Г ГІГ®Г°Г ."), 1;
         new query[256];
         mysql_format(g_SQL, query, sizeof(query), "SELECT `action`,`details`,DATE_FORMAT(`created_at`,'%%d.%%m %%H:%%i') AS `stamp` FROM `br_admin_log` ORDER BY `id` DESC LIMIT 10");
         mysql_tquery(g_SQL, query, "BR_OnAdminLogLoaded", "ii", playerid, gSessionToken[playerid]);
@@ -253,7 +253,7 @@ public BR_OnAdminLogLoaded(playerid, sessionToken)
         format(line, sizeof(line), "[%s] %s: %s\n", stamp, action, details);
         if (strlen(body) + strlen(line) < sizeof(body)) strcat(body, line, sizeof(body));
     }
-    ShowPlayerDialog(playerid, BR_ADMIN_DIALOG_REPORTS + 1, DIALOG_STYLE_MSGBOX, "ADMIN AUDIT LOG", body, "Закрыть", "");
+    ShowPlayerDialog(playerid, BR_ADMIN_DIALOG_REPORTS + 1, DIALOG_STYLE_MSGBOX, "ADMIN AUDIT LOG", body, "Г‡Г ГЄГ°Г»ГІГј", "");
     return 1;
 }
 
@@ -263,4 +263,3 @@ stock BR_AdminInitPlayer(playerid)
     return 1;
 }
 
-#endif

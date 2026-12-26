@@ -56,9 +56,7 @@
 
 // Direct audio stream URLs are configured here in the gamemode.
 // URLs are transferred in short chunks, so long direct-stream URLs are supported.
-#define RADIO_URL_1             "" // REDLINE BASS / 808 DRIVE
-#define RADIO_URL_2             "" // NIGHTSHIFT SUB / DARKWAVE
-#define RADIO_URL_3             "" // OVERDRIVE 808 / PHONK
+// Station names and direct MP3 URLs are loaded from scriptfiles/music.json.
 #define RADIO_URL_BUFFER_SIZE   (1024)
 #define RADIO_URL_CHUNK_SIZE    (110)
 #define VEHICLE_FUEL_TICK       (1000)
@@ -301,6 +299,7 @@ forward DestroyAdminScooter(adminid, vehicleid);
 // Blink Russia gameplay modules. Shared UI and item/world registries are included
 // before modules that depend on their constants and helper functions.
 #include "br_modules/br_ui_core.inc"
+#include "br_modules/br_music.inc"
 #include "br_modules/br_quests.inc"
 #include "br_modules/br_shop_items.inc"
 #include "br_modules/br_bank.inc"
@@ -1049,30 +1048,6 @@ stock DestroyPlayerTags(playerid)
 // Mobile-compatible vehicle radio and turn-signal indicators.
 // ---------------------------------------------------------------------------
 
-stock GetRadioStationName(stationid, output[], outputSize)
-{
-    switch (stationid)
-    {
-        case 1: format(output, outputSize, "REDLINE BASS / 808 DRIVE");
-        case 2: format(output, outputSize, "NIGHTSHIFT SUB / DARKWAVE");
-        case 3: format(output, outputSize, "OVERDRIVE 808 / PHONK");
-        default: format(output, outputSize, "RADIO OFF");
-    }
-    return 1;
-}
-
-stock GetRadioStationURL(stationid, output[], outputSize)
-{
-    switch (stationid)
-    {
-        case 1: format(output, outputSize, "%s", RADIO_URL_1);
-        case 2: format(output, outputSize, "%s", RADIO_URL_2);
-        case 3: format(output, outputSize, "%s", RADIO_URL_3);
-        default: output[0] = EOS;
-    }
-    return 1;
-}
-
 stock StartVehicleRadioForPlayer(playerid, vehicleid)
 {
     if (!IsPlayerConnected(playerid) || vehicleid <= 0 || vehicleid >= MAX_VEHICLES)
@@ -1082,14 +1057,13 @@ stock StartVehicleRadioForPlayer(playerid, vehicleid)
     if (GetPlayerState(playerid) != PLAYER_STATE_DRIVER && GetPlayerState(playerid) != PLAYER_STATE_PASSENGER)
         return 0;
     new stationid = gVehicleRadioStation[vehicleid];
-    if (stationid <= 0 || stationid > RADIO_STATION_COUNT)
+    if (stationid <= 0 || stationid > gRadioStationCount)
         return 0;
     new url[RADIO_URL_BUFFER_SIZE + 1];
     GetRadioStationURL(stationid, url, sizeof(url));
     if (!strlen(url)) return 0;
     StopAudioStreamForPlayer(playerid);
-    PlayAudioStreamForPlayer(playerid, url);
-    return 1;
+    return PlayAudioStreamForPlayer(playerid, url);
 }
 
 stock RefreshVehicleRadioAudio(vehicleid)
@@ -1179,7 +1153,8 @@ stock SetVehicleRadioStation(playerid, stationid)
         SendClientMessage(playerid, COLOR_RED, "Управлять радио может только водитель.");
         return 0;
     }
-    if (stationid < 0 || stationid > RADIO_STATION_COUNT) return 0;
+    if (stationid < 0 || stationid > gRadioStationCount)
+        return SendClientMessage(playerid, COLOR_RED, "Эта радиостанция не настроена в music.json."), 0;
     new vehicleid = GetPlayerVehicleID(playerid);
     if (vehicleid <= 0 || vehicleid >= MAX_VEHICLES) return 0;
     gVehicleRadioStation[vehicleid] = stationid;
@@ -1201,12 +1176,15 @@ stock RadioChangeStation(playerid, direction)
     if (!IsValidLoggedPlayer(playerid) || GetPlayerState(playerid) != PLAYER_STATE_DRIVER)
         return SendClientMessage(playerid, COLOR_RED, "Управлять радио может только водитель."), 0;
     new vehicleid = GetPlayerVehicleID(playerid);
+    if (gRadioStationCount <= 0)
+        return SendClientMessage(playerid, COLOR_RED, "В music.json нет доступных радиостанций."), 0;
+
     new station = gVehicleRadioStation[vehicleid];
     if (station == 0) station = gVehicleRadioLastStation[vehicleid];
-    if (station < 1 || station > RADIO_STATION_COUNT) station = 1;
+    if (station < 1 || station > gRadioStationCount) station = 1;
     station += direction;
-    if (station < 1) station = RADIO_STATION_COUNT;
-    if (station > RADIO_STATION_COUNT) station = 1;
+    if (station < 1) station = gRadioStationCount;
+    if (station > gRadioStationCount) station = 1;
     return SetVehicleRadioStation(playerid, station);
 }
 
@@ -1260,9 +1238,9 @@ stock CreateRadioTablet(playerid)
     RadioCreateLabel(playerid, RADIO_STATUS, 410.0, 83.0, "STANDBY", COLOR_ORANGE);
     RadioCreateLabel(playerid, RADIO_NOW, 92.0, 158.0, "NOW PLAYING\nRADIO OFF", COLOR_WHITE);
     RadioCreateLabel(playerid, RADIO_MODE, 92.0, 218.0, "3D VEHICLE AUDIO\nDRIVER CONTROL", COLOR_GREY);
-    RadioCreateButton(playerid, RADIO_1, 326.0, 157.0, "01   REDLINE BASS", 548.0, 188.0);
-    RadioCreateButton(playerid, RADIO_2, 326.0, 198.0, "02   NIGHTSHIFT SUB", 548.0, 229.0);
-    RadioCreateButton(playerid, RADIO_3, 326.0, 239.0, "03   OVERDRIVE 808", 548.0, 270.0);
+    RadioCreateButton(playerid, RADIO_1, 326.0, 157.0, "01   EMPTY SLOT", 548.0, 188.0);
+    RadioCreateButton(playerid, RADIO_2, 326.0, 198.0, "02   EMPTY SLOT", 548.0, 229.0);
+    RadioCreateButton(playerid, RADIO_3, 326.0, 239.0, "03   EMPTY SLOT", 548.0, 270.0);
     RadioCreateButton(playerid, RADIO_PREV, 92.0, 306.0, "PREV", 187.0, 331.0);
     RadioCreateButton(playerid, RADIO_PLAY, 198.0, 306.0, "PLAY / RESUME", 330.0, 331.0);
     RadioCreateButton(playerid, RADIO_NEXT, 341.0, 306.0, "NEXT", 436.0, 331.0);
@@ -1296,11 +1274,20 @@ stock RefreshRadioTablet(playerid)
         PlayerTextDrawSetString(playerid, gRadioTD[playerid][RADIO_MODE], "ENTER A VEHICLE\nTO CONNECT");
     }
     PlayerTextDrawSetString(playerid, gRadioTD[playerid][RADIO_NOW], text);
-    PlayerTextDrawSetString(playerid, gRadioTD[playerid][RADIO_STATUS], station > 0 ? "LIVE  /  3D AUDIO" : "STANDBY  /  SELECT STATION");
+    PlayerTextDrawSetString(playerid, gRadioTD[playerid][RADIO_STATUS], station > 0 ? "LIVE  /  STREAMING" : "STANDBY  /  SELECT STATION");
 
-    PlayerTextDrawBoxColor(playerid, gRadioTD[playerid][RADIO_1], station == 1 ? 0x9E213BFF : 0x222C3AFF);
-    PlayerTextDrawBoxColor(playerid, gRadioTD[playerid][RADIO_2], station == 2 ? 0x9E213BFF : 0x222C3AFF);
-    PlayerTextDrawBoxColor(playerid, gRadioTD[playerid][RADIO_3], station == 3 ? 0x9E213BFF : 0x222C3AFF);
+    for (new slot = 0; slot < RADIO_STATION_COUNT; slot++)
+    {
+        new label[BR_MUSIC_NAME_LEN + 8];
+        if (slot < gRadioStationCount)
+            format(label, sizeof(label), "%02d   %s", slot + 1, gRadioStationName[slot]);
+        else
+            format(label, sizeof(label), "%02d   EMPTY SLOT", slot + 1);
+
+        PlayerTextDrawSetString(playerid, gRadioTD[playerid][RADIO_1 + slot], label);
+        PlayerTextDrawBoxColor(playerid, gRadioTD[playerid][RADIO_1 + slot],
+            station == slot + 1 ? 0x9E213BFF : 0x222C3AFF);
+    }
     return 1;
 }
 
@@ -1876,6 +1863,7 @@ public OnGameModeInit()
     UsePlayerPedAnims();
     DisableInteriorEnterExits();
     BR_LoadServerSpawn();
+    BR_LoadMusicConfig();
     AddPlayerClass(0, gBRServerSpawnX, gBRServerSpawnY, gBRServerSpawnZ, gBRServerSpawnA, 0, 0, 0, 0, 0, 0);
 
     for (new vehicleid = 0; vehicleid < MAX_VEHICLES; vehicleid++)
@@ -2485,10 +2473,47 @@ public OnPlayerCommandText(playerid, cmdtext[])
     if (!strcmp(cmd, "/bradio", true))
     {
         GetToken(cmdtext, index, arg1, sizeof(arg1));
-        if (!strlen(arg1)) return SendUsage(playerid, "Использование: /bradio [0-3]");
+        if (!strlen(arg1))
+        {
+            new usage[96];
+            format(usage, sizeof(usage), "Использование: /bradio [0-%d]", gRadioStationCount);
+            return SendUsage(playerid, usage);
+        }
         value = strval(arg1);
-        if (value < 0 || value > RADIO_STATION_COUNT) return SendUsage(playerid, "Допустимые станции: 0-3.");
+        if (value < 0 || value > gRadioStationCount)
+        {
+            new usage[96];
+            format(usage, sizeof(usage), "Допустимые станции: 0-%d.", gRadioStationCount);
+            return SendUsage(playerid, usage);
+        }
         SetVehicleRadioStation(playerid, value);
+        return 1;
+    }
+
+    if (!strcmp(cmd, "/musicreload", true))
+    {
+        if (gAdmin[playerid] < 10)
+            return SendClientMessage(playerid, COLOR_RED, "Требуется 10-й уровень администратора.");
+
+        new loadedStations = BR_LoadMusicConfig();
+
+        for (new vehicleid = 1; vehicleid < MAX_VEHICLES; vehicleid++)
+        {
+            new bool:hadActiveStation = (gVehicleRadioStation[vehicleid] != 0);
+
+            if (gVehicleRadioStation[vehicleid] > gRadioStationCount)
+                gVehicleRadioStation[vehicleid] = 0;
+            if (gVehicleRadioLastStation[vehicleid] > gRadioStationCount)
+                gVehicleRadioLastStation[vehicleid] = 0;
+
+            if (hadActiveStation)
+                RefreshVehicleRadioAudio(vehicleid);
+        }
+
+        if (loadedStations > 0)
+            SendClientMessage(playerid, COLOR_GREEN, "Конфигурация music.json перезагружена.");
+        else
+            SendClientMessage(playerid, COLOR_RED, "В music.json не найдено ни одной доступной станции.");
         return 1;
     }
     if (!strcmp(cmd, "/turn", true))
@@ -3235,7 +3260,7 @@ public OnPlayerCommandText(playerid, cmdtext[])
         SendClientMessage(playerid, COLOR_ORANGE, "Транспорт: /buycar /car /carpark /carsell /radio /bradio /turn /engine /lights /lock /nitro /fuel /refuel");
         SendClientMessage(playerid, COLOR_ORANGE, "\xc4\xee\xed\xe0\xf2\x3a\x20\x2f\x64\x6f\x6e\x61\x74\x65\x20\x97\x20\xef\xee\xea\xf3\xef\xea\xe0\x20\xed\xee\xec\xe5\xf0\xe0\x20\xed\xe0\x20\xeb\xe8\xf7\xed\xfb\xe9\x20\xe0\xe2\xf2\xee\xec\xee\xe1\xe8\xeb\xfc");
         if (gAdmin[playerid] > 0) SendClientMessage(playerid, COLOR_RED, "Админ: /reports /rep /kick /ban /mute /unmute /setcash /setskin /veh /sp /spoff /goto /gethere /makeadmin /givedonate");
-        if (gAdmin[playerid] > 0) SendClientMessage(playerid, COLOR_RED, "Admin: /pos [location name] - save coordinates to positions.txt");
+        if (gAdmin[playerid] > 0) SendClientMessage(playerid, COLOR_RED, "Admin: /pos [location name] /musicreload");
         return 1;
     }
     format(message, sizeof(message), "Неизвестная команда: %s. Используйте /help.", cmd);
@@ -3320,7 +3345,9 @@ public OnPlayerClickPlayerTextDraw(playerid, PlayerText:playertextid)
     {
         new vehicleid = GetPlayerVehicleID(playerid);
         new station = gVehicleRadioLastStation[vehicleid];
-        if (station < 1 || station > RADIO_STATION_COUNT) station = 1;
+        if (gRadioStationCount <= 0)
+            return SendClientMessage(playerid, COLOR_RED, "В music.json нет доступных радиостанций.");
+        if (station < 1 || station > gRadioStationCount) station = 1;
         SetVehicleRadioStation(playerid, station);
     }
     else if (playertextid == gRadioTD[playerid][RADIO_STOP]) SetVehicleRadioStation(playerid, 0);

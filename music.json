@@ -1,0 +1,16 @@
+{
+  "stations": [
+    {
+      "name": "REDLINE BASS",
+      "url": "https://example.com/audio/redline-bass.mp3"
+    },
+    {
+      "name": "NIGHTSHIFT SUB",
+      "url": "https://example.com/audio/nightshift-sub.mp3"
+    },
+    {
+      "name": "OVERDRIVE 808",
+      "url": "https://example.com/audio/overdrive-808.mp3"
+    }
+  ]
+}

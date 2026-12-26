@@ -57,7 +57,6 @@
 
 // Station names and direct MP3 URLs are loaded from scriptfiles/music.json.
 #define RADIO_URL_BUFFER_SIZE   (1024)
-#define RADIO_URL_CHUNK_SIZE    (110)
 #define VEHICLE_FUEL_TICK       (1000)
 #define AUTOSAVE_INTERVAL       (300000)
 #define BUSINESS_TICK           (60000)
@@ -1235,10 +1234,10 @@ stock CreateRadioTablet(playerid)
     RadioCreateBox(playerid, RADIO_LIST_BG, 308.0, 139.0, 256.0, 138.0, 0xFF111923);
     RadioCreateBox(playerid, RADIO_CONTROL_BG, 76.0, 291.0, 488.0, 54.0, 0xFF111923);
     RadioCreateLabel(playerid, RADIO_TITLE, 78.0, 78.0, "BLINK  /  RADIO", COLOR_WHITE);
-    RadioCreateLabel(playerid, RADIO_SUBTITLE, 78.0, 101.0, "IN-CAR AUDIO SYSTEM     /     RED SERIES", COLOR_GREY);
+    RadioCreateLabel(playerid, RADIO_SUBTITLE, 78.0, 101.0, "LOADING MUSIC.JSON PLAYLIST...", COLOR_GREY);
     RadioCreateLabel(playerid, RADIO_STATUS, 410.0, 83.0, "STANDBY", COLOR_ORANGE);
     RadioCreateLabel(playerid, RADIO_NOW, 92.0, 158.0, "NOW PLAYING\nRADIO OFF", COLOR_WHITE);
-    RadioCreateLabel(playerid, RADIO_MODE, 92.0, 218.0, "3D VEHICLE AUDIO\nDRIVER CONTROL", COLOR_GREY);
+    RadioCreateLabel(playerid, RADIO_MODE, 92.0, 218.0, "IN-CAR AUDIO\nDRIVER CONTROL", COLOR_GREY);
     RadioCreateButton(playerid, RADIO_1, 326.0, 157.0, "01   EMPTY SLOT", 548.0, 188.0);
     RadioCreateButton(playerid, RADIO_2, 326.0, 198.0, "02   EMPTY SLOT", 548.0, 229.0);
     RadioCreateButton(playerid, RADIO_3, 326.0, 239.0, "03   EMPTY SLOT", 548.0, 270.0);
@@ -1247,7 +1246,7 @@ stock CreateRadioTablet(playerid)
     RadioCreateButton(playerid, RADIO_NEXT, 341.0, 306.0, "NEXT PAGE", 436.0, 331.0);
     RadioCreateButton(playerid, RADIO_STOP, 447.0, 306.0, "POWER OFF", 548.0, 331.0);
     RadioCreateButton(playerid, RADIO_CLOSE, 550.0, 78.0, "X", 573.0, 100.0);
-    RadioCreateLabel(playerid, RADIO_FOOTER, 78.0, 356.0, "SOUND FOLLOWS THE VEHICLE     /     PASSENGERS LISTEN AUTOMATICALLY", COLOR_GREY);
+    RadioCreateLabel(playerid, RADIO_FOOTER, 78.0, 356.0, "MP3 STREAM     /     PASSENGERS LISTEN AUTOMATICALLY", COLOR_GREY);
 
     gRadioTDReady[playerid] = true;
     return 1;
@@ -1267,7 +1266,7 @@ stock RefreshRadioTablet(playerid)
         if (GetPlayerState(playerid) == PLAYER_STATE_DRIVER)
             PlayerTextDrawSetString(playerid, gRadioTD[playerid][RADIO_MODE], "3D VEHICLE AUDIO\nDRIVER CONTROL");
         else
-            PlayerTextDrawSetString(playerid, gRadioTD[playerid][RADIO_MODE], "3D VEHICLE AUDIO\nLISTEN ONLY");
+            PlayerTextDrawSetString(playerid, gRadioTD[playerid][RADIO_MODE], "IN-CAR AUDIO\nLISTEN ONLY");
     }
     else
     {

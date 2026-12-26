@@ -52,10 +52,9 @@
 #define MAX_REPORTS             (MAX_PLAYERS)
 #define MAX_HOUSES              (200)
 #define MAX_BUSINESSES          (100)
-#define RADIO_STATION_COUNT     (3)
+#define RADIO_BUTTON_COUNT       (3)
+#define MAX_RADIO_STATIONS       (32)
 
-// Direct audio stream URLs are configured here in the gamemode.
-// URLs are transferred in short chunks, so long direct-stream URLs are supported.
 // Station names and direct MP3 URLs are loaded from scriptfiles/music.json.
 #define RADIO_URL_BUFFER_SIZE   (1024)
 #define RADIO_URL_CHUNK_SIZE    (110)
@@ -1165,6 +1164,8 @@ stock SetVehicleRadioStation(playerid, stationid)
         gVehicleRadioStartedAt[vehicleid] = GetTickCount();
     }
     else gVehicleRadioStartedAt[vehicleid] = 0;
+    if (stationid > 0)
+        gRadioPage[playerid] = (stationid - 1) / RADIO_BUTTON_COUNT;
     RefreshVehicleRadioAudio(vehicleid);
     if (stationid == 0) SendClientMessage(playerid, COLOR_ORANGE, "Автомобильное радио выключено.");
     else SendClientMessage(playerid, COLOR_ORANGE, "Станция изменена. Игроки поблизости слышат звук автомобиля.");
@@ -1241,9 +1242,9 @@ stock CreateRadioTablet(playerid)
     RadioCreateButton(playerid, RADIO_1, 326.0, 157.0, "01   EMPTY SLOT", 548.0, 188.0);
     RadioCreateButton(playerid, RADIO_2, 326.0, 198.0, "02   EMPTY SLOT", 548.0, 229.0);
     RadioCreateButton(playerid, RADIO_3, 326.0, 239.0, "03   EMPTY SLOT", 548.0, 270.0);
-    RadioCreateButton(playerid, RADIO_PREV, 92.0, 306.0, "PREV", 187.0, 331.0);
+    RadioCreateButton(playerid, RADIO_PREV, 92.0, 306.0, "PREV PAGE", 187.0, 331.0);
     RadioCreateButton(playerid, RADIO_PLAY, 198.0, 306.0, "PLAY / RESUME", 330.0, 331.0);
-    RadioCreateButton(playerid, RADIO_NEXT, 341.0, 306.0, "NEXT", 436.0, 331.0);
+    RadioCreateButton(playerid, RADIO_NEXT, 341.0, 306.0, "NEXT PAGE", 436.0, 331.0);
     RadioCreateButton(playerid, RADIO_STOP, 447.0, 306.0, "POWER OFF", 548.0, 331.0);
     RadioCreateButton(playerid, RADIO_CLOSE, 550.0, 78.0, "X", 573.0, 100.0);
     RadioCreateLabel(playerid, RADIO_FOOTER, 78.0, 356.0, "SOUND FOLLOWS THE VEHICLE     /     PASSENGERS LISTEN AUTOMATICALLY", COLOR_GREY);
@@ -1276,18 +1277,49 @@ stock RefreshRadioTablet(playerid)
     PlayerTextDrawSetString(playerid, gRadioTD[playerid][RADIO_NOW], text);
     PlayerTextDrawSetString(playerid, gRadioTD[playerid][RADIO_STATUS], station > 0 ? "LIVE  /  STREAMING" : "STANDBY  /  SELECT STATION");
 
-    for (new slot = 0; slot < RADIO_STATION_COUNT; slot++)
+    new pageCount = (gRadioStationCount + RADIO_BUTTON_COUNT - 1) / RADIO_BUTTON_COUNT;
+    if (pageCount <= 0) gRadioPage[playerid] = 0;
+    else if (gRadioPage[playerid] >= pageCount) gRadioPage[playerid] = 0;
+
+    new pageStart = gRadioPage[playerid] * RADIO_BUTTON_COUNT;
+    new pageEnd = pageStart + RADIO_BUTTON_COUNT;
+    if (pageEnd > gRadioStationCount) pageEnd = gRadioStationCount;
+
+    new pageLabel[64];
+    if (gRadioStationCount > 0)
+        format(pageLabel, sizeof(pageLabel), "STATIONS %02d-%02d / %02d", pageStart + 1, pageEnd, gRadioStationCount);
+    else
+        format(pageLabel, sizeof(pageLabel), "NO STATIONS CONFIGURED");
+    PlayerTextDrawSetString(playerid, gRadioTD[playerid][RADIO_SUBTITLE], pageLabel);
+
+    for (new slot = 0; slot < RADIO_BUTTON_COUNT; slot++)
     {
         new label[BR_MUSIC_NAME_LEN + 8];
-        if (slot < gRadioStationCount)
-            format(label, sizeof(label), "%02d   %s", slot + 1, gRadioStationName[slot]);
+        new stationid = pageStart + slot + 1;
+        if (stationid <= gRadioStationCount)
+            format(label, sizeof(label), "%02d   %s", stationid, gRadioStationName[stationid - 1]);
         else
-            format(label, sizeof(label), "%02d   EMPTY SLOT", slot + 1);
+            format(label, sizeof(label), "%02d   EMPTY SLOT", stationid);
 
         PlayerTextDrawSetString(playerid, gRadioTD[playerid][RADIO_1 + slot], label);
         PlayerTextDrawBoxColor(playerid, gRadioTD[playerid][RADIO_1 + slot],
-            station == slot + 1 ? 0x9E213BFF : 0x222C3AFF);
+            station == stationid ? 0x9E213BFF : 0x222C3AFF);
     }
+    return 1;
+}
+
+stock RadioChangePage(playerid, direction)
+{
+    if (!IsValidLoggedPlayer(playerid) || !gRadioOpen[playerid]) return 0;
+
+    new pageCount = (gRadioStationCount + RADIO_BUTTON_COUNT - 1) / RADIO_BUTTON_COUNT;
+    if (pageCount <= 0)
+        return SendClientMessage(playerid, COLOR_RED, "В music.json нет доступных треков."), 0;
+
+    gRadioPage[playerid] += direction;
+    if (gRadioPage[playerid] < 0) gRadioPage[playerid] = pageCount - 1;
+    if (gRadioPage[playerid] >= pageCount) gRadioPage[playerid] = 0;
+    RefreshRadioTablet(playerid);
     return 1;
 }
 
@@ -1306,6 +1338,11 @@ stock ShowRadioTablet(playerid)
         return 1;
     }
     gRadioOpen[playerid] = true;
+    new vehicleid = GetPlayerVehicleID(playerid);
+    new currentStation = gVehicleRadioStation[vehicleid] > 0
+        ? gVehicleRadioStation[vehicleid] : gVehicleRadioLastStation[vehicleid];
+    if (currentStation > 0)
+        gRadioPage[playerid] = (currentStation - 1) / RADIO_BUTTON_COUNT;
     RefreshRadioTablet(playerid);
     SelectTextDraw(playerid, COLOR_ORANGE);
     for (new i = 0; i < RADIO_COUNT; i++) PlayerTextDrawShow(playerid, gRadioTD[playerid][i]);
@@ -1319,6 +1356,7 @@ stock DestroyRadioTablet(playerid)
     for (new i = 0; i < RADIO_COUNT; i++) PlayerTextDrawDestroy(playerid, gRadioTD[playerid][i]);
     gRadioTDReady[playerid] = false;
     gRadioOpen[playerid] = false;
+    gRadioPage[playerid] = 0;
     return 1;
 }
 
@@ -1987,6 +2025,7 @@ public OnPlayerConnect(playerid)
     gChatTagTimer[playerid] = 0;
     gRadioTDReady[playerid] = false;
     gRadioOpen[playerid] = false;
+    gRadioPage[playerid] = 0;
     gInventoryTDReady[playerid] = false;
     gInventoryOpen[playerid] = false;
     gInventorySelectedSlot[playerid] = -1;
@@ -3336,11 +3375,16 @@ public OnPlayerClickPlayerTextDraw(playerid, PlayerText:playertextid)
         CancelSelectTextDraw(playerid);
         return 1;
     }
-    if (playertextid == gRadioTD[playerid][RADIO_1]) SetVehicleRadioStation(playerid, 1);
-    else if (playertextid == gRadioTD[playerid][RADIO_2]) SetVehicleRadioStation(playerid, 2);
-    else if (playertextid == gRadioTD[playerid][RADIO_3]) SetVehicleRadioStation(playerid, 3);
-    else if (playertextid == gRadioTD[playerid][RADIO_PREV]) RadioChangeStation(playerid, -1);
-    else if (playertextid == gRadioTD[playerid][RADIO_NEXT]) RadioChangeStation(playerid, 1);
+    if (playertextid == gRadioTD[playerid][RADIO_1])
+        SetVehicleRadioStation(playerid, gRadioPage[playerid] * RADIO_BUTTON_COUNT + 1);
+    else if (playertextid == gRadioTD[playerid][RADIO_2])
+        SetVehicleRadioStation(playerid, gRadioPage[playerid] * RADIO_BUTTON_COUNT + 2);
+    else if (playertextid == gRadioTD[playerid][RADIO_3])
+        SetVehicleRadioStation(playerid, gRadioPage[playerid] * RADIO_BUTTON_COUNT + 3);
+    else if (playertextid == gRadioTD[playerid][RADIO_PREV])
+        RadioChangePage(playerid, -1);
+    else if (playertextid == gRadioTD[playerid][RADIO_NEXT])
+        RadioChangePage(playerid, 1);
     else if (playertextid == gRadioTD[playerid][RADIO_PLAY])
     {
         new vehicleid = GetPlayerVehicleID(playerid);

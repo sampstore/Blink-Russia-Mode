@@ -6,15 +6,93 @@
 // Pure-Pawn JSON parser. No additional server plugin is required.
 #define JSON_MAX_NODES          (256)
 #define JSON_MAX_VALUE_LEN      (1024)
-#define JSON_MAX_STRING_LEN     (4096)
-#define JSON_SERIALIZE_BUFFER   (4096)
+#define JSON_MAX_STRING_LEN     (8192)
+#define JSON_SERIALIZE_BUFFER   (8192)
 #include "br_json_parser.inc"
 
 #define BR_MUSIC_NAME_LEN       (64)
 
 new gRadioStationCount;
-new gRadioStationName[RADIO_STATION_COUNT][BR_MUSIC_NAME_LEN];
-new gRadioStationURL[RADIO_STATION_COUNT][RADIO_URL_BUFFER_SIZE + 1];
+new gRadioPage[MAX_PLAYERS];
+new gRadioStationName[MAX_RADIO_STATIONS][BR_MUSIC_NAME_LEN];
+new gRadioStationURL[MAX_RADIO_STATIONS][RADIO_URL_BUFFER_SIZE + 1];
+
+stock bool:BR_MusicNameToCP1251(const input[], output[], outputSize)
+{
+    new inputPos = 0;
+    new outputPos = 0;
+
+    while (input[inputPos] != EOS)
+    {
+        new first = input[inputPos] & 0xFF;
+        new codepoint;
+
+        if (first < 0x80)
+        {
+            codepoint = first;
+            inputPos++;
+        }
+        else if ((first & 0xE0) == 0xC0)
+        {
+            new second = input[inputPos + 1] & 0xFF;
+            if ((second & 0xC0) != 0x80) return false;
+            codepoint = ((first & 0x1F) << 6) | (second & 0x3F);
+            inputPos += 2;
+        }
+        else if ((first & 0xF0) == 0xE0)
+        {
+            new second = input[inputPos + 1] & 0xFF;
+            new third = input[inputPos + 2] & 0xFF;
+            if ((second & 0xC0) != 0x80 || (third & 0xC0) != 0x80) return false;
+            codepoint = ((first & 0x0F) << 12) | ((second & 0x3F) << 6) | (third & 0x3F);
+            inputPos += 3;
+        }
+        else if ((first & 0xF8) == 0xF0)
+        {
+            // Supplementary Unicode characters are not representable in CP1251.
+            if ((input[inputPos + 1] & 0xC0) != 0x80 ||
+                (input[inputPos + 2] & 0xC0) != 0x80 ||
+                (input[inputPos + 3] & 0xC0) != 0x80) return false;
+            inputPos += 4;
+            codepoint = '?';
+        }
+        else return false;
+
+        new converted = '?';
+        if (codepoint <= 0x7F)
+            converted = codepoint;
+        else if (codepoint >= 0x0410 && codepoint <= 0x044F)
+            converted = 0xC0 + (codepoint - 0x0410);
+        else if (codepoint == 0x0401)
+            converted = 0xA8;
+        else if (codepoint == 0x0451)
+            converted = 0xB8;
+        else if (codepoint >= 0x0402 && codepoint <= 0x040F)
+            converted = 0x80 + (codepoint - 0x0402);
+        else if (codepoint >= 0x0452 && codepoint <= 0x045F)
+            converted = 0x90 + (codepoint - 0x0452);
+        else
+        {
+            switch (codepoint)
+            {
+                case 0x00A0: converted = 0xA0;
+                case 0x2013: converted = 0x96;
+                case 0x2014: converted = 0x97;
+                case 0x2018: converted = 0x91;
+                case 0x2019: converted = 0x92;
+                case 0x201C: converted = 0x93;
+                case 0x201D: converted = 0x94;
+                case 0x20AC: converted = 0x88;
+            }
+        }
+
+        if (outputPos >= outputSize - 1) return false;
+        output[outputPos++] = converted;
+    }
+
+    output[outputPos] = EOS;
+    return true;
+}
 
 stock bool:BR_MusicURLIsValid(const url[])
 {
@@ -27,7 +105,7 @@ stock BR_LoadMusicConfig()
 {
     gRadioStationCount = 0;
 
-    for (new i = 0; i < RADIO_STATION_COUNT; i++)
+    for (new i = 0; i < MAX_RADIO_STATIONS; i++)
     {
         gRadioStationName[i][0] = EOS;
         gRadioStationURL[i][0] = EOS;
@@ -62,7 +140,7 @@ stock BR_LoadMusicConfig()
     }
 
     new sourceCount = JSON_GetArraySize(stations);
-    for (new i = 0; i < sourceCount && gRadioStationCount < RADIO_STATION_COUNT; i++)
+    for (new i = 0; i < sourceCount && gRadioStationCount < MAX_RADIO_STATIONS; i++)
     {
         new item = JSON_GetArrayElement(stations, i);
         if (!JSON_IsObject(item)) continue;
@@ -75,10 +153,17 @@ stock BR_LoadMusicConfig()
             continue;
         }
 
+        new nameUTF8[BR_MUSIC_NAME_LEN * 3];
         new name[BR_MUSIC_NAME_LEN];
         new url[RADIO_URL_BUFFER_SIZE + 1];
-        JSON_GetString(nameNode, name, sizeof(name));
+        JSON_GetString(nameNode, nameUTF8, sizeof(nameUTF8));
         JSON_GetString(urlNode, url, sizeof(url));
+
+        if (!BR_MusicNameToCP1251(nameUTF8, name, sizeof(name)))
+        {
+            printf("[Blink Russia] music.json: station %d skipped (invalid or overlong UTF-8 name).", i + 1);
+            continue;
+        }
 
         // Keep station labels compact enough for the existing radio tablet.
         if (strlen(name) > 28) name[28] = EOS;
@@ -97,11 +182,11 @@ stock BR_LoadMusicConfig()
     JSON_DestroyDocument(document);
 
     printf("[Blink Russia] Music config loaded: %d/%d station(s).",
-        gRadioStationCount, RADIO_STATION_COUNT);
+        gRadioStationCount, MAX_RADIO_STATIONS);
 
-    if (sourceCount > RADIO_STATION_COUNT)
+    if (sourceCount > MAX_RADIO_STATIONS)
         printf("[Blink Russia] music.json has %d entries; only the first %d are supported by the current radio tablet.",
-            sourceCount, RADIO_STATION_COUNT);
+            sourceCount, MAX_RADIO_STATIONS);
 
     return gRadioStationCount;
 }

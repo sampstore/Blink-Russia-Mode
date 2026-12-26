@@ -1,12 +1,13 @@
 # Blink Russia music configuration
 
-The existing in-car radio reads its station list from `music.json`; URLs are not hardcoded in Pawn.
+The in-car radio loads its playlist from `scriptfiles/music.json`. Station URLs are not hardcoded in Pawn.
 
 ## Install
 
 1. Copy the repository's `music.json` into the SA-MP server's `scriptfiles/music.json`.
-2. Replace the example URLs with direct HTTP(S) links to MP3 files or streams.
-3. Restart the gamemode, or use `/musicreload` as an administrator with level 10 or higher.
+2. Edit the file as UTF-8 **without a BOM**.
+3. Replace the sample URLs with direct HTTP(S) MP3 file/stream URLs.
+4. Restart the gamemode, or use `/musicreload` as an administrator with level 10 or higher.
 
 ## Format
 
@@ -24,13 +25,19 @@ The existing in-car radio reads its station list from `music.json`; URLs are not
     {
       "name": "OVERDRIVE 808",
       "url": "https://your-host.example/audio/overdrive-808.mp3"
+    },
+    {
+      "name": "YOUR NEXT TRACK",
+      "url": "https://your-host.example/audio/track-04.mp3"
     }
   ]
 }
 ```
 
-The current radio tablet has three station buttons, so up to three valid stations are loaded. Each entry must contain string fields `name` and `url`. URLs must begin with `http://` or `https://`. The client must be able to access the URL directly; a YouTube/Spotify page URL is not a direct MP3 URL.
+Each entry needs string fields `name` and `url`. Up to **32** valid tracks are loaded. The radio tablet shows three tracks per page; use **PREV PAGE** and **NEXT PAGE** to browse the full list. Selecting a track starts it for the driver and all passengers in that vehicle.
 
-The parser is pure Pawn and adds no server plugin. It is vendored in `br_modules/br_json_parser.inc`; its MIT license is kept in `br_modules/JSON_PARSER_LICENSE.txt`.
+Names may contain Russian text: UTF-8 names are converted to Windows-1251 for SA-MP textdraws. URLs must begin with `http://` or `https://`. Use a direct audio URL, not a YouTube/Spotify webpage. The client must be able to access the host.
 
-Playback uses SA-MP's `PlayAudioStreamForPlayer` native. The server does not download the MP3: it sends the URL to each client in the vehicle, and the client streams the audio.
+The JSON parser is pure Pawn and adds no server plugin. It is vendored in `br_modules/br_json_parser.inc`; its MIT license is kept in `br_modules/JSON_PARSER_LICENSE.txt`.
+
+Playback uses SA-MP's `PlayAudioStreamForPlayer` native. The server sends the URL to each client in the vehicle; each client streams the audio itself. MP3 audio streams are supported by the native.

@@ -21,8 +21,9 @@ stock bool:BR_MusicNameToCP1251(const input[], output[], outputSize)
 {
     new inputPos = 0;
     new outputPos = 0;
+    new inputLength = strlen(input);
 
-    while (input[inputPos] != EOS)
+    while (inputPos < inputLength)
     {
         new first = input[inputPos] & 0xFF;
         new codepoint;
@@ -34,6 +35,7 @@ stock bool:BR_MusicNameToCP1251(const input[], output[], outputSize)
         }
         else if ((first & 0xE0) == 0xC0)
         {
+            if (inputPos + 1 >= inputLength) return false;
             new second = input[inputPos + 1] & 0xFF;
             if ((second & 0xC0) != 0x80) return false;
             codepoint = ((first & 0x1F) << 6) | (second & 0x3F);
@@ -41,6 +43,7 @@ stock bool:BR_MusicNameToCP1251(const input[], output[], outputSize)
         }
         else if ((first & 0xF0) == 0xE0)
         {
+            if (inputPos + 2 >= inputLength) return false;
             new second = input[inputPos + 1] & 0xFF;
             new third = input[inputPos + 2] & 0xFF;
             if ((second & 0xC0) != 0x80 || (third & 0xC0) != 0x80) return false;
@@ -50,6 +53,7 @@ stock bool:BR_MusicNameToCP1251(const input[], output[], outputSize)
         else if ((first & 0xF8) == 0xF0)
         {
             // Supplementary Unicode characters are not representable in CP1251.
+            if (inputPos + 3 >= inputLength) return false;
             if ((input[inputPos + 1] & 0xC0) != 0x80 ||
                 (input[inputPos + 2] & 0xC0) != 0x80 ||
                 (input[inputPos + 3] & 0xC0) != 0x80) return false;

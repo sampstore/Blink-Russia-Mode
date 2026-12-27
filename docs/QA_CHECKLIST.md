@@ -13,6 +13,7 @@ Run these checks using the target SA-MP 0.3.7 R2 Pawn compiler and Linux server.
 - [ ] Existing account accepts the correct password and rejects a wrong password.
 - [ ] Character loads cash, bank, skin, level, deaths, job, job rank and position.
 - [ ] Disconnect/reconnect preserves all character fields.
+- [ ] Five-minute autosave writes all connected logged-in character records.
 - [ ] Database outage shows the retry panel and does not create duplicate accounts.
 
 ## RP gameplay

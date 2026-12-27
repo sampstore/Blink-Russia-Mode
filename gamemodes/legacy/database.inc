@@ -4,6 +4,7 @@
 #define LEGACY_DATABASE_INCLUDED
 
 new MySQL:g_SQL = MYSQL_INVALID_HANDLE;
+new gDatabaseAutosaveTimer = -1;
 
 stock Database_Connect()
 {
@@ -51,5 +52,18 @@ stock SavePlayerCharacter(playerid)
         gPlayerJobRank[playerid], gPlayerJobXP[playerid],
         x, y, z, a, gPlayerAccountId[playerid]);
     mysql_tquery(g_SQL, query);
+    return 1;
+}
+
+
+public Database_AutosaveTick()
+{
+    if (g_SQL == MYSQL_INVALID_HANDLE) return 0;
+
+    for (new playerid = 0; playerid < MAX_PLAYERS; playerid++)
+    {
+        if (!IsPlayerConnected(playerid) || !gPlayerLoggedIn[playerid]) continue;
+        SavePlayerCharacter(playerid);
+    }
     return 1;
 }

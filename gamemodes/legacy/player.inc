@@ -10,7 +10,13 @@ new gPlayerLevel[MAX_PLAYERS];
 new gPlayerAdmin[MAX_PLAYERS];
 new gPlayerDeaths[MAX_PLAYERS];
 new gPlayerLoggedIn[MAX_PLAYERS];
+new gPlayerMenuMode[MAX_PLAYERS];
 new gPlayerPasswordHash[MAX_PLAYERS][BCRYPT_HASH_LENGTH];
+
+new Float:gPlayerSavedX[MAX_PLAYERS];
+new Float:gPlayerSavedY[MAX_PLAYERS];
+new Float:gPlayerSavedZ[MAX_PLAYERS];
+new Float:gPlayerSavedA[MAX_PLAYERS];
 
 stock ResetPlayerData(playerid)
 {
@@ -20,6 +26,11 @@ stock ResetPlayerData(playerid)
     gPlayerAdmin[playerid] = 0;
     gPlayerDeaths[playerid] = 0;
     gPlayerLoggedIn[playerid] = 0;
+    gPlayerMenuMode[playerid] = MENU_MODE_NONE;
     gPlayerPasswordHash[playerid][0] = EOS;
+    gPlayerSavedX[playerid] = LEGACY_SPAWN_X;
+    gPlayerSavedY[playerid] = LEGACY_SPAWN_Y;
+    gPlayerSavedZ[playerid] = LEGACY_SPAWN_Z;
+    gPlayerSavedA[playerid] = LEGACY_SPAWN_A;
     return 1;
 }

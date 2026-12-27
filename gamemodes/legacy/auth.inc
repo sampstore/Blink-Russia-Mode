@@ -15,6 +15,36 @@ stock Auth_IsSessionValid(playerid, sessionid)
     return IsPlayerConnected(playerid) && gPlayerSession[playerid] == sessionid;
 }
 
+stock Auth_ShowRegisterMenu(playerid)
+{
+    ShowPlayerMenuUI(playerid, MENU_MODE_REGISTER,
+        "LEGACY RP | РЕГИСТРАЦИЯ",
+        "Аккаунт с таким ником не найден.\nСоздайте пароль длиной от 6 до 64 символов.",
+        "СОЗДАТЬ АККАУНТ", "", "", "",
+        "Нажмите кнопку, чтобы ввести пароль.");
+    return 1;
+}
+
+stock Auth_ShowLoginMenu(playerid)
+{
+    ShowPlayerMenuUI(playerid, MENU_MODE_LOGIN,
+        "LEGACY RP | АВТОРИЗАЦИЯ",
+        "Введите пароль от вашего аккаунта,\nчтобы продолжить игру.",
+        "ВОЙТИ В АККАУНТ", "", "", "",
+        "Пароль вводится в отдельном защищённом поле.");
+    return 1;
+}
+
+stock Auth_ShowSpawnMenu(playerid)
+{
+    ShowPlayerMenuUI(playerid, MENU_MODE_SPAWN,
+        "LEGACY RP | ВЫБОР МЕСТА ПОЯВЛЕНИЯ",
+        "Выберите, где ваш персонаж начнёт игру.",
+        "ПОСЛЕДНЕЕ МЕСТО", "ЛОС-САНТОС", "САН-ФИЕРРО", "ЛАС-ВЕНТУРАС",
+        "Выбор места появления доступен только после входа.");
+    return 1;
+}
+
 stock Auth_CheckAccount(playerid)
 {
     if (g_SQL == MYSQL_INVALID_HANDLE)
@@ -38,19 +68,13 @@ public Auth_OnAccountCheck(playerid, sessionid)
 
     if (cache_num_rows() == 0)
     {
-        ShowPlayerDialog(playerid, DIALOG_REGISTER, DIALOG_STYLE_PASSWORD,
-            "{D71920}Legacy RP | Регистрация",
-            "Аккаунт не найден. Придумайте пароль (6-64 символа):",
-            "Создать", "Выход");
+        Auth_ShowRegisterMenu(playerid);
         return 1;
     }
 
     cache_get_value_name_int(0, "id", gPlayerAccountId[playerid]);
     cache_get_value_name(0, "password_hash", gPlayerPasswordHash[playerid], BCRYPT_HASH_LENGTH);
-    ShowPlayerDialog(playerid, DIALOG_LOGIN, DIALOG_STYLE_PASSWORD,
-        "{D71920}Legacy RP | Авторизация",
-        "Введите пароль от вашего аккаунта:",
-        "Войти", "Выход");
+    Auth_ShowLoginMenu(playerid);
     return 1;
 }
 
@@ -67,14 +91,11 @@ stock Auth_OnDialogResponse(playerid, dialogid, response, const inputtext[])
     if (length < LEGACY_MIN_PASSWORD || length > LEGACY_MAX_PASSWORD)
     {
         SendClientMessage(playerid, COLOR_RED, "Пароль должен содержать от 6 до 64 символов.");
-        if (dialogid == DIALOG_REGISTER)
-            ShowPlayerDialog(playerid, DIALOG_REGISTER, DIALOG_STYLE_PASSWORD, "Legacy RP | Регистрация", "Введите пароль (6-64 символа):", "Создать", "Выход");
-        else
-            ShowPlayerDialog(playerid, DIALOG_LOGIN, DIALOG_STYLE_PASSWORD, "Legacy RP | Авторизация", "Введите пароль:", "Войти", "Выход");
+        if (dialogid == DIALOG_REGISTER) Auth_ShowRegisterMenu(playerid);
+        else Auth_ShowLoginMenu(playerid);
         return 1;
     }
 
-    // Copy dialog input into a local Pawn string buffer before passing it to bcrypt natives.
     new password[LEGACY_MAX_PASSWORD + 1];
     format(password, sizeof(password), "%s", inputtext);
 
@@ -82,6 +103,102 @@ stock Auth_OnDialogResponse(playerid, dialogid, response, const inputtext[])
         bcrypt_hash(password, BCRYPT_COST, "Auth_OnPasswordHashed", "dd", playerid, gPlayerSession[playerid]);
     else
         bcrypt_check(password, gPlayerPasswordHash[playerid], "Auth_OnPasswordChecked", "dd", playerid, gPlayerSession[playerid]);
+    return 1;
+}
+
+stock Auth_OnPlayerClickMenu(playerid, PlayerText:playertextid)
+{
+    if (gPlayerMenuMode[playerid] == MENU_MODE_NONE) return 0;
+
+    if (playertextid == gPlayerMenuTD[playerid][MENU_BUTTON_1])
+    {
+        CancelSelectTextDraw(playerid);
+        if (gPlayerMenuMode[playerid] == MENU_MODE_REGISTER)
+        {
+            ShowPlayerDialog(playerid, DIALOG_REGISTER, DIALOG_STYLE_PASSWORD,
+                "Legacy RP | Создание аккаунта", "Придумайте пароль (6-64 символа):",
+                "Создать", "Выход");
+            return 1;
+        }
+        if (gPlayerMenuMode[playerid] == MENU_MODE_LOGIN)
+        {
+            ShowPlayerDialog(playerid, DIALOG_LOGIN, DIALOG_STYLE_PASSWORD,
+                "Legacy RP | Вход в аккаунт", "Введите пароль от вашего аккаунта:",
+                "Войти", "Выход");
+            return 1;
+        }
+        if (gPlayerMenuMode[playerid] == MENU_MODE_SPAWN)
+        {
+            Auth_SpawnPlayerAt(playerid, 0);
+            return 1;
+        }
+    }
+
+    if (gPlayerMenuMode[playerid] == MENU_MODE_SPAWN)
+    {
+        if (playertextid == gPlayerMenuTD[playerid][MENU_BUTTON_2])
+        {
+            CancelSelectTextDraw(playerid);
+            Auth_SpawnPlayerAt(playerid, 1);
+            return 1;
+        }
+        if (playertextid == gPlayerMenuTD[playerid][MENU_BUTTON_3])
+        {
+            CancelSelectTextDraw(playerid);
+            Auth_SpawnPlayerAt(playerid, 2);
+            return 1;
+        }
+        if (playertextid == gPlayerMenuTD[playerid][MENU_BUTTON_4])
+        {
+            CancelSelectTextDraw(playerid);
+            Auth_SpawnPlayerAt(playerid, 3);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+stock Auth_SpawnPlayerAt(playerid, location)
+{
+    new Float:x, Float:y, Float:z, Float:a;
+    switch (location)
+    {
+        case 0:
+        {
+            x = gPlayerSavedX[playerid];
+            y = gPlayerSavedY[playerid];
+            z = gPlayerSavedZ[playerid];
+            a = gPlayerSavedA[playerid];
+        }
+        case 1:
+        {
+            x = LEGACY_SPAWN_X;
+            y = LEGACY_SPAWN_Y;
+            z = LEGACY_SPAWN_Z;
+            a = LEGACY_SPAWN_A;
+        }
+        case 2:
+        {
+            x = LEGACY_SPAWN_SF_X;
+            y = LEGACY_SPAWN_SF_Y;
+            z = LEGACY_SPAWN_SF_Z;
+            a = LEGACY_SPAWN_SF_A;
+        }
+        case 3:
+        {
+            x = LEGACY_SPAWN_LV_X;
+            y = LEGACY_SPAWN_LV_Y;
+            z = LEGACY_SPAWN_LV_Z;
+            a = LEGACY_SPAWN_LV_A;
+        }
+    }
+
+    HidePlayerMenuUI(playerid);
+    SetSpawnInfo(playerid, NO_TEAM, LEGACY_START_SKIN, x, y, z, a, 0, 0, 0, 0, 0, 0);
+    TogglePlayerSpectating(playerid, false);
+    SpawnPlayer(playerid);
+    UpdatePlayerHud(playerid);
+    SendClientMessage(playerid, COLOR_GREEN, "Вы успешно вошли. Добро пожаловать на Legacy RP!");
     return 1;
 }
 
@@ -109,7 +226,7 @@ public Auth_OnAccountCreated(playerid, sessionid)
         return 1;
     }
     gPlayerAccountId[playerid] = cache_insert_id();
-    SendClientMessage(playerid, COLOR_GREEN, "Аккаунт создан. Загружаем персонажа...");
+    SendClientMessage(playerid, COLOR_GREEN, "Аккаунт создан. Создаём персонажа...");
     Auth_LoadCharacter(playerid);
     return 1;
 }
@@ -120,9 +237,7 @@ public Auth_OnPasswordChecked(playerid, sessionid)
     if (!bcrypt_is_equal())
     {
         SendClientMessage(playerid, COLOR_RED, "Неверный пароль.");
-        ShowPlayerDialog(playerid, DIALOG_LOGIN, DIALOG_STYLE_PASSWORD,
-            "{D71920}Legacy RP | Авторизация", "Неверный пароль. Попробуйте ещё раз:",
-            "Войти", "Выход");
+        Auth_ShowLoginMenu(playerid);
         return 1;
     }
 
@@ -167,12 +282,11 @@ public Auth_OnCharacterLoaded(playerid, sessionid)
     cache_get_value_name_int(0, "deaths", deaths);
     gPlayerDeaths[playerid] = deaths;
 
-    new Float:x, Float:y, Float:z, Float:a;
-    cache_get_value_name_float(0, "x", x);
-    cache_get_value_name_float(0, "y", y);
-    cache_get_value_name_float(0, "z", z);
-    cache_get_value_name_float(0, "angle", a);
-    Auth_FinishLogin(playerid, money, skin, x, y, z, a);
+    cache_get_value_name_float(0, "x", gPlayerSavedX[playerid]);
+    cache_get_value_name_float(0, "y", gPlayerSavedY[playerid]);
+    cache_get_value_name_float(0, "z", gPlayerSavedZ[playerid]);
+    cache_get_value_name_float(0, "angle", gPlayerSavedA[playerid]);
+    Auth_FinishLogin(playerid, money, skin);
     return 1;
 }
 
@@ -180,20 +294,20 @@ public Auth_OnCharacterCreated(playerid, sessionid)
 {
     if (!Auth_IsSessionValid(playerid, sessionid)) return 1;
     gPlayerCharacterId[playerid] = cache_insert_id();
-    Auth_FinishLogin(playerid, LEGACY_START_MONEY, LEGACY_START_SKIN,
-        LEGACY_SPAWN_X, LEGACY_SPAWN_Y, LEGACY_SPAWN_Z, LEGACY_SPAWN_A);
+    gPlayerSavedX[playerid] = LEGACY_SPAWN_X;
+    gPlayerSavedY[playerid] = LEGACY_SPAWN_Y;
+    gPlayerSavedZ[playerid] = LEGACY_SPAWN_Z;
+    gPlayerSavedA[playerid] = LEGACY_SPAWN_A;
+    Auth_FinishLogin(playerid, LEGACY_START_MONEY, LEGACY_START_SKIN);
     return 1;
 }
 
-stock Auth_FinishLogin(playerid, money, skin, Float:x, Float:y, Float:z, Float:a)
+stock Auth_FinishLogin(playerid, money, skin)
 {
     gPlayerLoggedIn[playerid] = 1;
     ResetPlayerMoney(playerid);
     GivePlayerMoney(playerid, money);
-    SetSpawnInfo(playerid, NO_TEAM, skin, x, y, z, a, 0, 0, 0, 0, 0, 0);
-    TogglePlayerSpectating(playerid, false);
-    SpawnPlayer(playerid);
-    UpdatePlayerHud(playerid);
-    SendClientMessage(playerid, COLOR_GREEN, "Авторизация успешна. Приятной игры на Legacy RP!");
+    SetPlayerSkin(playerid, skin);
+    Auth_ShowSpawnMenu(playerid);
     return 1;
 }

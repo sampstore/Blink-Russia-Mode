@@ -1,3 +1,5 @@
+#pragma codepage "1251"
+
 #include <a_samp>
 #include <a_mysql>
 #include <sscanf2>
@@ -5,7 +7,7 @@
 #include <streamer>
 #include <Pawn.CMD>
 
-#define LEGACY_VERSION "0.2.2"
+#define LEGACY_VERSION "0.2.3"
 #define LEGACY_CHAT_DISTANCE (25.0)
 
 #include "legacy/config.inc"
@@ -27,7 +29,7 @@ public OnGameModeInit()
     SetWeather(10);
     UsePlayerPedAnims();
 
-    AddPlayerClass(0, LEGACY_SPAWN_X, LEGACY_SPAWN_Y, LEGACY_SPAWN_Z, 0.0,
+    AddPlayerClass(0, LEGACY_SPAWN_X, LEGACY_SPAWN_Y, LEGACY_SPAWN_Z, LEGACY_SPAWN_A,
         0, 0, 0, 0, 0, 0);
 
     CreateLegacyHud();
@@ -62,7 +64,6 @@ public OnPlayerConnect(playerid)
     TogglePlayerSpectating(playerid, true);
     CreatePlayerHud(playerid);
 
-    SendClientMessage(playerid, COLOR_WHITE, "Добро пожаловать на {D71920}Legacy RP{FFFFFF}.");
     Auth_CheckAccount(playerid);
     return 1;
 }
@@ -106,6 +107,11 @@ public OnPlayerText(playerid, text[])
     format(message, sizeof(message), "%s говорит: %s", name, text);
     SendLocalMessage(playerid, message, COLOR_CHAT, LEGACY_CHAT_DISTANCE);
     return 0;
+}
+
+public OnPlayerClickPlayerTextDraw(playerid, PlayerText:playertextid)
+{
+    return Auth_OnPlayerClickMenu(playerid, playertextid);
 }
 
 public OnDialogResponse(playerid, dialogid, response, listitem, inputtext[])

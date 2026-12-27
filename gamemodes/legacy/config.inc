@@ -36,10 +36,12 @@
 #define DIALOG_HELP              (2103)
 #define BCRYPT_COST              (12)
 
-#define MENU_MODE_NONE       (0)
-#define MENU_MODE_REGISTER   (1)
-#define MENU_MODE_LOGIN      (2)
-#define MENU_MODE_SPAWN      (3)
+#define MENU_MODE_NONE              (0)
+#define MENU_MODE_REGISTER          (1)
+#define MENU_MODE_LOGIN             (2)
+#define MENU_MODE_SPAWN             (3)
+#define MENU_MODE_CHECKING          (4)
+#define MENU_MODE_DATABASE_ERROR    (5)
 
 // Configure these values for your own MariaDB/MySQL server.
 // Do not commit real production credentials to a public repository.

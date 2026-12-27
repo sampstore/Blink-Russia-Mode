@@ -5,7 +5,7 @@
 #include <streamer>
 #include <Pawn.CMD>
 
-#define LEGACY_VERSION "0.2.3"
+#define LEGACY_VERSION "0.3.0"
 #define LEGACY_CHAT_DISTANCE (25.0)
 
 #include "legacy/config.inc"
@@ -62,6 +62,8 @@ public OnPlayerConnect(playerid)
     TogglePlayerSpectating(playerid, true);
     CreatePlayerHud(playerid);
 
+    // Give immediate feedback while the account lookup runs asynchronously.
+    Auth_ShowCheckingMenu(playerid);
     Auth_CheckAccount(playerid);
     return 1;
 }

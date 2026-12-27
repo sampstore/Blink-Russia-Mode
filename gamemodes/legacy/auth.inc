@@ -15,6 +15,26 @@ stock Auth_IsSessionValid(playerid, sessionid)
     return IsPlayerConnected(playerid) && gPlayerSession[playerid] == sessionid;
 }
 
+stock Auth_ShowCheckingMenu(playerid)
+{
+    ShowPlayerMenuUI(playerid, MENU_MODE_CHECKING,
+        "LEGACY RP | \207\206\196\202\203\222\215\197\205\200\197",
+        "\207\240\238\226\229\240\255\229\236 \224\234\234\224\243\237\242 \232 \231\224\227\240\243\230\224\229\236 \228\224\237\237\251\229.\n\221\242\238 \231\224\233\236\184\242 \237\229\241\234\238\235\252\234\238 \241\229\234\243\237\228.",
+        "", "", "", "",
+        "LEGACY RP | ACCOUNT SERVICE");
+    return 1;
+}
+
+stock Auth_ShowDatabaseErrorMenu(playerid)
+{
+    ShowPlayerMenuUI(playerid, MENU_MODE_DATABASE_ERROR,
+        "LEGACY RP | \193\192\199\192 \196\192\205\205\219\213",
+        "\205\229 \243\228\224\235\238\241\252 \241\226\255\231\224\242\252\241\255 \241 \225\224\231\238\233 \228\224\237\237\251\245.\n\207\240\238\226\229\240\252\242\229 \239\238\228\234\235\254\247\229\237\232\229 \232 \237\224\241\242\240\238\233\234\232 \241\229\240\226\229\240\224.",
+        "\207\206\194\210\206\208\200\210\220 \207\206\196\202\203\222\215\197\205\200\197", "", "", "",
+        "DATABASE CONNECTION ERROR");
+    return 1;
+}
+
 stock Auth_ShowRegisterMenu(playerid)
 {
     ShowPlayerMenuUI(playerid, MENU_MODE_REGISTER,
@@ -47,10 +67,9 @@ stock Auth_ShowSpawnMenu(playerid)
 
 stock Auth_CheckAccount(playerid)
 {
-    if (g_SQL == MYSQL_INVALID_HANDLE)
+    if (g_SQL == MYSQL_INVALID_HANDLE && !Database_Connect())
     {
-        SendClientMessage(playerid, COLOR_RED, "\206\248\232\225\234\224 \239\238\228\234\235\254\247\229\237\232\255 \234 \225\224\231\229 \228\224\237\237\251\245. \207\238\239\240\238\225\243\233\242\229 \239\238\231\230\229.");
-        Kick(playerid);
+        Auth_ShowDatabaseErrorMenu(playerid);
         return 0;
     }
 
@@ -65,6 +84,12 @@ stock Auth_CheckAccount(playerid)
 public Auth_OnAccountCheck(playerid, sessionid)
 {
     if (!Auth_IsSessionValid(playerid, sessionid)) return 1;
+
+    if (g_SQL == MYSQL_INVALID_HANDLE || mysql_errno(g_SQL) != 0)
+    {
+        Auth_ShowDatabaseErrorMenu(playerid);
+        return 1;
+    }
 
     if (cache_num_rows() == 0)
     {
@@ -109,6 +134,19 @@ stock Auth_OnDialogResponse(playerid, dialogid, response, const inputtext[])
 stock Auth_OnPlayerClickMenu(playerid, PlayerText:playertextid)
 {
     if (gPlayerMenuMode[playerid] == MENU_MODE_NONE) return 0;
+
+    if (gPlayerMenuMode[playerid] == MENU_MODE_DATABASE_ERROR
+        && playertextid == gPlayerMenuTD[playerid][MENU_BUTTON_1])
+    {
+        Auth_ShowCheckingMenu(playerid);
+        if (!Database_Connect())
+        {
+            Auth_ShowDatabaseErrorMenu(playerid);
+            return 1;
+        }
+        Auth_CheckAccount(playerid);
+        return 1;
+    }
 
     if (playertextid == gPlayerMenuTD[playerid][MENU_BUTTON_1])
     {
@@ -195,6 +233,7 @@ stock Auth_SpawnPlayerAt(playerid, location)
 
     HidePlayerMenuUI(playerid);
     SetSpawnInfo(playerid, NO_TEAM, gPlayerSkin[playerid], x, y, z, a, 0, 0, 0, 0, 0, 0);
+    gPlayerLoggedIn[playerid] = 1;
     TogglePlayerSpectating(playerid, false);
     SpawnPlayer(playerid);
     UpdatePlayerHud(playerid);
@@ -221,8 +260,7 @@ public Auth_OnAccountCreated(playerid, sessionid)
     if (!Auth_IsSessionValid(playerid, sessionid)) return 1;
     if (cache_insert_id() <= 0)
     {
-        SendClientMessage(playerid, COLOR_RED, "\205\229 \243\228\224\235\238\241\252 \241\238\231\228\224\242\252 \224\234\234\224\243\237\242. \194\238\231\236\238\230\237\238, \242\224\234\238\233 \237\232\234 \243\230\229 \231\224\240\229\227\232\241\242\240\232\240\238\226\224\237.");
-        Kick(playerid);
+        Auth_ShowDatabaseErrorMenu(playerid);
         return 1;
     }
     gPlayerAccountId[playerid] = cache_insert_id();
@@ -263,6 +301,12 @@ public Auth_OnCharacterLoaded(playerid, sessionid)
 {
     if (!Auth_IsSessionValid(playerid, sessionid)) return 1;
 
+    if (g_SQL == MYSQL_INVALID_HANDLE || mysql_errno(g_SQL) != 0)
+    {
+        Auth_ShowDatabaseErrorMenu(playerid);
+        return 1;
+    }
+
     if (cache_num_rows() == 0)
     {
         new query[256];
@@ -294,6 +338,11 @@ public Auth_OnCharacterCreated(playerid, sessionid)
 {
     if (!Auth_IsSessionValid(playerid, sessionid)) return 1;
     gPlayerCharacterId[playerid] = cache_insert_id();
+    if (gPlayerCharacterId[playerid] <= 0)
+    {
+        Auth_ShowDatabaseErrorMenu(playerid);
+        return 1;
+    }
     gPlayerSavedX[playerid] = LEGACY_SPAWN_X;
     gPlayerSavedY[playerid] = LEGACY_SPAWN_Y;
     gPlayerSavedZ[playerid] = LEGACY_SPAWN_Z;
@@ -304,7 +353,7 @@ public Auth_OnCharacterCreated(playerid, sessionid)
 
 stock Auth_FinishLogin(playerid, money, skin)
 {
-    gPlayerLoggedIn[playerid] = 1;
+    // Gameplay is unlocked only after the player selects a spawn location.
     gPlayerSkin[playerid] = skin;
     ResetPlayerMoney(playerid);
     GivePlayerMoney(playerid, money);

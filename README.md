@@ -35,6 +35,16 @@ Install compiler includes in `pawno/include`: `a_mysql.inc`, `sscanf2.inc`, `bcr
 6. Compile `gamemodes/legacy.pwn` using the SA-MP 0.3.7 Pawn compiler.
 7. Start the server and check `server_log.txt`.
 
+## Authentication and UI
+
+On connection, the player is placed in spectator mode and immediately sees a connection-state panel while the account lookup runs. The panel then changes to registration or login. Database failures are shown in-game with a retry action rather than an immediate kick. After authentication, the player must select a spawn location; gameplay commands, local chat and the HUD remain locked until that selection is complete.
+
+The registration, login and spawn panels share one TextDraw layout. Password entry still uses the protected SA-MP password dialog because TextDraws cannot receive keyboard text input.
+
+## Verification status
+
+This branch is source-updated but has not been compiled or runtime-tested in this environment. Compile using the target Pawn compiler and test on the target Linux server before public deployment.
+
 ## Security and status
 
 - Passwords are stored as bcrypt hashes (cost 12).

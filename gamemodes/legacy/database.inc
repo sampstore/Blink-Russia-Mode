@@ -7,20 +7,37 @@ new MySQL:g_SQL = MYSQL_INVALID_HANDLE;
 
 stock Database_Connect()
 {
-    g_SQL = mysql_connect(MYSQL_HOST, MYSQL_USER, MYSQL_PASSWORD, MYSQL_DATABASE);
-    if (g_SQL == MYSQL_INVALID_HANDLE || mysql_errno(g_SQL) != 0)
+    if (g_SQL != MYSQL_INVALID_HANDLE)
     {
-        print("[LegacyRP] ERROR: MySQL connection failed. Check database settings.");
+        mysql_close(g_SQL);
+        g_SQL = MYSQL_INVALID_HANDLE;
+    }
+
+    g_SQL = mysql_connect(MYSQL_HOST, MYSQL_USER, MYSQL_PASSWORD, MYSQL_DATABASE);
+    if (g_SQL == MYSQL_INVALID_HANDLE)
+    {
+        print("[LegacyRP] ERROR: MySQL connection failed. Check config.inc and database privileges.");
         return 0;
     }
-    print("[LegacyRP] MySQL connection established.");
+
+    new error = mysql_errno(g_SQL);
+    if (error != 0)
+    {
+        printf("[LegacyRP] ERROR: MySQL connection returned error %d.", error);
+        mysql_close(g_SQL);
+        g_SQL = MYSQL_INVALID_HANDLE;
+        return 0;
+    }
+
     mysql_set_charset("utf8mb4", g_SQL);
+    print("[LegacyRP] MySQL connection established.");
     return 1;
 }
 
 stock SavePlayerCharacter(playerid)
 {
-    if (g_SQL == MYSQL_INVALID_HANDLE || !gPlayerLoggedIn[playerid] || gPlayerAccountId[playerid] <= 0)
+    if (g_SQL == MYSQL_INVALID_HANDLE || !IsPlayerConnected(playerid)
+        || !gPlayerLoggedIn[playerid] || gPlayerAccountId[playerid] <= 0)
         return 0;
 
     new query[512];

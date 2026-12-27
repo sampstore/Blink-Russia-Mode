@@ -16,16 +16,21 @@ stock Legacy_IsCommandPlayerReady(playerid)
 {
     if (!gPlayerLoggedIn[playerid])
     {
-        ShowPlayerDialog(playerid, DIALOG_LOGIN, DIALOG_STYLE_PASSWORD,
-            "{D71920}Legacy RP | \192\226\242\238\240\232\231\224\246\232\255",
-            "\196\235\255 \232\241\239\238\235\252\231\238\226\224\237\232\255 \234\238\236\224\237\228 \241\237\224\247\224\235\224 \226\238\233\228\232\242\229 \226 \224\234\234\224\243\237\242:",
-            "\194\238\233\242\232", "\194\251\245\238\228");
+        if (gPlayerMenuMode[playerid] == MENU_MODE_NONE)
+            Auth_ShowCheckingMenu(playerid);
         return 0;
     }
     return 1;
 }
 
 cmd:help(playerid, params[])
+{
+    #pragma unused params
+    if (!Legacy_IsCommandPlayerReady(playerid)) return 1;
+    return Legacy_ShowHelpDialog(playerid);
+}
+
+cmd:mm(playerid, params[])
 {
     #pragma unused params
     if (!Legacy_IsCommandPlayerReady(playerid)) return 1;
@@ -51,7 +56,7 @@ cmd:spawn(playerid, params[])
 {
     #pragma unused params
     if (!Legacy_IsCommandPlayerReady(playerid)) return 1;
-    SpawnPlayer(playerid);
+    Auth_ShowSpawnMenu(playerid);
     return 1;
 }
 
@@ -111,11 +116,13 @@ cmd:b(playerid, params[])
 public OnPlayerCommandPerformed(playerid, cmd[], params[], result, flags)
 {
     #pragma unused cmd, params, flags
+    if (!gPlayerLoggedIn[playerid]) return 0;
+
     if (result == -1)
     {
         ShowPlayerDialog(playerid, DIALOG_UNKNOWN_COMMAND, DIALOG_STYLE_MSGBOX,
             "{D71920}Legacy RP | \202\238\236\224\237\228\224 \237\229 \237\224\233\228\229\237\224",
-            "\210\224\234\238\233 \234\238\236\224\237\228\251 \237\229 \241\243\249\229\241\242\226\243\229\242.\n\n\206\242\234\240\238\233\242\229 \241\239\240\224\226\238\247\237\232\234, \247\242\238\225\251 \239\238\241\236\238\242\240\229\242\252 \228\238\241\242\243\239\237\251\229 \234\238\236\224\237\228\251.",
+            "\210\224\234\238\233 \234\238\236\224\237\228\251 \237\229 \241\243\249\229\241\242\226\243\229\242.\032\207\238\241\236\238\242\240\232\032/mm>2",
             "\209\239\232\241\238\234 \234\238\236\224\237\228", "\199\224\234\240\251\242\252");
         return 0;
     }

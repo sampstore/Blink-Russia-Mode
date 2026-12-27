@@ -1,0 +1,9 @@
+; Copy this file to mysql.ini and set your database credentials.
+; The gamemode reads mysql.ini from the server's scriptfiles/ directory.
+; Keep mysql.ini private and never commit it.
+
+host=YOUR_MYSQL_HOST
+user=YOUR_MYSQL_USERNAME
+password=YOUR_MYSQL_PASSWORD
+database=YOUR_DATABASE_NAME
+port=3306

@@ -83,7 +83,7 @@ stock Auth_CheckAccount(playerid)
     new name[MAX_PLAYER_NAME + 1], query[160];
     GetPlayerName(playerid, name, sizeof(name));
     mysql_format(g_SQL, query, sizeof(query),
-        "SELECT id, password_hash FROM accounts WHERE username='%e' LIMIT 1", name);
+        "SELECT id, password_hash, admin_level FROM accounts WHERE username='%e' LIMIT 1", name);
     mysql_tquery(g_SQL, query, "Auth_OnAccountCheck", "dd", playerid, gPlayerSession[playerid]);
     return 1;
 }
@@ -105,6 +105,7 @@ public Auth_OnAccountCheck(playerid, sessionid)
     }
 
     cache_get_value_name_int(0, "id", gPlayerAccountId[playerid]);
+    cache_get_value_name_int(0, "admin_level", gPlayerAdmin[playerid]);
     cache_get_value_name(0, "password_hash", gPlayerPasswordHash[playerid], BCRYPT_HASH_LENGTH);
     Auth_ShowLoginMenu(playerid);
     return 1;
@@ -301,7 +302,7 @@ stock Auth_LoadCharacter(playerid)
 {
     new query[192];
     mysql_format(g_SQL, query, sizeof(query),
-        "SELECT id, level, money, skin, deaths, x, y, z, angle FROM characters WHERE account_id=%d LIMIT 1",
+        "SELECT id, level, money, bank_money, skin, deaths, job, job_rank, job_xp, x, y, z, angle FROM characters WHERE account_id=%d LIMIT 1",
         gPlayerAccountId[playerid]);
     mysql_tquery(g_SQL, query, "Auth_OnCharacterLoaded", "dd", playerid, gPlayerSession[playerid]);
     return 1;
@@ -321,8 +322,8 @@ public Auth_OnCharacterLoaded(playerid, sessionid)
     {
         new query[256];
         mysql_format(g_SQL, query, sizeof(query),
-            "INSERT INTO characters (account_id, level, money, skin, x, y, z, angle) VALUES (%d, 1, %d, %d, %f, %f, %f, %f)",
-            gPlayerAccountId[playerid], LEGACY_START_MONEY, LEGACY_START_SKIN,
+            "INSERT INTO characters (account_id, level, money, bank_money, skin, job, job_rank, job_xp, x, y, z, angle) VALUES (%d, 1, %d, %d, %d, 0, 1, 0, %f, %f, %f, %f)",
+            gPlayerAccountId[playerid], LEGACY_START_MONEY, LEGACY_START_BANK_MONEY, LEGACY_START_SKIN,
             LEGACY_SPAWN_X, LEGACY_SPAWN_Y, LEGACY_SPAWN_Z, LEGACY_SPAWN_A);
         mysql_tquery(g_SQL, query, "Auth_OnCharacterCreated", "dd", playerid, sessionid);
         return 1;
@@ -332,8 +333,12 @@ public Auth_OnCharacterLoaded(playerid, sessionid)
     cache_get_value_name_int(0, "level", gPlayerLevel[playerid]);
     new money, skin, deaths;
     cache_get_value_name_int(0, "money", money);
+    cache_get_value_name_int(0, "bank_money", gPlayerBankMoney[playerid]);
     cache_get_value_name_int(0, "skin", skin);
     cache_get_value_name_int(0, "deaths", deaths);
+    cache_get_value_name_int(0, "job", gPlayerJob[playerid]);
+    cache_get_value_name_int(0, "job_rank", gPlayerJobRank[playerid]);
+    cache_get_value_name_int(0, "job_xp", gPlayerJobXP[playerid]);
     gPlayerDeaths[playerid] = deaths;
 
     cache_get_value_name_float(0, "x", gPlayerSavedX[playerid]);
@@ -353,6 +358,10 @@ public Auth_OnCharacterCreated(playerid, sessionid)
         Auth_ShowDatabaseErrorMenu(playerid);
         return 1;
     }
+    gPlayerBankMoney[playerid] = LEGACY_START_BANK_MONEY;
+    gPlayerJob[playerid] = JOB_NONE;
+    gPlayerJobRank[playerid] = 1;
+    gPlayerJobXP[playerid] = 0;
     gPlayerSavedX[playerid] = LEGACY_SPAWN_X;
     gPlayerSavedY[playerid] = LEGACY_SPAWN_Y;
     gPlayerSavedZ[playerid] = LEGACY_SPAWN_Z;

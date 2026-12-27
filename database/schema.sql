@@ -1,6 +1,5 @@
-CREATE DATABASE IF NOT EXISTS legacy_rp
-    CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE legacy_rp;
+-- Select the target database in phpMyAdmin before importing this file.
+-- Create the database through the hosting panel if the account lacks CREATE DATABASE privilege.
 
 CREATE TABLE IF NOT EXISTS accounts (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,

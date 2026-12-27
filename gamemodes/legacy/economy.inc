@@ -5,6 +5,8 @@
 
 new gEconomyPaydayTimer = -1;
 
+forward Economy_PaydayTick();
+
 stock Economy_ShowBalance(playerid)
 {
     new text[192];

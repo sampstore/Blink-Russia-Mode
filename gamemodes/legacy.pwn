@@ -5,7 +5,7 @@
 #include <streamer>
 #include <Pawn.CMD>
 
-#define LEGACY_VERSION "0.4.0"
+#define LEGACY_VERSION "0.4.1"
 #define LEGACY_CHAT_DISTANCE (25.0)
 
 #include "legacy/config.inc"

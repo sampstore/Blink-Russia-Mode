@@ -18,30 +18,30 @@ stock Auth_IsSessionValid(playerid, sessionid)
 stock Auth_ShowRegisterMenu(playerid)
 {
     ShowPlayerMenuUI(playerid, MENU_MODE_REGISTER,
-        "LEGACY RP | РЕГИСТРАЦИЯ",
-        "Аккаунт с таким ником не найден.\nСоздайте пароль длиной от 6 до 64 символов.",
-        "СОЗДАТЬ АККАУНТ", "", "", "",
-        "Нажмите кнопку, чтобы ввести пароль.");
+        "LEGACY RP | \208\197\195\200\209\210\208\192\214\200\223",
+        "\192\234\234\224\243\237\242 \241 \242\224\234\232\236 \237\232\234\238\236 \237\229 \237\224\233\228\229\237.\n\209\238\231\228\224\233\242\229 \239\224\240\238\235\252 \228\235\232\237\238\233 \238\242 6 \228\238 64 \241\232\236\226\238\235\238\226.",
+        "\209\206\199\196\192\210\220 \192\202\202\192\211\205\210", "", "", "",
+        "\205\224\230\236\232\242\229 \234\237\238\239\234\243, \247\242\238\225\251 \226\226\229\241\242\232 \239\224\240\238\235\252.");
     return 1;
 }
 
 stock Auth_ShowLoginMenu(playerid)
 {
     ShowPlayerMenuUI(playerid, MENU_MODE_LOGIN,
-        "LEGACY RP | АВТОРИЗАЦИЯ",
-        "Введите пароль от вашего аккаунта,\nчтобы продолжить игру.",
-        "ВОЙТИ В АККАУНТ", "", "", "",
-        "Пароль вводится в отдельном защищённом поле.");
+        "LEGACY RP | \192\194\210\206\208\200\199\192\214\200\223",
+        "\194\226\229\228\232\242\229 \239\224\240\238\235\252 \238\242 \226\224\248\229\227\238 \224\234\234\224\243\237\242\224,\n\247\242\238\225\251 \239\240\238\228\238\235\230\232\242\252 \232\227\240\243.",
+        "\194\206\201\210\200 \194 \192\202\202\192\211\205\210", "", "", "",
+        "\207\224\240\238\235\252 \226\226\238\228\232\242\241\255 \226 \238\242\228\229\235\252\237\238\236 \231\224\249\232\249\184\237\237\238\236 \239\238\235\229.");
     return 1;
 }
 
 stock Auth_ShowSpawnMenu(playerid)
 {
     ShowPlayerMenuUI(playerid, MENU_MODE_SPAWN,
-        "LEGACY RP | ВЫБОР МЕСТА ПОЯВЛЕНИЯ",
-        "Выберите, где ваш персонаж начнёт игру.",
-        "ПОСЛЕДНЕЕ МЕСТО", "ЛОС-САНТОС", "САН-ФИЕРРО", "ЛАС-ВЕНТУРАС",
-        "Выбор места появления доступен только после входа.");
+        "LEGACY RP | \194\219\193\206\208 \204\197\209\210\192 \207\206\223\194\203\197\205\200\223",
+        "\194\251\225\229\240\232\242\229, \227\228\229 \226\224\248 \239\229\240\241\238\237\224\230 \237\224\247\237\184\242 \232\227\240\243.",
+        "\207\206\209\203\197\196\205\197\197 \204\197\209\210\206", "\203\206\209-\209\192\205\210\206\209", "\209\192\205-\212\200\197\208\208\206", "\203\192\209-\194\197\205\210\211\208\192\209",
+        "\194\251\225\238\240 \236\229\241\242\224 \239\238\255\226\235\229\237\232\255 \228\238\241\242\243\239\229\237 \242\238\235\252\234\238 \239\238\241\235\229 \226\245\238\228\224.");
     return 1;
 }
 
@@ -49,7 +49,7 @@ stock Auth_CheckAccount(playerid)
 {
     if (g_SQL == MYSQL_INVALID_HANDLE)
     {
-        SendClientMessage(playerid, COLOR_RED, "Ошибка подключения к базе данных. Попробуйте позже.");
+        SendClientMessage(playerid, COLOR_RED, "\206\248\232\225\234\224 \239\238\228\234\235\254\247\229\237\232\255 \234 \225\224\231\229 \228\224\237\237\251\245. \207\238\239\240\238\225\243\233\242\229 \239\238\231\230\229.");
         Kick(playerid);
         return 0;
     }
@@ -90,7 +90,7 @@ stock Auth_OnDialogResponse(playerid, dialogid, response, const inputtext[])
     new length = strlen(inputtext);
     if (length < LEGACY_MIN_PASSWORD || length > LEGACY_MAX_PASSWORD)
     {
-        SendClientMessage(playerid, COLOR_RED, "Пароль должен содержать от 6 до 64 символов.");
+        SendClientMessage(playerid, COLOR_RED, "\207\224\240\238\235\252 \228\238\235\230\229\237 \241\238\228\229\240\230\224\242\252 \238\242 6 \228\238 64 \241\232\236\226\238\235\238\226.");
         if (dialogid == DIALOG_REGISTER) Auth_ShowRegisterMenu(playerid);
         else Auth_ShowLoginMenu(playerid);
         return 1;
@@ -116,15 +116,15 @@ stock Auth_OnPlayerClickMenu(playerid, PlayerText:playertextid)
         if (gPlayerMenuMode[playerid] == MENU_MODE_REGISTER)
         {
             ShowPlayerDialog(playerid, DIALOG_REGISTER, DIALOG_STYLE_PASSWORD,
-                "Legacy RP | Создание аккаунта", "Придумайте пароль (6-64 символа):",
-                "Создать", "Выход");
+                "Legacy RP | \209\238\231\228\224\237\232\229 \224\234\234\224\243\237\242\224", "\207\240\232\228\243\236\224\233\242\229 \239\224\240\238\235\252 (6-64 \241\232\236\226\238\235\224):",
+                "\209\238\231\228\224\242\252", "\194\251\245\238\228");
             return 1;
         }
         if (gPlayerMenuMode[playerid] == MENU_MODE_LOGIN)
         {
             ShowPlayerDialog(playerid, DIALOG_LOGIN, DIALOG_STYLE_PASSWORD,
-                "Legacy RP | Вход в аккаунт", "Введите пароль от вашего аккаунта:",
-                "Войти", "Выход");
+                "Legacy RP | \194\245\238\228 \226 \224\234\234\224\243\237\242", "\194\226\229\228\232\242\229 \239\224\240\238\235\252 \238\242 \226\224\248\229\227\238 \224\234\234\224\243\237\242\224:",
+                "\194\238\233\242\232", "\194\251\245\238\228");
             return 1;
         }
         if (gPlayerMenuMode[playerid] == MENU_MODE_SPAWN)
@@ -194,11 +194,11 @@ stock Auth_SpawnPlayerAt(playerid, location)
     }
 
     HidePlayerMenuUI(playerid);
-    SetSpawnInfo(playerid, NO_TEAM, LEGACY_START_SKIN, x, y, z, a, 0, 0, 0, 0, 0, 0);
+    SetSpawnInfo(playerid, NO_TEAM, gPlayerSkin[playerid], x, y, z, a, 0, 0, 0, 0, 0, 0);
     TogglePlayerSpectating(playerid, false);
     SpawnPlayer(playerid);
     UpdatePlayerHud(playerid);
-    SendClientMessage(playerid, COLOR_GREEN, "Вы успешно вошли. Добро пожаловать на Legacy RP!");
+    SendClientMessage(playerid, COLOR_GREEN, "\194\251 \243\241\239\229\248\237\238 \226\238\248\235\232. \196\238\225\240\238 \239\238\230\224\235\238\226\224\242\252 \237\224 Legacy RP!");
     return 1;
 }
 
@@ -221,12 +221,12 @@ public Auth_OnAccountCreated(playerid, sessionid)
     if (!Auth_IsSessionValid(playerid, sessionid)) return 1;
     if (cache_insert_id() <= 0)
     {
-        SendClientMessage(playerid, COLOR_RED, "Не удалось создать аккаунт. Возможно, такой ник уже зарегистрирован.");
+        SendClientMessage(playerid, COLOR_RED, "\205\229 \243\228\224\235\238\241\252 \241\238\231\228\224\242\252 \224\234\234\224\243\237\242. \194\238\231\236\238\230\237\238, \242\224\234\238\233 \237\232\234 \243\230\229 \231\224\240\229\227\232\241\242\240\232\240\238\226\224\237.");
         Kick(playerid);
         return 1;
     }
     gPlayerAccountId[playerid] = cache_insert_id();
-    SendClientMessage(playerid, COLOR_GREEN, "Аккаунт создан. Создаём персонажа...");
+    SendClientMessage(playerid, COLOR_GREEN, "\192\234\234\224\243\237\242 \241\238\231\228\224\237. \209\238\231\228\224\184\236 \239\229\240\241\238\237\224\230\224...");
     Auth_LoadCharacter(playerid);
     return 1;
 }
@@ -236,7 +236,7 @@ public Auth_OnPasswordChecked(playerid, sessionid)
     if (!Auth_IsSessionValid(playerid, sessionid)) return 1;
     if (!bcrypt_is_equal())
     {
-        SendClientMessage(playerid, COLOR_RED, "Неверный пароль.");
+        SendClientMessage(playerid, COLOR_RED, "\205\229\226\229\240\237\251\233 \239\224\240\238\235\252.");
         Auth_ShowLoginMenu(playerid);
         return 1;
     }
@@ -305,6 +305,7 @@ public Auth_OnCharacterCreated(playerid, sessionid)
 stock Auth_FinishLogin(playerid, money, skin)
 {
     gPlayerLoggedIn[playerid] = 1;
+    gPlayerSkin[playerid] = skin;
     ResetPlayerMoney(playerid);
     GivePlayerMoney(playerid, money);
     SetPlayerSkin(playerid, skin);

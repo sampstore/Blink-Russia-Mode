@@ -5,7 +5,7 @@ Clean-room SA-MP 0.3.7 R2 roleplay gamemode targeting a native Linux SA-MP serve
 ## Implemented systems
 
 - MySQL-backed registration and login with bcrypt password hashes.
-- Persistent character profile: level, cash, bank, skin, deaths, job, job rank, job experience and position.
+- Persistent character profile: level, cash, bank, skin, deaths, job, job rank, job experience and position; autosaved every five minutes and on player disconnect.
 - Spawn selection for saved location, Los Santos, San Fierro and Las Venturas.
 - Local IC chat with distance, interior and virtual-world filtering.
 - RP action chat: /me, /do, /b, /low, /s and /w.
@@ -30,8 +30,8 @@ Required plugins and includes:
 ## Installation
 
 1. Install matching Linux plugins and compiler includes.
-2. Create the database in the hosting control panel.
-3. For a fresh database, import database/schema.sql.
+2. Create the database in the hosting control panel and select it in phpMyAdmin.
+3. For a fresh database, import database/schema.sql into that selected database. The schema deliberately omits CREATE DATABASE and USE so it works with restricted hosting accounts.
 4. For an existing Legacy RP database, take a backup and run database/migrations/001_economy_jobs_admin.sql once.
 5. Set the actual database host, username, password and database name in gamemodes/legacy/config.inc.
 6. Change the RCON password in server.cfg.

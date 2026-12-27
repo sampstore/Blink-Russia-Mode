@@ -1,33 +1,33 @@
 # Legacy RP 2.0 — QA checklist
 
-Run these checks on the target SA-MP 0.3.7 R2 Linux server after compiling the gamemode.
+Run these checks using the target SA-MP 0.3.7 R2 Pawn compiler and Linux server.
 
-## Startup and database
-- [ ] All required Linux plugins load without architecture or missing-native errors.
-- [ ] The server log contains the MySQL connection success message.
-- [ ] An unavailable database produces an in-game retry panel rather than an immediate kick.
-- [ ] Retrying after correcting the database connection switches to registration or login.
+## Build and startup
+- [ ] Compile gamemodes/legacy.pwn with all required includes.
+- [ ] All required Linux .so plugins load without missing-native/architecture errors.
+- [ ] MySQL connects and database schema matches the gamemode version.
+- [ ] Server startup has no Pawn runtime errors.
 
-## Registration and login
-- [ ] A new nickname displays the registration TextDraw panel after the account lookup.
-- [ ] Clicking registration opens the protected password dialog.
-- [ ] Passwords shorter than 6 or longer than 64 characters are rejected.
-- [ ] Successful registration creates exactly one account and one character.
-- [ ] Existing nicknames display the login panel.
-- [ ] A wrong password returns the player to the login panel.
-- [ ] A correct password opens the spawn selector.
+## Authentication and character data
+- [ ] New account registers and creates one character.
+- [ ] Existing account accepts the correct password and rejects a wrong password.
+- [ ] Character loads cash, bank, skin, level, deaths, job, job rank and position.
+- [ ] Disconnect/reconnect preserves all character fields.
+- [ ] Database outage shows the retry panel and does not create duplicate accounts.
 
-## Spawn and gameplay gating
-- [ ] All four spawn choices work: last location, Los Santos, San Fierro and Las Venturas.
-- [ ] Commands and local chat remain unavailable before spawn selection.
-- [ ] The HUD appears only after the player spawns.
-- [ ] /help, /mm, /stats, /spawn, /me, /do and /b work after login.
-- [ ] Unknown commands show the command-reference dialog.
-- [ ] Local chat is restricted by distance, interior and virtual world.
+## RP gameplay
+- [ ] Local IC chat obeys distance, interior and virtual world.
+- [ ] /me, /do, /b, /low, /s and /w send to the intended range.
+- [ ] /pay requires a nearby logged-in target and sufficient cash.
+- [ ] Bank balance, deposits and withdrawals are validated against available funds.
+- [ ] Payday pays only logged-in players and persists cash.
 
-## Persistence and sessions
-- [ ] Reconnecting restores money, level, skin, deaths and saved position.
-- [ ] A stale callback from a disconnected session cannot modify a new session.
-- [ ] Gamemode restart does not produce invalid PlayerTextDraw operations.
+## Work and administration
+- [ ] Courier work can only start near the job center.
+- [ ] Checkpoint deliveries reward cash and increase job experience/rank.
+- [ ] Stopping, disconnecting or dying disables the active checkpoint.
+- [ ] Admin commands reject players below the required level.
+- [ ] Admin level changes persist to the account record.
+- [ ] /setmoney, /goto and /gethere only work for authorized admins.
 
-Compilation and runtime tests must be completed with the target Pawn compiler and Linux SA-MP server before public deployment.
+Compilation and runtime tests are required before public deployment.

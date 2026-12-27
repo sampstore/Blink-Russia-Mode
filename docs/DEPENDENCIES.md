@@ -31,6 +31,12 @@ CrashDetect is useful during development and may be removed from the production 
 - `bcrypt.inc` — supplied by bcrypt-samp.
 - `Pawn.CMD.inc` — supplied in the `src/` directory of Pawn.CMD; include it as `#include <Pawn.CMD>`.
 
+## MySQL connection settings
+
+The gamemode uses BlueG MySQL R41-4 options. The connection port is configured with `mysql_init_options()` and `mysql_set_option(option_id, SERVER_PORT, MYSQL_PORT)`; it is not a fifth numeric argument to `mysql_connect`.
+
+For Maze-Host, copy the exact host, database name, username, password and port from the server panel's **MySQL** section into `gamemodes/legacy/config.inc`. The game-server address and `127.0.0.1` are not automatically the database host. Recompile `gamemodes/legacy.pwn` after changing any included file, then upload the newly generated `.amx`.
+
 ## server.cfg
 
 Linux plugin line:

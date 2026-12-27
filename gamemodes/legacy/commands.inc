@@ -6,9 +6,9 @@
 stock Legacy_ShowHelpDialog(playerid)
 {
     ShowPlayerDialog(playerid, DIALOG_HELP, DIALOG_STYLE_MSGBOX,
-        "{D71920}Legacy RP | РЎРїСЂР°РІРєР°",
-        "{FFFFFF}РћРЎРќРћР’РќР«Р• РљРћРњРђРќР”Р«\n\n{D71920}/me [РґРµР№СЃС‚РІРёРµ] {FFFFFF}- РѕРїРёСЃР°С‚СЊ РґРµР№СЃС‚РІРёРµ РїРµСЂСЃРѕРЅР°Р¶Р°\n{D71920}/do [РѕРїРёСЃР°РЅРёРµ] {FFFFFF}- РѕРїРёСЃР°С‚СЊ СЃРёС‚СѓР°С†РёСЋ РІРѕРєСЂСѓРі\n{D71920}/b [СЃРѕРѕР±С‰РµРЅРёРµ] {FFFFFF}- OOC-С‡Р°С‚ РїРѕР±Р»РёР·РѕСЃС‚Рё\n{D71920}/stats {FFFFFF}- СЃС‚Р°С‚РёСЃС‚РёРєР° РїРµСЂСЃРѕРЅР°Р¶Р°\n{D71920}/spawn {FFFFFF}- РІРѕР·СЂРѕРґРёС‚СЊСЃСЏ\n{D71920}/help {FFFFFF}- РѕС‚РєСЂС‹С‚СЊ СЌС‚Сѓ СЃРїСЂР°РІРєСѓ\n\n{AFAFAF}РќРµРёР·РІРµСЃС‚РЅС‹Рµ РєРѕРјР°РЅРґС‹ РЅРµ РѕС‚РїСЂР°РІР»СЏСЋС‚СЃСЏ РІ РѕР±С‰РёР№ С‡Р°С‚.",
-        "Р—Р°РєСЂС‹С‚СЊ", "");
+        "{D71920}Legacy RP | Справка",
+        "{FFFFFF}ОСНОВНЫЕ КОМАНДЫ\n\n{D71920}/me [действие] {FFFFFF}- описать действие персонажа\n{D71920}/do [описание] {FFFFFF}- описать ситуацию вокруг\n{D71920}/b [сообщение] {FFFFFF}- OOC-чат поблизости\n{D71920}/stats {FFFFFF}- статистика персонажа\n{D71920}/spawn {FFFFFF}- возродиться\n{D71920}/help {FFFFFF}- открыть эту справку\n\n{AFAFAF}Неизвестные команды не отправляются в общий чат.",
+        "Закрыть", "");
     return 1;
 }
 
@@ -17,9 +17,9 @@ stock Legacy_IsCommandPlayerReady(playerid)
     if (!gPlayerLoggedIn[playerid])
     {
         ShowPlayerDialog(playerid, DIALOG_LOGIN, DIALOG_STYLE_PASSWORD,
-            "{D71920}Legacy RP | РђРІС‚РѕСЂРёР·Р°С†РёСЏ",
-            "Р”Р»СЏ РёСЃРїРѕР»СЊР·РѕРІР°РЅРёСЏ РєРѕРјР°РЅРґ СЃРЅР°С‡Р°Р»Р° РІРѕР№РґРёС‚Рµ РІ Р°РєРєР°СѓРЅС‚:",
-            "Р’РѕР№С‚Рё", "Р’С‹С…РѕРґ");
+            "{D71920}Legacy RP | Авторизация",
+            "Для использования команд сначала войдите в аккаунт:",
+            "Войти", "Выход");
         return 0;
     }
     return 1;
@@ -40,10 +40,10 @@ cmd:stats(playerid, params[])
     new message[192], name[MAX_PLAYER_NAME + 1];
     GetPlayerName(playerid, name, sizeof(name));
     format(message, sizeof(message),
-        "{FFFFFF}РРіСЂРѕРє: {D71920}%s\n{FFFFFF}ID: %d\nРЈСЂРѕРІРµРЅСЊ: %d\nР”РµРЅСЊРіРё: $%d\nРЎРјРµСЂС‚Рё: %d",
+        "{FFFFFF}Игрок: {D71920}%s\n{FFFFFF}ID: %d\nУровень: %d\nДеньги: $%d\nСмерти: %d",
         name, playerid, gPlayerLevel[playerid], GetPlayerMoney(playerid), gPlayerDeaths[playerid]);
     ShowPlayerDialog(playerid, DIALOG_HELP, DIALOG_STYLE_MSGBOX,
-        "{D71920}Legacy RP | РЎС‚Р°С‚РёСЃС‚РёРєР°", message, "Р—Р°РєСЂС‹С‚СЊ", "");
+        "{D71920}Legacy RP | Статистика", message, "Закрыть", "");
     return 1;
 }
 
@@ -61,9 +61,9 @@ cmd:me(playerid, params[])
     if (isnull(params))
     {
         ShowPlayerDialog(playerid, DIALOG_HELP, DIALOG_STYLE_MSGBOX,
-            "{D71920}Legacy RP | РСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РєРѕРјР°РЅРґС‹",
-            "Р¤РѕСЂРјР°С‚: /me [РґРµР№СЃС‚РІРёРµ РїРµСЂСЃРѕРЅР°Р¶Р°]",
-            "Р—Р°РєСЂС‹С‚СЊ", "");
+            "{D71920}Legacy RP | Использование команды",
+            "Формат: /me [действие персонажа]",
+            "Закрыть", "");
         return 1;
     }
     SendNearbyAction(playerid, params, COLOR_GREY);
@@ -76,9 +76,9 @@ cmd:do(playerid, params[])
     if (isnull(params))
     {
         ShowPlayerDialog(playerid, DIALOG_HELP, DIALOG_STYLE_MSGBOX,
-            "{D71920}Legacy RP | РСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РєРѕРјР°РЅРґС‹",
-            "Р¤РѕСЂРјР°С‚: /do [РѕРїРёСЃР°РЅРёРµ СЃРёС‚СѓР°С†РёРё]",
-            "Р—Р°РєСЂС‹С‚СЊ", "");
+            "{D71920}Legacy RP | Использование команды",
+            "Формат: /do [описание ситуации]",
+            "Закрыть", "");
         return 1;
     }
 
@@ -95,9 +95,9 @@ cmd:b(playerid, params[])
     if (isnull(params))
     {
         ShowPlayerDialog(playerid, DIALOG_HELP, DIALOG_STYLE_MSGBOX,
-            "{D71920}Legacy RP | РСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РєРѕРјР°РЅРґС‹",
-            "Р¤РѕСЂРјР°С‚: /b [СЃРѕРѕР±С‰РµРЅРёРµ]",
-            "Р—Р°РєСЂС‹С‚СЊ", "");
+            "{D71920}Legacy RP | Использование команды",
+            "Формат: /b [сообщение]",
+            "Закрыть", "");
         return 1;
     }
 
@@ -114,9 +114,9 @@ public OnPlayerCommandPerformed(playerid, cmd[], params[], result, flags)
     if (result == -1)
     {
         ShowPlayerDialog(playerid, DIALOG_UNKNOWN_COMMAND, DIALOG_STYLE_MSGBOX,
-            "{D71920}Legacy RP | РљРѕРјР°РЅРґР° РЅРµ РЅР°Р№РґРµРЅР°",
-            "РўР°РєРѕР№ РєРѕРјР°РЅРґС‹ РЅРµ СЃСѓС‰РµСЃС‚РІСѓРµС‚.\n\nРћС‚РєСЂРѕР№С‚Рµ СЃРїСЂР°РІРѕС‡РЅРёРє, С‡С‚РѕР±С‹ РїРѕСЃРјРѕС‚СЂРµС‚СЊ РґРѕСЃС‚СѓРїРЅС‹Рµ РєРѕРјР°РЅРґС‹.",
-            "РЎРїРёСЃРѕРє РєРѕРјР°РЅРґ", "Р—Р°РєСЂС‹С‚СЊ");
+            "{D71920}Legacy RP | Команда не найдена",
+            "Такой команды не существует.\n\nОткройте справочник, чтобы посмотреть доступные команды.",
+            "Список команд", "Закрыть");
         return 0;
     }
     return 1;

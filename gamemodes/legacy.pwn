@@ -1,5 +1,3 @@
-#pragma codepage "1251"
-
 #include <a_samp>
 #include <a_mysql>
 #include <sscanf2>
@@ -104,7 +102,7 @@ public OnPlayerText(playerid, text[])
     if (!gPlayerLoggedIn[playerid]) return 0;
     new name[MAX_PLAYER_NAME + 1], message[144];
     GetPlayerName(playerid, name, sizeof(name));
-    format(message, sizeof(message), "%s РіРѕРІРѕСЂРёС‚: %s", name, text);
+    format(message, sizeof(message), "%s говорит: %s", name, text);
     SendLocalMessage(playerid, message, COLOR_CHAT, LEGACY_CHAT_DISTANCE);
     return 0;
 }

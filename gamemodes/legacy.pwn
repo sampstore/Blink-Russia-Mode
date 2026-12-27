@@ -5,7 +5,7 @@
 #include <streamer>
 #include <Pawn.CMD>
 
-#define LEGACY_VERSION "0.3.0"
+#define LEGACY_VERSION "0.4.0"
 #define LEGACY_CHAT_DISTANCE (25.0)
 
 #include "legacy/config.inc"
@@ -13,6 +13,9 @@
 #include "legacy/database.inc"
 #include "legacy/ui.inc"
 #include "legacy/chat.inc"
+#include "legacy/economy.inc"
+#include "legacy/jobs.inc"
+#include "legacy/admin.inc"
 #include "legacy/auth.inc"
 #include "legacy/commands.inc"
 
@@ -26,31 +29,44 @@ public OnGameModeInit()
     SetWorldTime(12);
     SetWeather(10);
     UsePlayerPedAnims();
-
     AddPlayerClass(0, LEGACY_SPAWN_X, LEGACY_SPAWN_Y, LEGACY_SPAWN_Z, LEGACY_SPAWN_A,
         0, 0, 0, 0, 0, 0);
 
     CreateLegacyHud();
     Database_Connect();
+    gEconomyPaydayTimer = SetTimer("Economy_PaydayTick", PAYDAY_INTERVAL_MS, true);
 
     print("-----------------------------------------");
     print(" Legacy RP 2.0 | SA-MP 0.3.7 R2");
     print(" Core version: " LEGACY_VERSION);
-    print(" Command processor: Pawn.CMD");
+    print(" Systems: accounts, characters, economy, courier job, admin");
     print("-----------------------------------------");
     return 1;
 }
 
 public OnGameModeExit()
 {
+    if (gEconomyPaydayTimer != -1)
+    {
+        KillTimer(gEconomyPaydayTimer);
+        gEconomyPaydayTimer = -1;
+    }
+
     for (new playerid = 0; playerid < MAX_PLAYERS; playerid++)
     {
-        if (IsPlayerConnected(playerid) && gPlayerLoggedIn[playerid])
-            SavePlayerCharacter(playerid);
-        DestroyPlayerHud(playerid);
+        if (IsPlayerConnected(playerid))
+        {
+            if (gPlayerLoggedIn[playerid]) SavePlayerCharacter(playerid);
+            DestroyPlayerHud(playerid);
+        }
     }
+
     DestroyLegacyHud();
-    if (g_SQL != MYSQL_INVALID_HANDLE) mysql_close(g_SQL);
+    if (g_SQL != MYSQL_INVALID_HANDLE)
+    {
+        mysql_close(g_SQL);
+        g_SQL = MYSQL_INVALID_HANDLE;
+    }
     return 1;
 }
 
@@ -61,8 +77,6 @@ public OnPlayerConnect(playerid)
     ResetPlayerMoney(playerid);
     TogglePlayerSpectating(playerid, true);
     CreatePlayerHud(playerid);
-
-    // Give immediate feedback while the account lookup runs asynchronously.
     Auth_ShowCheckingMenu(playerid);
     Auth_CheckAccount(playerid);
     return 1;
@@ -72,6 +86,7 @@ public OnPlayerDisconnect(playerid, reason)
 {
     #pragma unused reason
     if (gPlayerLoggedIn[playerid]) SavePlayerCharacter(playerid);
+    DisablePlayerCheckpoint(playerid);
     gPlayerSession[playerid]++;
     DestroyPlayerHud(playerid);
     ResetPlayerData(playerid);
@@ -85,6 +100,7 @@ public OnPlayerSpawn(playerid)
         TogglePlayerSpectating(playerid, true);
         return 1;
     }
+
     SetPlayerColor(playerid, COLOR_PLAYER);
     SetPlayerInterior(playerid, 0);
     SetPlayerVirtualWorld(playerid, 0);
@@ -95,8 +111,20 @@ public OnPlayerSpawn(playerid)
 public OnPlayerDeath(playerid, killerid, reason)
 {
     #pragma unused killerid, reason
-    if (gPlayerLoggedIn[playerid]) gPlayerDeaths[playerid]++;
+    if (gPlayerLoggedIn[playerid])
+    {
+        gPlayerDeaths[playerid]++;
+        gPlayerJobWorking[playerid] = 0;
+        DisablePlayerCheckpoint(playerid);
+        SendClientMessage(playerid, COLOR_RED, "\194\251 \243\236\229\240\235\232. \204\224\240\248\240\243\242 \240\224\225\238\242\251 \238\241\242\224\237\238\226\235\229\237.");
+        SavePlayerCharacter(playerid);
+    }
     return 1;
+}
+
+public OnPlayerEnterCheckpoint(playerid)
+{
+    return Jobs_OnPlayerEnterCheckpoint(playerid);
 }
 
 public OnPlayerText(playerid, text[])

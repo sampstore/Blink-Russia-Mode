@@ -41,23 +41,24 @@ stock Legacy_OnPlayerCommandText(playerid, cmdtext[])
         return 1;
     }
 
-    if (!strncmp(cmdtext, "/me ", 4, true))
+    if (!strcmp(cmdtext, "/me ", true, 4))
     {
         if (strlen(cmdtext) <= 4) return 1;
         SendNearbyAction(playerid, cmdtext[4], COLOR_GREY);
         return 1;
     }
 
-    if (!strncmp(cmdtext, "/do ", 4, true))
+    if (!strcmp(cmdtext, "/do ", true, 4))
     {
         if (strlen(cmdtext) <= 4) return 1;
-        new message[144];
-        format(message, sizeof(message), "%s (( %s ))", cmdtext[4], GetPlayerNameSafe(playerid));
+        new name[MAX_PLAYER_NAME + 1], message[144];
+        GetPlayerName(playerid, name, sizeof(name));
+        format(message, sizeof(message), "%s (( %s ))", cmdtext[4], name);
         SendLocalMessage(playerid, message, COLOR_GREEN, LEGACY_CHAT_DISTANCE);
         return 1;
     }
 
-    if (!strncmp(cmdtext, "/b ", 3, true))
+    if (!strcmp(cmdtext, "/b ", true, 3))
     {
         if (strlen(cmdtext) <= 3) return 1;
         new name[MAX_PLAYER_NAME + 1], message[144];
@@ -68,11 +69,4 @@ stock Legacy_OnPlayerCommandText(playerid, cmdtext[])
     }
 
     return 0;
-}
-
-stock GetPlayerNameSafe(playerid)
-{
-    new name[MAX_PLAYER_NAME + 1];
-    GetPlayerName(playerid, name, sizeof(name));
-    return name;
 }

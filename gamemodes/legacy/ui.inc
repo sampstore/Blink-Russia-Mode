@@ -112,8 +112,10 @@ stock ShowPlayerMenuUI(playerid, mode, const title[], const description[],
     PlayerTextDrawSetString(playerid, gPlayerMenuTD[playerid][MENU_BUTTON_4], button4);
     PlayerTextDrawSetString(playerid, gPlayerMenuTD[playerid][MENU_FOOTER], footer);
 
-    for (new i = 0; i < MENU_TD_COUNT; i++)
-        PlayerTextDrawShow(playerid, gPlayerMenuTD[playerid][i]);
+    PlayerTextDrawShow(playerid, gPlayerMenuTD[playerid][MENU_BG]);
+    PlayerTextDrawShow(playerid, gPlayerMenuTD[playerid][MENU_TITLE]);
+    PlayerTextDrawShow(playerid, gPlayerMenuTD[playerid][MENU_DESCRIPTION]);
+    PlayerTextDrawShow(playerid, gPlayerMenuTD[playerid][MENU_FOOTER]);
 
     if (button1[0] != EOS) PlayerTextDrawShow(playerid, gPlayerMenuTD[playerid][MENU_BUTTON_1]);
     if (button2[0] != EOS) PlayerTextDrawShow(playerid, gPlayerMenuTD[playerid][MENU_BUTTON_2]);

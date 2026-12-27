@@ -9,44 +9,54 @@
 #define COLOR_GREEN   (0x55CC55FF)
 #define COLOR_CHAT    (0xE6E6E6FF)
 #define COLOR_PLAYER  (0xFFFFFFFF)
+#define COLOR_YELLOW  (0xF5D76EFF)
+#define COLOR_ADMIN   (0xFF6B6BFF)
 
 #define LEGACY_SPAWN_X (1481.0750)
 #define LEGACY_SPAWN_Y (-1771.3218)
 #define LEGACY_SPAWN_Z (18.7958)
 #define LEGACY_SPAWN_A (0.0)
-
 #define LEGACY_SPAWN_SF_X (-1985.3381)
 #define LEGACY_SPAWN_SF_Y (138.8721)
 #define LEGACY_SPAWN_SF_Z (27.6875)
 #define LEGACY_SPAWN_SF_A (90.0)
-
 #define LEGACY_SPAWN_LV_X (1699.2300)
 #define LEGACY_SPAWN_LV_Y (1447.0200)
 #define LEGACY_SPAWN_LV_Z (10.7656)
 #define LEGACY_SPAWN_LV_A (90.0)
 
 #define LEGACY_START_MONEY (5000)
-#define LEGACY_START_SKIN  (23)
-#define LEGACY_MAX_PASSWORD (64)
+#define LEGACY_START_BANK_MONEY (10000)
+#define LEGACY_START_SKIN (23)
 #define LEGACY_MIN_PASSWORD (6)
+#define LEGACY_MAX_PASSWORD (64)
+#define LEGACY_MAX_MONEY (1000000000)
+#define PAYDAY_INTERVAL_MS (1800000)
+#define PAYDAY_BASE_SALARY (500)
 
-#define DIALOG_REGISTER          (2100)
-#define DIALOG_LOGIN             (2101)
-#define DIALOG_UNKNOWN_COMMAND   (2102)
-#define DIALOG_HELP              (2103)
-#define BCRYPT_COST              (12)
+#define JOB_NONE (0)
+#define JOB_COURIER (1)
+#define JOB_CENTER_X (1481.0750)
+#define JOB_CENTER_Y (-1771.3218)
+#define JOB_CENTER_Z (18.7958)
 
-#define MENU_MODE_NONE              (0)
-#define MENU_MODE_REGISTER          (1)
-#define MENU_MODE_LOGIN             (2)
-#define MENU_MODE_SPAWN             (3)
-#define MENU_MODE_CHECKING          (4)
-#define MENU_MODE_DATABASE_ERROR    (5)
+#define DIALOG_REGISTER (2100)
+#define DIALOG_LOGIN (2101)
+#define DIALOG_UNKNOWN_COMMAND (2102)
+#define DIALOG_HELP (2103)
+#define DIALOG_JOB_INFO (2104)
+#define BCRYPT_COST (12)
 
-// Configure these values for your own MariaDB/MySQL server.
-// Do not commit real production credentials to a public repository.
-#define MYSQL_HOST     "127.0.0.1"
-#define MYSQL_USER     "legacy_user"
+#define MENU_MODE_NONE (0)
+#define MENU_MODE_REGISTER (1)
+#define MENU_MODE_LOGIN (2)
+#define MENU_MODE_SPAWN (3)
+#define MENU_MODE_CHECKING (4)
+#define MENU_MODE_DATABASE_ERROR (5)
+
+// Replace example values with credentials supplied by the hosting panel.
+#define MYSQL_HOST "127.0.0.1"
+#define MYSQL_USER "legacy_user"
 #define MYSQL_PASSWORD "CHANGE_THIS_PASSWORD"
 #define MYSQL_DATABASE "legacy_rp"
-#define MYSQL_PORT     (3306)
+#define MYSQL_PORT (3306)

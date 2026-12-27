@@ -66,7 +66,8 @@ cmd:setadmin(playerid, params[])
         SendClientMessage(playerid, COLOR_YELLOW, "Use: /setadmin [playerid] [0-5]");
         return 1;
     }
-    if (!IsPlayerConnected(targetid) || level < 0 || level > 5)
+    if (!IsPlayerConnected(targetid) || !gPlayerLoggedIn[targetid]
+        || gPlayerAccountId[targetid] <= 0 || level < 0 || level > 5)
     {
         SendClientMessage(playerid, COLOR_RED, "Invalid player or admin level.");
         return 1;

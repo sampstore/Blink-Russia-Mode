@@ -409,29 +409,45 @@ stock Auth_FinishLogin(playerid, money, skin)
 }
 
 
+stock Auth_IsQueryForPlayer(playerid, const callback[], const query[])
+{
+    new filter[64];
+
+    if (!strcmp(callback, "Auth_OnAccountCheck", true)
+        || !strcmp(callback, "Auth_OnAccountCreated", true))
+    {
+        new name[MAX_PLAYER_NAME + 1];
+        GetPlayerName(playerid, name, sizeof(name));
+        format(filter, sizeof(filter), "%s", name);
+    }
+    else if (!strcmp(callback, "Auth_OnCharacterLoaded", true))
+    {
+        format(filter, sizeof(filter), "account_id=%d ", gPlayerAccountId[playerid]);
+    }
+    else if (!strcmp(callback, "Auth_OnCharacterCreated", true))
+    {
+        format(filter, sizeof(filter), "VALUES (%d,", gPlayerAccountId[playerid]);
+    }
+    else return 0;
+
+    return strfind(query, filter, true) != -1;
+}
+
 public OnQueryError(errorid, const error[], const callback[], const query[], MySQL:handle)
 {
-    #pragma unused handle, query
+    #pragma unused handle
     printf("[LegacyRP] MySQL query error %d: %s | callback: %s", errorid, error, callback);
 
-    new authQueryError =
-        !strcmp(callback, "Auth_OnAccountCheck", true)
-        || !strcmp(callback, "Auth_OnAccountCreated", true)
-        || !strcmp(callback, "Auth_OnCharacterLoaded", true)
-        || !strcmp(callback, "Auth_OnCharacterCreated", true);
-
-    if (authQueryError)
+    for (new playerid = 0; playerid < MAX_PLAYERS; playerid++)
     {
-        for (new playerid = 0; playerid < MAX_PLAYERS; playerid++)
-        {
-            if (!IsPlayerConnected(playerid) || gPlayerLoggedIn[playerid]) continue;
-            if (gPlayerMenuMode[playerid] == MENU_MODE_CHECKING
-                || gPlayerMenuMode[playerid] == MENU_MODE_REGISTER
-                || gPlayerMenuMode[playerid] == MENU_MODE_LOGIN)
-            {
-                Auth_ShowDatabaseErrorMenu(playerid);
-            }
-        }
+        if (!IsPlayerConnected(playerid) || gPlayerLoggedIn[playerid]) continue;
+        if (gPlayerMenuMode[playerid] != MENU_MODE_CHECKING
+            && gPlayerMenuMode[playerid] != MENU_MODE_REGISTER
+            && gPlayerMenuMode[playerid] != MENU_MODE_LOGIN)
+            continue;
+
+        if (Auth_IsQueryForPlayer(playerid, callback, query))
+            Auth_ShowDatabaseErrorMenu(playerid);
     }
     return 1;
 }

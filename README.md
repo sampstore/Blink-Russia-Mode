@@ -33,10 +33,10 @@ Required plugins and includes:
 2. Create the database in the hosting control panel and select it in phpMyAdmin.
 3. For a fresh database, import database/schema.sql into that selected database. The schema deliberately omits CREATE DATABASE and USE so it works with restricted hosting accounts.
 4. For an existing Legacy RP database, take a backup and run database/migrations/001_economy_jobs_admin.sql once.
-5. Set the actual database host, username, password and database name in gamemodes/legacy/config.inc.
+5. Copy scriptfiles/mysql.ini.example to scriptfiles/mysql.ini and fill in the real database host, username, password, database name and port. Keep the real mysql.ini private; it is ignored by Git.
 6. Change the RCON password in server.cfg.
-7. Compile gamemodes/legacy.pwn with the target Pawn compiler.
-8. Start the server and inspect server_log.txt.
+7. Compile gamemodes/legacy.pwn with the target Pawn compiler and upload the new legacy.amx.
+8. Upload the real scriptfiles/mysql.ini to the server and start it. Inspect server_log.txt for the MySQL connection result.
 
 ## First administrator
 

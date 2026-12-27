@@ -40,15 +40,16 @@ stock SavePlayerCharacter(playerid)
         || !gPlayerLoggedIn[playerid] || gPlayerAccountId[playerid] <= 0)
         return 0;
 
-    new query[512];
+    new query[768];
     new Float:x, Float:y, Float:z, Float:a;
     GetPlayerPos(playerid, x, y, z);
     GetPlayerFacingAngle(playerid, a);
-
     mysql_format(g_SQL, query, sizeof(query),
-        "UPDATE characters SET level=%d, money=%d, skin=%d, deaths=%d, x=%f, y=%f, z=%f, angle=%f WHERE account_id=%d",
-        gPlayerLevel[playerid], GetPlayerMoney(playerid), GetPlayerSkin(playerid),
-        gPlayerDeaths[playerid], x, y, z, a, gPlayerAccountId[playerid]);
+        "UPDATE characters SET level=%d, money=%d, bank_money=%d, skin=%d, deaths=%d, job=%d, job_rank=%d, job_xp=%d, x=%f, y=%f, z=%f, angle=%f WHERE account_id=%d",
+        gPlayerLevel[playerid], GetPlayerMoney(playerid), gPlayerBankMoney[playerid],
+        GetPlayerSkin(playerid), gPlayerDeaths[playerid], gPlayerJob[playerid],
+        gPlayerJobRank[playerid], gPlayerJobXP[playerid],
+        x, y, z, a, gPlayerAccountId[playerid]);
     mysql_tquery(g_SQL, query);
     return 1;
 }

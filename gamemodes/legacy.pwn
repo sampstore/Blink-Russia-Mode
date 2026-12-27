@@ -3,8 +3,9 @@
 #include <sscanf2>
 #include <bcrypt>
 #include <streamer>
+#include <Pawn.CMD>
 
-#define LEGACY_VERSION "0.2.0"
+#define LEGACY_VERSION "0.2.1"
 #define LEGACY_CHAT_DISTANCE (25.0)
 
 #include "legacy/config.inc"
@@ -35,6 +36,7 @@ public OnGameModeInit()
     print("-----------------------------------------");
     print(" Legacy RP 2.0 | SA-MP 0.3.7 R2");
     print(" Core version: " LEGACY_VERSION);
+    print(" Command processor: Pawn.CMD");
     print("-----------------------------------------");
     return 1;
 }
@@ -90,6 +92,7 @@ public OnPlayerSpawn(playerid)
 
 public OnPlayerDeath(playerid, killerid, reason)
 {
+    #pragma unused killerid, reason
     if (gPlayerLoggedIn[playerid]) gPlayerDeaths[playerid]++;
     return 1;
 }
@@ -102,11 +105,6 @@ public OnPlayerText(playerid, text[])
     format(message, sizeof(message), "%s говорит: %s", name, text);
     SendLocalMessage(playerid, message, COLOR_CHAT, LEGACY_CHAT_DISTANCE);
     return 0;
-}
-
-public OnPlayerCommandText(playerid, cmdtext[])
-{
-    return Legacy_OnPlayerCommandText(playerid, cmdtext);
 }
 
 public OnDialogResponse(playerid, dialogid, response, listitem, inputtext[])

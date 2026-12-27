@@ -55,12 +55,4 @@
 #define MENU_MODE_CHECKING (4)
 #define MENU_MODE_DATABASE_ERROR (5)
 
-// Maze-Host MySQL connection.
-// Host and username are based on the panel details previously supplied.
-// Copy the exact database name, password and port from the MySQL section
-// of the hosting panel. Do not use the game server's 127.0.0.1 as DB host.
-#define MYSQL_HOST "node1.maze-host.ru"
-#define MYSQL_USER "gs354125"
-#define MYSQL_PASSWORD "PUT_MYSQL_PASSWORD_HERE"
-#define MYSQL_DATABASE "PUT_EXACT_DATABASE_NAME_FROM_PANEL_HERE"
-#define MYSQL_PORT (3306)
+// MySQL settings are loaded at runtime from scriptfiles/mysql.ini.

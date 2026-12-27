@@ -74,10 +74,14 @@ stock Auth_OnDialogResponse(playerid, dialogid, response, const inputtext[])
         return 1;
     }
 
+    // Copy dialog input into a local Pawn string buffer before passing it to bcrypt natives.
+    new password[LEGACY_MAX_PASSWORD + 1];
+    format(password, sizeof(password), "%s", inputtext);
+
     if (dialogid == DIALOG_REGISTER)
-        bcrypt_hash(inputtext, BCRYPT_COST, "Auth_OnPasswordHashed", "dd", playerid, gPlayerSession[playerid]);
+        bcrypt_hash(password, BCRYPT_COST, "Auth_OnPasswordHashed", "dd", playerid, gPlayerSession[playerid]);
     else
-        bcrypt_check(inputtext, gPlayerPasswordHash[playerid], "Auth_OnPasswordChecked", "dd", playerid, gPlayerSession[playerid]);
+        bcrypt_check(password, gPlayerPasswordHash[playerid], "Auth_OnPasswordChecked", "dd", playerid, gPlayerSession[playerid]);
     return 1;
 }
 

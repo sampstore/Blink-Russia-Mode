@@ -157,9 +157,11 @@ stock Auth_OnPlayerClickMenu(playerid, PlayerText:playertextid)
 
     if (playertextid == gPlayerMenuTD[playerid][MENU_BUTTON_1])
     {
-        CancelSelectTextDraw(playerid);
         if (gPlayerMenuMode[playerid] == MENU_MODE_REGISTER)
         {
+            gPlayerMenuMode[playerid] = MENU_MODE_NONE;
+            CancelSelectTextDraw(playerid);
+            gPlayerMenuMode[playerid] = MENU_MODE_REGISTER;
             ShowPlayerDialog(playerid, DIALOG_REGISTER, DIALOG_STYLE_PASSWORD,
                 "Legacy RP | \209\238\231\228\224\237\232\229 \224\234\234\224\243\237\242\224", "\207\240\232\228\243\236\224\233\242\229 \239\224\240\238\235\252 (6-64 \241\232\236\226\238\235\224):",
                 "\209\238\231\228\224\242\252", "\194\251\245\238\228");
@@ -167,6 +169,9 @@ stock Auth_OnPlayerClickMenu(playerid, PlayerText:playertextid)
         }
         if (gPlayerMenuMode[playerid] == MENU_MODE_LOGIN)
         {
+            gPlayerMenuMode[playerid] = MENU_MODE_NONE;
+            CancelSelectTextDraw(playerid);
+            gPlayerMenuMode[playerid] = MENU_MODE_LOGIN;
             ShowPlayerDialog(playerid, DIALOG_LOGIN, DIALOG_STYLE_PASSWORD,
                 "Legacy RP | \194\245\238\228 \226 \224\234\234\224\243\237\242", "\194\226\229\228\232\242\229 \239\224\240\238\235\252 \238\242 \226\224\248\229\227\238 \224\234\234\224\243\237\242\224:",
                 "\194\238\233\242\232", "\194\251\245\238\228");
@@ -183,19 +188,16 @@ stock Auth_OnPlayerClickMenu(playerid, PlayerText:playertextid)
     {
         if (playertextid == gPlayerMenuTD[playerid][MENU_BUTTON_2])
         {
-            CancelSelectTextDraw(playerid);
             Auth_SpawnPlayerAt(playerid, 1);
             return 1;
         }
         if (playertextid == gPlayerMenuTD[playerid][MENU_BUTTON_3])
         {
-            CancelSelectTextDraw(playerid);
             Auth_SpawnPlayerAt(playerid, 2);
             return 1;
         }
         if (playertextid == gPlayerMenuTD[playerid][MENU_BUTTON_4])
         {
-            CancelSelectTextDraw(playerid);
             Auth_SpawnPlayerAt(playerid, 3);
             return 1;
         }

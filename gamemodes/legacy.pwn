@@ -114,6 +114,16 @@ public OnPlayerClickPlayerTextDraw(playerid, PlayerText:playertextid)
     return Auth_OnPlayerClickMenu(playerid, playertextid);
 }
 
+public OnPlayerClickTextDraw(playerid, Text:clickedid)
+{
+    if (clickedid == INVALID_TEXT_DRAW && gPlayerMenuMode[playerid] != MENU_MODE_NONE)
+    {
+        SelectTextDraw(playerid, COLOR_RED);
+        return 1;
+    }
+    return 0;
+}
+
 public OnDialogResponse(playerid, dialogid, response, listitem, inputtext[])
 {
     #pragma unused listitem

@@ -1,0 +1,15 @@
+#if defined LEGACY_CONFIG_INCLUDED
+    #endinput
+#endif
+#define LEGACY_CONFIG_INCLUDED
+
+#define COLOR_WHITE   (0xFFFFFFFF)
+#define COLOR_GREY    (0xAFAFAFFF)
+#define COLOR_RED     (0xD71920FF)
+#define COLOR_GREEN   (0x55CC55FF)
+#define COLOR_CHAT    (0xE6E6E6FF)
+#define COLOR_PLAYER  (0xFFFFFFFF)
+
+#define LEGACY_SPAWN_X (1481.0750)
+#define LEGACY_SPAWN_Y (-1771.3218)
+#define LEGACY_SPAWN_Z (18.7958)

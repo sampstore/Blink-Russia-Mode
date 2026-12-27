@@ -252,7 +252,9 @@ cmd:pay(playerid, params[])
         return 1;
     }
 
-    GivePlayerMoney(playerid, -amount);
+    new senderCash = GetPlayerMoney(playerid) - amount;
+    ResetPlayerMoney(playerid);
+    GivePlayerMoney(playerid, senderCash);
     GivePlayerMoney(targetid, amount);
     SavePlayerCharacter(playerid);
     SavePlayerCharacter(targetid);

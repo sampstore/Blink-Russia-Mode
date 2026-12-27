@@ -57,6 +57,13 @@ stock Auth_ShowLoginMenu(playerid)
 
 stock Auth_ShowSpawnMenu(playerid)
 {
+    if (gPlayerLoggedIn[playerid])
+    {
+        GetPlayerPos(playerid, gPlayerSavedX[playerid], gPlayerSavedY[playerid], gPlayerSavedZ[playerid]);
+        GetPlayerFacingAngle(playerid, gPlayerSavedA[playerid]);
+        TogglePlayerControllable(playerid, false);
+    }
+
     ShowPlayerMenuUI(playerid, MENU_MODE_SPAWN,
         "LEGACY RP | \194\219\193\206\208 \204\197\209\210\192 \207\206\223\194\203\197\205\200\223",
         "\194\251\225\229\240\232\242\229, \227\228\229 \226\224\248 \239\229\240\241\238\237\224\230 \237\224\247\237\184\242 \232\227\240\243.",
@@ -236,6 +243,7 @@ stock Auth_SpawnPlayerAt(playerid, location)
     gPlayerLoggedIn[playerid] = 1;
     TogglePlayerSpectating(playerid, false);
     SpawnPlayer(playerid);
+    TogglePlayerControllable(playerid, true);
     UpdatePlayerHud(playerid);
     SendClientMessage(playerid, COLOR_GREEN, "\194\251 \243\241\239\229\248\237\238 \226\238\248\235\232. \196\238\225\240\238 \239\238\230\224\235\238\226\224\242\252 \237\224 Legacy RP!");
     return 1;

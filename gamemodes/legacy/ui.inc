@@ -49,7 +49,8 @@ stock CreatePlayerMenuUI(playerid)
     gPlayerMenuTD[playerid][MENU_SHADOW] = CreatePlayerTextDraw(playerid, 106.0, 76.0, " ");
     PlayerTextDrawFont(playerid, gPlayerMenuTD[playerid][MENU_SHADOW], 1);
     PlayerTextDrawLetterSize(playerid, gPlayerMenuTD[playerid][MENU_SHADOW], 0.0, 1.0);
-    PlayerTextDrawTextSize(playerid, gPlayerMenuTD[playerid][MENU_SHADOW], 440.0, 350.0);
+    PlayerTextDrawAlignment(playerid, gPlayerMenuTD[playerid][MENU_SHADOW], 1);
+    PlayerTextDrawTextSize(playerid, gPlayerMenuTD[playerid][MENU_SHADOW], 546.0, 426.0);
     PlayerTextDrawUseBox(playerid, gPlayerMenuTD[playerid][MENU_SHADOW], 1);
     PlayerTextDrawBoxColor(playerid, gPlayerMenuTD[playerid][MENU_SHADOW], 0x000000C8);
     PlayerTextDrawSetOutline(playerid, gPlayerMenuTD[playerid][MENU_SHADOW], 0);
@@ -58,7 +59,8 @@ stock CreatePlayerMenuUI(playerid)
     gPlayerMenuTD[playerid][MENU_BG] = CreatePlayerTextDraw(playerid, 100.0, 70.0, " ");
     PlayerTextDrawFont(playerid, gPlayerMenuTD[playerid][MENU_BG], 1);
     PlayerTextDrawLetterSize(playerid, gPlayerMenuTD[playerid][MENU_BG], 0.0, 1.0);
-    PlayerTextDrawTextSize(playerid, gPlayerMenuTD[playerid][MENU_BG], 440.0, 350.0);
+    PlayerTextDrawAlignment(playerid, gPlayerMenuTD[playerid][MENU_BG], 1);
+    PlayerTextDrawTextSize(playerid, gPlayerMenuTD[playerid][MENU_BG], 540.0, 420.0);
     PlayerTextDrawUseBox(playerid, gPlayerMenuTD[playerid][MENU_BG], 1);
     PlayerTextDrawBoxColor(playerid, gPlayerMenuTD[playerid][MENU_BG], 0x101725F5);
     PlayerTextDrawSetOutline(playerid, gPlayerMenuTD[playerid][MENU_BG], 0);
@@ -67,7 +69,8 @@ stock CreatePlayerMenuUI(playerid)
     gPlayerMenuTD[playerid][MENU_ACCENT] = CreatePlayerTextDraw(playerid, 100.0, 70.0, " ");
     PlayerTextDrawFont(playerid, gPlayerMenuTD[playerid][MENU_ACCENT], 1);
     PlayerTextDrawLetterSize(playerid, gPlayerMenuTD[playerid][MENU_ACCENT], 0.0, 1.0);
-    PlayerTextDrawTextSize(playerid, gPlayerMenuTD[playerid][MENU_ACCENT], 5.0, 350.0);
+    PlayerTextDrawAlignment(playerid, gPlayerMenuTD[playerid][MENU_ACCENT], 1);
+    PlayerTextDrawTextSize(playerid, gPlayerMenuTD[playerid][MENU_ACCENT], 105.0, 420.0);
     PlayerTextDrawUseBox(playerid, gPlayerMenuTD[playerid][MENU_ACCENT], 1);
     PlayerTextDrawBoxColor(playerid, gPlayerMenuTD[playerid][MENU_ACCENT], COLOR_RED);
     PlayerTextDrawSetOutline(playerid, gPlayerMenuTD[playerid][MENU_ACCENT], 0);
@@ -106,7 +109,14 @@ stock CreatePlayerMenuUI(playerid)
         PlayerTextDrawColor(playerid, gPlayerMenuTD[playerid][i], COLOR_WHITE);
         PlayerTextDrawUseBox(playerid, gPlayerMenuTD[playerid][i], 1);
         PlayerTextDrawBoxColor(playerid, gPlayerMenuTD[playerid][i], 0xB71922EE);
-        PlayerTextDrawTextSize(playerid, gPlayerMenuTD[playerid][i], 376.0, 25.0);
+        PlayerTextDrawAlignment(playerid, gPlayerMenuTD[playerid][i], 1);
+        switch (i)
+        {
+            case MENU_BUTTON_1: PlayerTextDrawTextSize(playerid, gPlayerMenuTD[playerid][i], 508.0, 270.0);
+            case MENU_BUTTON_2: PlayerTextDrawTextSize(playerid, gPlayerMenuTD[playerid][i], 508.0, 303.0);
+            case MENU_BUTTON_3: PlayerTextDrawTextSize(playerid, gPlayerMenuTD[playerid][i], 508.0, 336.0);
+            case MENU_BUTTON_4: PlayerTextDrawTextSize(playerid, gPlayerMenuTD[playerid][i], 508.0, 369.0);
+        }
         PlayerTextDrawSetSelectable(playerid, gPlayerMenuTD[playerid][i], 1);
         PlayerTextDrawSetOutline(playerid, gPlayerMenuTD[playerid][i], 1);
         PlayerTextDrawSetProportional(playerid, gPlayerMenuTD[playerid][i], 1);

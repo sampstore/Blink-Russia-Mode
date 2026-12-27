@@ -13,3 +13,21 @@
 #define LEGACY_SPAWN_X (1481.0750)
 #define LEGACY_SPAWN_Y (-1771.3218)
 #define LEGACY_SPAWN_Z (18.7958)
+#define LEGACY_SPAWN_A (0.0)
+
+#define LEGACY_START_MONEY (5000)
+#define LEGACY_START_SKIN  (23)
+#define LEGACY_MAX_PASSWORD (64)
+#define LEGACY_MIN_PASSWORD (6)
+
+#define DIALOG_REGISTER (2100)
+#define DIALOG_LOGIN    (2101)
+#define BCRYPT_COST     (12)
+
+// Configure these values for your own MariaDB/MySQL server.
+// Do not commit real production credentials to a public repository.
+#define MYSQL_HOST     "127.0.0.1"
+#define MYSQL_USER     "legacy_user"
+#define MYSQL_PASSWORD "CHANGE_THIS_PASSWORD"
+#define MYSQL_DATABASE "legacy_rp"
+#define MYSQL_PORT     (3306)

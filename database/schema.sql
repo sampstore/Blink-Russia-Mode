@@ -1,17 +1,33 @@
--- Legacy RP 2.0 database baseline
--- Account persistence will be introduced with the MySQL module.
 CREATE DATABASE IF NOT EXISTS legacy_rp
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci;
-
+    CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE legacy_rp;
 
 CREATE TABLE IF NOT EXISTS accounts (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     username VARCHAR(24) NOT NULL,
-    password_hash VARCHAR(255) NOT NULL,
-    registered_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    password_hash VARCHAR(60) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     last_login TIMESTAMP NULL DEFAULT NULL,
     PRIMARY KEY (id),
     UNIQUE KEY uq_accounts_username (username)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS characters (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    account_id INT UNSIGNED NOT NULL,
+    level SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+    money INT NOT NULL DEFAULT 5000,
+    skin SMALLINT UNSIGNED NOT NULL DEFAULT 23,
+    deaths INT UNSIGNED NOT NULL DEFAULT 0,
+    x FLOAT NOT NULL DEFAULT 1481.0750,
+    y FLOAT NOT NULL DEFAULT -1771.3218,
+    z FLOAT NOT NULL DEFAULT 18.7958,
+    angle FLOAT NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_characters_account (account_id),
+    CONSTRAINT fk_characters_account
+        FOREIGN KEY (account_id) REFERENCES accounts(id)
+        ON DELETE CASCADE
 ) ENGINE=InnoDB;

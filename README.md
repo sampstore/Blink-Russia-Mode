@@ -1,30 +1,44 @@
 # Legacy RP 2.0
 
-A clean-room roleplay gamemode for **SA-MP 0.3.7 R2**.
+Clean-room SA-MP 0.3.7 R2 roleplay gamemode.
 
-## Current foundation
+## Included foundation
 
-- Standalone gamemode entry point: `gamemodes/legacy.pwn`
-- Modular Pawn source under `gamemodes/legacy/`
-- Custom TextDraw server title and per-player HUD
-- Local chat with distance, interior, and virtual-world checks
-- Initial RP commands: `/help`, `/stats`, `/spawn`, `/me`, `/do`, `/b`
-- No legacy gameplay systems copied from the previous gamemode
+- MySQL-backed account registration and login.
+- Password hashing and verification through bcrypt.
+- Character creation and persistence (level, cash, skin, deaths, position).
+- Per-player custom TextDraw HUD.
+- Local IC chat with distance/interior/virtual-world filtering.
+- RP action channels: `/me`, `/do`, `/b`.
+- Modular Pawn source in `gamemodes/legacy/`.
 
-## Build
+## Required server plugins
 
-Compile `gamemodes/legacy.pwn` with the Pawn compiler distributed for SA-MP 0.3.7. The standard `a_samp` include is required.
+See [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md). Binary plugins are not vendored in this repository; download the matching release for your OS and copy them into the server's `plugins` directory.
 
-Place the resulting `legacy.amx` in the server's `gamemodes` directory and use the included `server.cfg` as a starting point.
+## Includes
 
-## Configuration
+The compiler include files must be installed in `pawno/include`:
+`a_mysql.inc`, `sscanf2.inc`, `bcrypt.inc`, and `streamer.inc`.
+The SA-MP server package supplies `a_samp.inc).
 
-Change the placeholder `rcon_password` in `server.cfg` before running a public server.
+## Setup
 
-## Roadmap
+1. Install the plugin binaries and Pawn includes listed in the dependencies guide.
+2. Import `database/schema.sql` into MariaDB/MySQL.
+3. Create a database user and grant it access to the `legacy_rp` database.
+4. Set the database constants in `gamemodes/legacy/config.inc`.
+5. Change the RCON password in `server.cfg`.
+6. Compile `gamemodes/legacy.pwn` using the SA-MP 0.3.7 Pawn compiler.
+7. Start the server and check `server_log.txt`.
 
-1. Account registration, login, and database persistence
-2. Character creation and spawn selection
-3. Inventory, vehicles, properties, and jobs
-4. Factions, organizations, and administration
-5. Complete custom TextDraw interface
+## Security notes
+
+- Passwords are stored as bcrypt hashes (cost 12).
+- SQL string values are escaped with `mysql_format(..., %e)`.
+- Replace all example credentials before deployment.
+- Do not expose RCON or database credentials in public repositories.
+
+## Status
+
+This is an actively developed foundation, not a release-certified production gamemode. Compile and test it on the target server before public deployment. The next milestones are inventory, jobs, vehicles, properties, factions, economy transactions, admin tooling, and expanded UI.

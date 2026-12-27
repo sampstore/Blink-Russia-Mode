@@ -1,14 +1,18 @@
 #include <a_samp>
+#include <a_mysql>
+#include <sscanf2>
+#include <bcrypt>
+#include <streamer>
 
-#define LEGACY_VERSION       "0.1.0"
-#define LEGACY_MAX_NAME      (MAX_PLAYER_NAME + 1)
-#define LEGACY_START_MONEY   (5000)
+#define LEGACY_VERSION "0.2.0"
 #define LEGACY_CHAT_DISTANCE (25.0)
 
 #include "legacy/config.inc"
 #include "legacy/player.inc"
+#include "legacy/database.inc"
 #include "legacy/ui.inc"
 #include "legacy/chat.inc"
+#include "legacy/auth.inc"
 #include "legacy/commands.inc"
 
 main() {}
@@ -26,36 +30,45 @@ public OnGameModeInit()
         0, 0, 0, 0, 0, 0);
 
     CreateLegacyHud();
-    SetTimer("RefreshPlayerHud", 1000, true);
+    Database_Connect();
 
     print("-----------------------------------------");
     print(" Legacy RP 2.0 | SA-MP 0.3.7 R2");
     print(" Core version: " LEGACY_VERSION);
-    print(" New gamemode foundation loaded.");
     print("-----------------------------------------");
     return 1;
 }
 
 public OnGameModeExit()
 {
+    for (new playerid = 0; playerid < MAX_PLAYERS; playerid++)
+    {
+        if (IsPlayerConnected(playerid) && gPlayerLoggedIn[playerid])
+            SavePlayerCharacter(playerid);
+        DestroyPlayerHud(playerid);
+    }
     DestroyLegacyHud();
+    if (g_SQL != MYSQL_INVALID_HANDLE) mysql_close(g_SQL);
     return 1;
 }
 
 public OnPlayerConnect(playerid)
 {
+    gPlayerSession[playerid]++;
     ResetPlayerData(playerid);
     ResetPlayerMoney(playerid);
-    GivePlayerMoney(playerid, LEGACY_START_MONEY);
+    TogglePlayerSpectating(playerid, true);
     CreatePlayerHud(playerid);
 
     SendClientMessage(playerid, COLOR_WHITE, "Добро пожаловать на {D71920}Legacy RP{FFFFFF}.");
-    SendClientMessage(playerid, COLOR_GREY, "Используйте /help, чтобы посмотреть доступные команды.");
+    Auth_CheckAccount(playerid);
     return 1;
 }
 
 public OnPlayerDisconnect(playerid, reason)
 {
+    if (gPlayerLoggedIn[playerid]) SavePlayerCharacter(playerid);
+    gPlayerSession[playerid]++;
     DestroyPlayerHud(playerid);
     ResetPlayerData(playerid);
     return 1;
@@ -63,6 +76,11 @@ public OnPlayerDisconnect(playerid, reason)
 
 public OnPlayerSpawn(playerid)
 {
+    if (!gPlayerLoggedIn[playerid])
+    {
+        TogglePlayerSpectating(playerid, true);
+        return 1;
+    }
     SetPlayerColor(playerid, COLOR_PLAYER);
     SetPlayerInterior(playerid, 0);
     SetPlayerVirtualWorld(playerid, 0);
@@ -72,15 +90,15 @@ public OnPlayerSpawn(playerid)
 
 public OnPlayerDeath(playerid, killerid, reason)
 {
+    if (gPlayerLoggedIn[playerid]) gPlayerDeaths[playerid]++;
     return 1;
 }
 
 public OnPlayerText(playerid, text[])
 {
-    new name[LEGACY_MAX_NAME];
-    new message[144];
+    if (!gPlayerLoggedIn[playerid]) return 0;
+    new name[MAX_PLAYER_NAME + 1], message[144];
     GetPlayerName(playerid, name, sizeof(name));
-
     format(message, sizeof(message), "%s говорит: %s", name, text);
     SendLocalMessage(playerid, message, COLOR_CHAT, LEGACY_CHAT_DISTANCE);
     return 0;
@@ -91,15 +109,7 @@ public OnPlayerCommandText(playerid, cmdtext[])
     return Legacy_OnPlayerCommandText(playerid, cmdtext);
 }
 
-forward RefreshPlayerHud();
-public RefreshPlayerHud()
+public OnDialogResponse(playerid, dialogid, response, listitem, inputtext[])
 {
-    for (new playerid = 0; playerid < MAX_PLAYERS; playerid++)
-    {
-        if (IsPlayerConnected(playerid))
-        {
-            UpdatePlayerHud(playerid);
-        }
-    }
-    return 1;
+    return Auth_OnDialogResponse(playerid, dialogid, response, inputtext);
 }

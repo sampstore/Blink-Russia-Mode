@@ -3,8 +3,8 @@
 #endif
 #define LEGACY_UI_INCLUDED
 
-new PlayerText:gPlayerHud[MAX_PLAYERS];
 new Text:gLegacyHudTitle;
+new PlayerText:gPlayerHud[MAX_PLAYERS];
 
 stock CreateLegacyHud()
 {
@@ -28,7 +28,7 @@ stock DestroyLegacyHud()
 
 stock CreatePlayerHud(playerid)
 {
-    gPlayerHud[playerid] = CreatePlayerTextDraw(playerid, 20.0, 39.0, "LEVEL 1 | CASH $5000");
+    gPlayerHud[playerid] = CreatePlayerTextDraw(playerid, 20.0, 39.0, "LEVEL 1 | CASH $0");
     PlayerTextDrawAlignment(playerid, gPlayerHud[playerid], 1);
     PlayerTextDrawBackgroundColor(playerid, gPlayerHud[playerid], 255);
     PlayerTextDrawFont(playerid, gPlayerHud[playerid], 1);
@@ -37,7 +37,6 @@ stock CreatePlayerHud(playerid)
     PlayerTextDrawSetOutline(playerid, gPlayerHud[playerid], 1);
     PlayerTextDrawSetProportional(playerid, gPlayerHud[playerid], 1);
     PlayerTextDrawShow(playerid, gPlayerHud[playerid]);
-    UpdatePlayerHud(playerid);
     return 1;
 }
 
@@ -49,6 +48,7 @@ stock DestroyPlayerHud(playerid)
 
 stock UpdatePlayerHud(playerid)
 {
+    if (!gPlayerLoggedIn[playerid]) return 0;
     new string[64];
     format(string, sizeof(string), "LEVEL %d  |  CASH $%d",
         gPlayerLevel[playerid], GetPlayerMoney(playerid));

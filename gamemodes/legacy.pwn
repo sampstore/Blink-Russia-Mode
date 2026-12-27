@@ -35,6 +35,7 @@ public OnGameModeInit()
     CreateLegacyHud();
     Database_Connect();
     gEconomyPaydayTimer = SetTimer("Economy_PaydayTick", PAYDAY_INTERVAL_MS, true);
+    gDatabaseAutosaveTimer = SetTimer("Database_AutosaveTick", DATABASE_AUTOSAVE_INTERVAL_MS, true);
 
     print("-----------------------------------------");
     print(" Legacy RP 2.0 | SA-MP 0.3.7 R2");
@@ -51,14 +52,16 @@ public OnGameModeExit()
         KillTimer(gEconomyPaydayTimer);
         gEconomyPaydayTimer = -1;
     }
+    if (gDatabaseAutosaveTimer != -1)
+    {
+        KillTimer(gDatabaseAutosaveTimer);
+        gDatabaseAutosaveTimer = -1;
+    }
 
     for (new playerid = 0; playerid < MAX_PLAYERS; playerid++)
     {
         if (IsPlayerConnected(playerid))
-        {
-            if (gPlayerLoggedIn[playerid]) SavePlayerCharacter(playerid);
             DestroyPlayerHud(playerid);
-        }
     }
 
     DestroyLegacyHud();

@@ -43,6 +43,48 @@ stock Database_TrimConfigString(string[])
     return 1;
 }
 
+stock Database_ParseConfigLine(line[])
+{
+    Database_TrimConfigString(line);
+
+    if (line[0] == '\0' || line[0] == ';' || line[0] == '#'
+        || line[0] == '[')
+        return 1;
+
+    new separator = strfind(line, "=");
+    if (separator <= 0) return 1;
+
+    new key[64];
+    new value[384];
+    strmid(key, line, 0, separator, sizeof(key));
+    strmid(value, line, separator + 1, strlen(line), sizeof(value));
+    Database_TrimConfigString(key);
+    Database_TrimConfigString(value);
+
+    if (!strcmp(key, "host", true) || !strcmp(key, "hostname", true))
+    {
+        format(gMySQLHost, sizeof(gMySQLHost), "%s", value);
+    }
+    else if (!strcmp(key, "user", true) || !strcmp(key, "username", true))
+    {
+        format(gMySQLUser, sizeof(gMySQLUser), "%s", value);
+    }
+    else if (!strcmp(key, "password", true) || !strcmp(key, "pass", true))
+    {
+        format(gMySQLPassword, sizeof(gMySQLPassword), "%s", value);
+    }
+    else if (!strcmp(key, "database", true) || !strcmp(key, "dbname", true)
+        || !strcmp(key, "db", true))
+    {
+        format(gMySQLDatabase, sizeof(gMySQLDatabase), "%s", value);
+    }
+    else if (!strcmp(key, "port", true))
+    {
+        gMySQLPort = strval(value);
+    }
+    return 1;
+}
+
 stock Database_LoadConfig()
 {
     gMySQLHost[0] = '\0';
@@ -61,48 +103,34 @@ stock Database_LoadConfig()
     }
 
     new line[512];
-    new key[64];
-    new value[384];
-    new separator;
-    new portFound = 0;
+    new lineLength = 0;
+    new character;
 
-    while (fread(configFile, line, sizeof(line)))
+    // Read character-by-character so blank lines do not terminate the parser.
+    while (true)
     {
-        Database_TrimConfigString(line);
+        character = fgetchar(configFile, false);
+        if (character == EOF)
+        {
+            if (lineLength > 0)
+            {
+                line[lineLength] = '\0';
+                Database_ParseConfigLine(line);
+            }
+            break;
+        }
 
-        if (line[0] == '\0' || line[0] == ';' || line[0] == '#'
-            || line[0] == '[')
+        if (character == '\n')
+        {
+            line[lineLength] = '\0';
+            Database_ParseConfigLine(line);
+            lineLength = 0;
             continue;
+        }
 
-        separator = strfind(line, "=");
-        if (separator <= 0) continue;
-
-        strmid(key, line, 0, separator, sizeof(key));
-        strmid(value, line, separator + 1, strlen(line), sizeof(value));
-        Database_TrimConfigString(key);
-        Database_TrimConfigString(value);
-
-        if (!strcmp(key, "host", true) || !strcmp(key, "hostname", true))
+        if (lineLength < sizeof(line) - 1)
         {
-            format(gMySQLHost, sizeof(gMySQLHost), "%s", value);
-        }
-        else if (!strcmp(key, "user", true) || !strcmp(key, "username", true))
-        {
-            format(gMySQLUser, sizeof(gMySQLUser), "%s", value);
-        }
-        else if (!strcmp(key, "password", true) || !strcmp(key, "pass", true))
-        {
-            format(gMySQLPassword, sizeof(gMySQLPassword), "%s", value);
-        }
-        else if (!strcmp(key, "database", true) || !strcmp(key, "dbname", true)
-            || !strcmp(key, "db", true))
-        {
-            format(gMySQLDatabase, sizeof(gMySQLDatabase), "%s", value);
-        }
-        else if (!strcmp(key, "port", true))
-        {
-            gMySQLPort = strval(value);
-            portFound = 1;
+            line[lineLength++] = character;
         }
     }
 
@@ -115,7 +143,7 @@ stock Database_LoadConfig()
         return 0;
     }
 
-    if (portFound && (gMySQLPort < 1 || gMySQLPort > 65535))
+    if (gMySQLPort < 1 || gMySQLPort > 65535)
     {
         print("[LegacyRP][MySQL] Invalid port in scriptfiles/mysql.ini (valid range: 1-65535).");
         return 0;

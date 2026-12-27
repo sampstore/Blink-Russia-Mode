@@ -9,7 +9,6 @@ forward Auth_OnPasswordChecked(playerid, sessionid);
 forward Auth_OnAccountCreated(playerid, sessionid);
 forward Auth_OnCharacterLoaded(playerid, sessionid);
 forward Auth_OnCharacterCreated(playerid, sessionid);
-forward OnQueryError(errorid, const error[], const callback[], const query[], MySQL:handle);
 
 stock Auth_IsSessionValid(playerid, sessionid)
 {
@@ -262,7 +261,18 @@ public Auth_OnPasswordHashed(playerid, sessionid)
     if (!Auth_IsSessionValid(playerid, sessionid)) return 1;
 
     new hash[BCRYPT_HASH_LENGTH], name[MAX_PLAYER_NAME + 1], query[512];
+    if (g_SQL == MYSQL_INVALID_HANDLE)
+    {
+        Auth_ShowDatabaseErrorMenu(playerid);
+        return 1;
+    }
     bcrypt_get_hash(hash);
+    if (hash[0] == EOS)
+    {
+        SendClientMessage(playerid, COLOR_RED, "Password hash generation failed. Please try again.");
+        Auth_ShowRegisterMenu(playerid);
+        return 1;
+    }
     GetPlayerName(playerid, name, sizeof(name));
 
     mysql_format(g_SQL, query, sizeof(query),

@@ -9,6 +9,7 @@ forward Auth_OnPasswordChecked(playerid, sessionid);
 forward Auth_OnAccountCreated(playerid, sessionid);
 forward Auth_OnCharacterLoaded(playerid, sessionid);
 forward Auth_OnCharacterCreated(playerid, sessionid);
+forward OnQueryError(errorid, const error[], const callback[], const query[], MySQL:handle);
 
 stock Auth_IsSessionValid(playerid, sessionid)
 {
@@ -84,7 +85,11 @@ stock Auth_CheckAccount(playerid)
     GetPlayerName(playerid, name, sizeof(name));
     mysql_format(g_SQL, query, sizeof(query),
         "SELECT id, password_hash, admin_level FROM accounts WHERE username='%e' LIMIT 1", name);
-    mysql_tquery(g_SQL, query, "Auth_OnAccountCheck", "dd", playerid, gPlayerSession[playerid]);
+    if (!mysql_tquery(g_SQL, query, "Auth_OnAccountCheck", "dd", playerid, gPlayerSession[playerid]))
+    {
+        Auth_ShowDatabaseErrorMenu(playerid);
+        return 0;
+    }
     return 1;
 }
 
@@ -262,7 +267,11 @@ public Auth_OnPasswordHashed(playerid, sessionid)
 
     mysql_format(g_SQL, query, sizeof(query),
         "INSERT INTO accounts (username, password_hash) VALUES ('%e', '%e')", name, hash);
-    mysql_tquery(g_SQL, query, "Auth_OnAccountCreated", "dd", playerid, sessionid);
+    if (!mysql_tquery(g_SQL, query, "Auth_OnAccountCreated", "dd", playerid, sessionid))
+    {
+        Auth_ShowDatabaseErrorMenu(playerid);
+        return 1;
+    }
     return 1;
 }
 
@@ -304,7 +313,11 @@ stock Auth_LoadCharacter(playerid)
     mysql_format(g_SQL, query, sizeof(query),
         "SELECT id, level, money, bank_money, skin, deaths, job, job_rank, job_xp, x, y, z, angle FROM characters WHERE account_id=%d LIMIT 1",
         gPlayerAccountId[playerid]);
-    mysql_tquery(g_SQL, query, "Auth_OnCharacterLoaded", "dd", playerid, gPlayerSession[playerid]);
+    if (!mysql_tquery(g_SQL, query, "Auth_OnCharacterLoaded", "dd", playerid, gPlayerSession[playerid]))
+    {
+        Auth_ShowDatabaseErrorMenu(playerid);
+        return 0;
+    }
     return 1;
 }
 
@@ -325,7 +338,11 @@ public Auth_OnCharacterLoaded(playerid, sessionid)
             "INSERT INTO characters (account_id, level, money, bank_money, skin, job, job_rank, job_xp, x, y, z, angle) VALUES (%d, 1, %d, %d, %d, 0, 1, 0, %f, %f, %f, %f)",
             gPlayerAccountId[playerid], LEGACY_START_MONEY, LEGACY_START_BANK_MONEY, LEGACY_START_SKIN,
             LEGACY_SPAWN_X, LEGACY_SPAWN_Y, LEGACY_SPAWN_Z, LEGACY_SPAWN_A);
-        mysql_tquery(g_SQL, query, "Auth_OnCharacterCreated", "dd", playerid, sessionid);
+        if (!mysql_tquery(g_SQL, query, "Auth_OnCharacterCreated", "dd", playerid, sessionid))
+        {
+            Auth_ShowDatabaseErrorMenu(playerid);
+            return 1;
+        }
         return 1;
     }
 
@@ -378,5 +395,33 @@ stock Auth_FinishLogin(playerid, money, skin)
     GivePlayerMoney(playerid, money);
     SetPlayerSkin(playerid, skin);
     Auth_ShowSpawnMenu(playerid);
+    return 1;
+}
+
+
+public OnQueryError(errorid, const error[], const callback[], const query[], MySQL:handle)
+{
+    #pragma unused handle, query
+    printf("[LegacyRP] MySQL query error %d: %s | callback: %s", errorid, error, callback);
+
+    new authQueryError =
+        !strcmp(callback, "Auth_OnAccountCheck", true)
+        || !strcmp(callback, "Auth_OnAccountCreated", true)
+        || !strcmp(callback, "Auth_OnCharacterLoaded", true)
+        || !strcmp(callback, "Auth_OnCharacterCreated", true);
+
+    if (authQueryError)
+    {
+        for (new playerid = 0; playerid < MAX_PLAYERS; playerid++)
+        {
+            if (!IsPlayerConnected(playerid) || gPlayerLoggedIn[playerid]) continue;
+            if (gPlayerMenuMode[playerid] == MENU_MODE_CHECKING
+                || gPlayerMenuMode[playerid] == MENU_MODE_REGISTER
+                || gPlayerMenuMode[playerid] == MENU_MODE_LOGIN)
+            {
+                Auth_ShowDatabaseErrorMenu(playerid);
+            }
+        }
+    }
     return 1;
 }

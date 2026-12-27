@@ -1,0 +1,9 @@
+-- Run once on an existing Legacy RP database after taking a backup.
+ALTER TABLE accounts
+    ADD COLUMN admin_level TINYINT UNSIGNED NOT NULL DEFAULT 0;
+
+ALTER TABLE characters
+    ADD COLUMN bank_money INT NOT NULL DEFAULT 10000,
+    ADD COLUMN job TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    ADD COLUMN job_rank SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+    ADD COLUMN job_xp INT UNSIGNED NOT NULL DEFAULT 0;

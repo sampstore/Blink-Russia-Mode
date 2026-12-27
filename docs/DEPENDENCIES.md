@@ -33,9 +33,21 @@ CrashDetect is useful during development and may be removed from the production 
 
 ## MySQL connection settings
 
-The gamemode uses BlueG MySQL R41-4 options. The connection port is configured with `mysql_init_options()` and `mysql_set_option(option_id, SERVER_PORT, MYSQL_PORT)`; it is not a fifth numeric argument to `mysql_connect`.
+The gamemode reads its connection settings at runtime from `scriptfiles/mysql.ini` using the standard SA-MP file natives. It opens `mysql.ini` with `fopen("mysql.ini", io_read)`; SA-MP resolves a bare filename inside the server's `scriptfiles/` directory.
 
-For Maze-Host, copy the exact host, database name, username, password and port from the server panel's **MySQL** section into `gamemodes/legacy/config.inc`. The game-server address and `127.0.0.1` are not automatically the database host. Recompile `gamemodes/legacy.pwn` after changing any included file, then upload the newly generated `.amx`.
+Copy `scriptfiles/mysql.ini.example` to `scriptfiles/mysql.ini` and fill in these keys:
+
+```ini
+host=YOUR_MYSQL_HOST
+user=YOUR_MYSQL_USERNAME
+password=YOUR_MYSQL_PASSWORD
+database=YOUR_DATABASE_NAME
+port=3306
+```
+
+The parser accepts `host` or `hostname`, `user` or `username`, `password` or `pass`, and `database`, `dbname` or `db`. It ignores blank lines, `;` and `#` comments, and section headings such as `[mysql]`. Port defaults to `3306` when omitted.
+
+For hosted databases, copy the exact host, database name, username, password and port from the hosting control panel's MySQL section. Use `127.0.0.1` only when the host explicitly specifies that the database is local to the game server. Never commit the real `mysql.ini`; `.gitignore` excludes it. Recompile `gamemodes/legacy.pwn` after changing Pawn source, then upload the newly generated `.amx` and the private `scriptfiles/mysql.ini`.
 
 ## server.cfg
 

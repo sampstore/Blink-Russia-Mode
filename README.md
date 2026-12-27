@@ -7,8 +7,11 @@ Clean-room SA-MP 0.3.7 R2 roleplay gamemode targeting a native Linux SA-MP serve
 - MySQL-backed account registration and login.
 - Password hashing and verification through bcrypt.
 - Character creation and persistence (level, cash, skin, deaths, position).
-- Per-player custom TextDraw HUD.
-- Dialog-based registration, login, help, statistics, and unknown-command feedback.
+- Per-player custom TextDraw HUD and clickable authentication/spawn menus.
+- Russian Pawn UI strings are emitted as Windows-1251 byte escapes for SA-MP client compatibility.
+- TextDraw-based registration and login screens; password entry uses a protected password dialog because SA-MP TextDraws cannot accept keyboard text input.
+- TextDraw spawn-location selection shown only after account registration/login has completed.
+- Dialog-based help, statistics, and unknown-command feedback.
 - Pawn.CMD command processor.
 - Local IC chat with distance/interior/virtual-world filtering.
 - RP action channels: `/me`, `/do`, `/b`.

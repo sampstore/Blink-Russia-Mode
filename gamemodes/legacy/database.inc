@@ -6,6 +6,8 @@
 new MySQL:g_SQL = MYSQL_INVALID_HANDLE;
 new gDatabaseAutosaveTimer = -1;
 
+forward Database_AutosaveTick();
+
 stock Database_Connect()
 {
     if (g_SQL != MYSQL_INVALID_HANDLE)

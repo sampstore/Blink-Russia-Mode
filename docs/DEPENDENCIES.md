@@ -12,7 +12,7 @@ Copy plugin binaries into `plugins/` and Pawn include files into the compiler's 
 | sscanf | `sscanf.so` | `sscanf2.inc` | Parameter parsing | https://github.com/Y-Less/sscanf/releases |
 | Streamer | `streamer.so` | `streamer.inc` | Dynamic world entities | https://github.com/samp-incognito/samp-streamer-plugin/releases |
 | bcrypt-samp | `bcrypt-samp.so` | `bcrypt.inc` | Password hashing and verification | https://github.com/lassir/bcrypt-samp |
-| Pawn.CMD | `pawncmd.so` | `Pawn.CMD.inc` (usually installed as `Pawn.CMD`) | Command processor | https://github.com/katursis/Pawn.CMD |
+| Pawn.CMD | `pawncmd.so` | `Pawn.CMD.inc` | Command processor and command callbacks | https://github.com/katursis/Pawn.CMD |
 
 ## Development / diagnostics
 
@@ -29,9 +29,7 @@ CrashDetect is useful during development and may be removed from the production 
 - `sscanf2.inc` — supplied by sscanf.
 - `streamer.inc` — supplied by Streamer.
 - `bcrypt.inc` — supplied by bcrypt-samp.
-- `Pawn.CMD` / `Pawn.CMD.inc` — supplied by Pawn.CMD.
-
-Use the include filename provided by the exact Pawn.CMD release/package; keep it consistent with the include directive in `legacy.pwn`.
+- `Pawn.CMD.inc` — supplied in the `src/` directory of Pawn.CMD; include it as `#include <Pawn.CMD>`.
 
 ## server.cfg
 

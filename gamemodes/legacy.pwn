@@ -5,7 +5,7 @@
 #include <streamer>
 #include <Pawn.CMD>
 
-#define LEGACY_VERSION "0.2.1"
+#define LEGACY_VERSION "0.2.2"
 #define LEGACY_CHAT_DISTANCE (25.0)
 
 #include "legacy/config.inc"
@@ -69,6 +69,7 @@ public OnPlayerConnect(playerid)
 
 public OnPlayerDisconnect(playerid, reason)
 {
+    #pragma unused reason
     if (gPlayerLoggedIn[playerid]) SavePlayerCharacter(playerid);
     gPlayerSession[playerid]++;
     DestroyPlayerHud(playerid);
@@ -109,5 +110,7 @@ public OnPlayerText(playerid, text[])
 
 public OnDialogResponse(playerid, dialogid, response, listitem, inputtext[])
 {
+    #pragma unused listitem
+    if (Legacy_OnDialogResponse(playerid, dialogid, response)) return 1;
     return Auth_OnDialogResponse(playerid, dialogid, response, inputtext);
 }

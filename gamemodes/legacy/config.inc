@@ -20,9 +20,11 @@
 #define LEGACY_MAX_PASSWORD (64)
 #define LEGACY_MIN_PASSWORD (6)
 
-#define DIALOG_REGISTER (2100)
-#define DIALOG_LOGIN    (2101)
-#define BCRYPT_COST     (12)
+#define DIALOG_REGISTER          (2100)
+#define DIALOG_LOGIN             (2101)
+#define DIALOG_UNKNOWN_COMMAND   (2102)
+#define DIALOG_HELP              (2103)
+#define BCRYPT_COST              (12)
 
 // Configure these values for your own MariaDB/MySQL server.
 // Do not commit real production credentials to a public repository.
